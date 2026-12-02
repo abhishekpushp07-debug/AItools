@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AItools: Free Online Tools, No Upload</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:40px 20px 10px;text-align:center}h1{margin:0;font-size:32px}p.s{color:var(--mu)}
+.bar{max-width:1000px;margin:10px auto;padding:0 16px}input,textarea,select,button{font:inherit;color:var(--tx);background:#10131a;border:1px solid #2a2f3b;border-radius:8px;padding:8px}
+input.q{width:100%;padding:12px}button{cursor:pointer;background:var(--ac);border:0}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.cats button{background:#232733}.cats button.on{background:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:1000px;margin:auto;padding:16px}
+.card{background:var(--card);border-radius:12px;padding:14px;cursor:pointer}.card:hover{outline:1px solid var(--ac)}.card small{color:var(--mu)}
+#tool{max-width:1000px;margin:auto;padding:16px;display:none}#tool textarea{width:100%;min-height:150px;margin:6px 0}
+pre{background:#10131a;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all}.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+</style></head><body>
+<header><h1>AI<span style="color:var(--ac)">tools</span></h1><p class="s">Free online tools. Everything runs in your browser. Nothing is uploaded.</p></header>
+<div class="bar"><input class="q" id="q" placeholder="Search tools..."><div class="cats" id="cats"></div></div>
+<div id="tool"></div><div class="grid" id="grid"></div>
+<script>
+const $=s=>document.querySelector(s);
+const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+const readImg=f=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=URL.createObjectURL(f)});
+const canvasOut=(img,w,h,type,qual)=>new Promise(r=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(r,type,qual)});
+// ui kinds: text(fn) = textarea in/out; custom(render)
+const T=(id,name,cat,desc,fn,opts={})=>({id,name,cat,desc,fn,...opts});
+const tools=[
+T('json','JSON Formatter','Developer','Format, minify and validate JSON',t=>JSON.stringify(JSON.parse(t),null,2)),
+T('jsonmin','JSON Minifier','Developer','Minify JSON',t=>JSON.stringify(JSON.parse(t))),
+T('b64e','Base64 Encoder','Developer','Encode text to Base64',t=>btoa(unescape(encodeURIComponent(t)))),
+T('b64d','Base64 Decoder','Developer','Decode Base64',t=>decodeURIComponent(escape(atob(t.trim())))),
+T('urle','URL Encoder','Developer','Percent-encode text',t=>encodeURIComponent(t)),
+T('urld','URL Decoder','Developer','Decode percent-encoding',t=>decodeURIComponent(t)),
+T('uuid','UUID Generator','Developer','Generate v4 UUIDs',()=>Array.from({length:10},()=>crypto.randomUUID()).join('\n'),{noinput:1}),
+T('ts','Timestamp Converter','Developer','Unix time to date and back',t=>{t=t.trim();if(/^\d+$/.test(t)){const n=+t;return new Date(n<1e12?n*1000:n).toISOString()}const d=new Date(t);return isNaN(d)?'Invalid':String(Math.floor(d/1000))}),
+T('hash','SHA-256 Hash','Security','Hash text with SHA-256',async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')),
+T('pw','Password Generator','Security','Strong random passwords',()=>{const cs='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*';return Array.from({length:5},()=>Array.from(crypto.getRandomValues(new Uint32Array(20)),n=>cs[n%cs.length]).join('')).join('\n')},{noinput:1}),
+T('wc','Word Counter','Text','Count words, characters, lines',t=>`Words: ${(t.match(/\S+/g)||[]).length}\nCharacters: ${t.length}\nNo spaces: ${t.replace(/\s/g,'').length}\nLines: ${t?t.split('\n').length:0}`),
+T('upper','UPPERCASE','Text','Convert to upper case',t=>t.toUpperCase()),
+T('lower','lowercase','Text','Convert to lower case',t=>t.toLowerCase()),
+T('title','Title Case','Text','Capitalize each word',t=>t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())),
+T('dedupe','Remove Duplicate Lines','Text','Keep unique lines',t=>[...new Set(t.split('\n'))].join('\n')),
+T('sort','Sort Lines','Text','Sort lines A to Z',t=>t.split('\n').sort().join('\n')),
+T('clean','Text Cleaner','Text','Trim and collapse whitespace',t=>t.split('\n').map(l=>l.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n')),
+T('rev','Reverse Text','Text','Reverse characters',t=>[...t].reverse().join('')),
+T('slug','Slug Generator','Text','Make URL slugs',t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')),
+T('csvjson','CSV to JSON','Data','Convert CSV to JSON',t=>{const rows=t.trim().split('\n').map(r=>r.split(','));const h=rows.shift();return JSON.stringify(rows.map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),(r[i]||'').trim()]))),null,2)}),
+T('jsoncsv','JSON to CSV','Data','Convert JSON array to CSV',t=>{const a=JSON.parse(t),h=[...new Set(a.flatMap(Object.keys))];return [h.join(','),...a.map(o=>h.map(k=>JSON.stringify(o[k]??'')).join(','))].join('\n')}),
+T('hex2rgb','HEX to RGB','Design','Convert color codes',t=>{const m=t.trim().replace('#','').match(/^([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);return m?`rgb(${m.slice(1).map(h=>parseInt(h,16)).join(', ')})`:'Use format #RRGGBB'}),
+T('regex','Regex Tester','Developer','Line 1: pattern (/re/flags). Rest: test text',t=>{const [p,...r]=t.split('\n');const m=p.match(/^\/(.*)\/([a-z]*)$/);if(!m)return'Line 1 must look like /abc/g';const re=new RegExp(m[1],m[2].includes('g')?m[2]:m[2]+'g');return [...r.join('\n').matchAll(re)].map(x=>`@${x.index}: ${x[0]}`).join('\n')||'No matches'}),
+T('diff','Diff Checker','Developer','Line 1..: text A, then a line with ---, then text B',t=>{const [a,b]=t.split(/\n---\n/);if(b===undefined)return'Separate A and B with a line containing ---';const A=a.split('\n'),B=b.split('\n');const out=[];for(let i=0;i<Math.max(A.length,B.length);i++){if(A[i]===B[i])out.push('  '+(A[i]??''));else{if(A[i]!==undefined)out.push('- '+A[i]);if(B[i]!==undefined)out.push('+ '+B[i])}}return out.join('\n')}),
+T('imgc','Image Compressor','Images','Shrink images locally',null,{img:'compress'}),
+T('imgr','Image Resizer','Images','Resize by width',null,{img:'resize'}),
+T('imgv','Image Converter','Images','PNG, JPG, WEBP',null,{img:'convert'}),
+T('pdfm','Merge PDF','PDF','Combine PDFs in your browser',null,{pdf:1}),
+];
+const cats=['All',...new Set(tools.map(t=>t.cat))];let cur='All';
+function draw(){const q=$('#q').value.toLowerCase();$('#cats').innerHTML=cats.map(c=>`<button class="${c==cur?'on':''}" data-c="${c}">${c}</button>`).join('');
+$('#grid').innerHTML=tools.filter(t=>(cur=='All'||t.cat==cur)&&(t.name+t.desc).toLowerCase().includes(q)).map(t=>`<div class="card" data-id="${t.id}"><b>${t.name}</b><br><small>${t.cat}</small><br><small>${t.desc}</small></div>`).join('')}
+$('#q').oninput=draw;$('#cats').onclick=e=>{if(e.target.dataset.c){cur=e.target.dataset.c;draw()}};
+$('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(c.dataset.id)};
+function open(id){const t=tools.find(x=>x.id==id);$('#grid').style.display='none';$('.bar').style.display='none';const b=$('#tool');b.style.display='block';
+b.innerHTML=`<button id="back">Back</button><h2>${t.name}</h2><p class="s">${t.desc}</p><div id="ui"></div>`;$('#back').onclick=()=>{b.style.display='none';$('#grid').style.display='';$('.bar').style.display=''};
+const ui=$('#ui');
+if(t.fn){ui.innerHTML=(t.noinput?'':'<textarea id="in" placeholder="Input"></textarea>')+'<div class="row"><button id="run">Run</button><button id="cp">Copy</button></div><pre id="out"></pre>';
+$('#run').onclick=async()=>{try{$('#out').textContent=await t.fn(t.noinput?'':$('#in').value)}catch(e){$('#out').textContent='Error: '+e.message}};$('#cp').onclick=()=>navigator.clipboard.writeText($('#out').textContent);if(t.noinput)$('#run').click()}
+else if(t.img){ui.innerHTML=`<input type="file" id="f" accept="image/*"><div class="row"><label>Width <input id="w" type="number" value="800"></label><label>Quality <input id="ql" type="number" min="0.1" max="1" step="0.1" value="0.7"></label><label>Format <select id="ty"><option>image/jpeg</option><option>image/png</option><option>image/webp</option></select></label></div><button id="go">Process and download</button><pre id="out"></pre>`;
+$('#go').onclick=async()=>{const f=$('#f').files[0];if(!f)return;const i=await readImg(f);let w=i.width,h=i.height;if(t.img=='resize'){w=+$('#w').value;h=Math.round(i.height*w/i.width)}const ty=t.img=='compress'?'image/jpeg':$('#ty').value;const bl=await canvasOut(i,w,h,ty,+$('#ql').value);$('#out').textContent=`${f.size} bytes -> ${bl.size} bytes (${w}x${h})`;dl('aitools-'+f.name.replace(/\.\w+$/,'')+'.'+ty.split('/')[1].replace('jpeg','jpg'),bl)}}
+else if(t.pdf){ui.innerHTML='<input type="file" id="f" accept="application/pdf" multiple><button id="go">Merge and download</button><pre id="out"></pre>';
+$('#go').onclick=async()=>{if(!window.PDFLib){await new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js';s.onload=r;document.head.append(s)})}
+const m=await PDFLib.PDFDocument.create();for(const f of $('#f').files){const d=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await m.copyPages(d,d.getPageIndices())).forEach(p=>m.addPage(p))}dl('aitools-merged.pdf',new Blob([await m.save()],{type:'application/pdf'}));$('#out').textContent='Done'}}}
+draw();
+</script></body></html>
