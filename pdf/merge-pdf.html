@@ -8,24 +8,23 @@ button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px s
 ul{list-style:none;padding:0}li.f{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px;margin:8px 0}li.f.drag{opacity:.4}
 li.f canvas,li.f .ph{width:48px;height:64px;background:#fff1;border-radius:4px;flex:none}.grow{flex:1;min-width:0}.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .er{color:var(--er)}.ok{color:var(--ok)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.rg{width:110px}
+
+.warn{color:#fbbf24}.pv{background:var(--card);border-radius:12px;padding:10px;margin:0 0 8px}.pv .g{display:flex;gap:8px;flex-wrap:wrap}
+.pv .t{position:relative;width:84px;cursor:pointer;border:2px solid transparent;border-radius:6px;padding:2px;text-align:center;font-size:12px}.pv .t.off{opacity:.3;border-color:var(--er)}.pv .t canvas{width:100%;height:auto;background:#fff}
+@media(max-width:560px){main{padding:12px}li.f{flex-wrap:wrap}li.f .grow{flex-basis:calc(100% - 70px)}.rg{flex:1}#drop{padding:24px}button,input{min-height:40px}}
 </style></head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Merge PDF</h1>
 <p class="mu">Combine PDFs in any order. Your files never leave this device.</p>
 <div id="drop" tabindex="0">Drop PDFs here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" multiple hidden></div>
 <ul id="list"></ul>
 <div class="row"><button id="sort">Sort A-Z</button><button id="clear">Clear all</button>
-<label>Title <input id="title" placeholder="Optional document title"></label></div>
+<label>Title <input id="title" placeholder="Optional document title"></label><label><input type="checkbox" id="bm" checked> Bookmark each file</label></div><div id="warn" class="warn"></div>
 <div class="row"><button class="p" id="go" disabled>Merge</button><span id="msg" class="mu"></span></div>
 <div id="result"></div>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script type="module">
-import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs';
-pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs';
-window.__pdfjs=pdfjs;
-</script>
+<script src="../lib/vendor.js"></script>
 <script>
 // ---------- engine (pure, tested) ----------
-const AIT={};
+const AIT={};AITV.pdfLib();AITV.pdfjs().catch(()=>{});
 // "1-3, 5, 8-" -> zero based indices; throws on bad input. empty -> all.
 AIT.parseRanges=(s,n)=>{s=(s||'').trim();if(!s)return Array.from({length:n},(_,i)=>i);const out=[];
  for(const part of s.split(',')){const p=part.trim();if(!p)continue;const m=p.match(/^(\d*)\s*-\s*(\d*)$/)||p.match(/^(\d+)$/);
@@ -33,23 +32,51 @@ AIT.parseRanges=(s,n)=>{s=(s||'').trim();if(!s)return Array.from({length:n},(_,i
   if(a<1||b<1||a>n||b>n)throw new Error('Range "'+p+'" is outside 1-'+n);
   if(a<=b)for(let i=a;i<=b;i++)out.push(i-1);else for(let i=a;i>=b;i--)out.push(i-1)}
  if(!out.length)throw new Error('No pages selected');return out};
-AIT.inspect=async bytes=>{const {PDFDocument}=PDFLib;
+AIT.inspect=async bytes=>{await AITV.pdfLib();const {PDFDocument}=PDFLib;
  try{const d=await PDFDocument.load(bytes);return {ok:true,pages:d.getPageCount()}}
  catch(e){if(/encrypt/i.test(e.message||''))return {ok:false,reason:'Password protected. Unlock it first.'};
   return {ok:false,reason:'Not a readable PDF ('+(e.message||'error').slice(0,60)+')'}}};
-AIT.merge=async(items,opts={})=>{const {PDFDocument}=PDFLib;const out=await PDFDocument.create();
+
+// ---- outlines (bookmarks) ----
+const cleanName=n=>n.replace(/\.pdf$/i,'');
+AIT.readOutline=(src)=>{const {PDFName,PDFDict,PDFArray,PDFRef,PDFString,PDFHexString}=PDFLib;const pages=src.getPages();const pm=new Map(pages.map((p,i)=>[p.ref.toString(),i]));
+ const root=src.catalog.lookupMaybe(PDFName.of('Outlines'),PDFDict);if(!root)return [];
+ const dest=it=>{let d=it.lookup(PDFName.of('Dest'));if(!d){const a=it.lookupMaybe(PDFName.of('A'),PDFDict);if(a)d=a.lookup(PDFName.of('D'))}
+  if(d instanceof PDFArray){const r=d.get(0);if(r instanceof PDFRef&&pm.has(r.toString()))return pm.get(r.toString())}return null};
+ const walk=(first,depth)=>{const out=[];let cur=first,guard=0;while(cur&&guard++<10000){const it=src.context.lookup(cur,PDFDict);if(!it)break;
+  const t=it.lookup(PDFName.of('Title'));const title=(t instanceof PDFString||t instanceof PDFHexString)?t.decodeText():'Untitled';
+  const f=it.get(PDFName.of('First'));out.push({title,page:dest(it),children:depth<8&&f?walk(f,depth+1):[]});cur=it.get(PDFName.of('Next'))}return out};
+ return walk(root.get(PDFName.of('First')),0)};
+// tree nodes: {title, page(newIndex|null), children}. drops nodes with no page and no children
+AIT.writeOutline=(out,tree)=>{const {PDFName,PDFHexString,PDFNumber}=PDFLib;if(!tree.length)return 0;const ctx=out.context;const pages=out.getPages();let count=0;
+ const mk=(nodes,parentRef)=>{const refs=[];const dicts=[];for(const n of nodes){const d=ctx.obj({});const r=ctx.register(d);d.set(PDFName.of('Title'),PDFHexString.fromText(n.title||'Untitled'));d.set(PDFName.of('Parent'),parentRef);
+   if(n.page!=null&&pages[n.page])d.set(PDFName.of('Dest'),ctx.obj([pages[n.page].ref,PDFName.of('Fit')]));refs.push(r);dicts.push(d);count++}
+  nodes.forEach((n,i)=>{if(i>0)dicts[i].set(PDFName.of('Prev'),refs[i-1]);if(i<nodes.length-1)dicts[i].set(PDFName.of('Next'),refs[i+1]);
+   if(n.children&&n.children.length){const sub=mk(n.children,refs[i]);dicts[i].set(PDFName.of('First'),sub.first);dicts[i].set(PDFName.of('Last'),sub.last);dicts[i].set(PDFName.of('Count'),PDFNumber.of(-sub.total))}});
+  return {first:refs[0],last:refs[refs.length-1],total:nodes.length+nodes.reduce((a,n)=>a+(n.children?countAll(n.children):0),0)}};
+ const countAll=ns=>ns.reduce((a,n)=>a+1+(n.children?countAll(n.children):0),0);
+ const rootDict=ctx.obj({Type:'Outlines'});const rootRef=ctx.register(rootDict);const top=mk(tree,rootRef);
+ rootDict.set(PDFName.of('First'),top.first);rootDict.set(PDFName.of('Last'),top.last);rootDict.set(PDFName.of('Count'),PDFNumber.of(top.total));
+ out.catalog.set(PDFName.of('Outlines'),rootRef);return top.total};
+const prune=ns=>ns.map(n=>({...n,children:prune(n.children||[])})).filter(n=>n.page!=null||n.children.length);
+AIT.merge=async(items,opts={})=>{await AITV.pdfLib();const {PDFDocument,PDFName}=PDFLib;const out=await PDFDocument.create();const tree=[];let base=0;
  for(let k=0;k<items.length;k++){const it=items[k];const src=await PDFDocument.load(it.bytes);
   const idx=it.pages||Array.from({length:src.getPageCount()},(_,i)=>i);
+  const first=new Map();idx.forEach((p,j)=>{if(!first.has(p))first.set(p,base+j)});
   const pages=await out.copyPages(src,idx);pages.forEach(p=>out.addPage(p));
-  if(opts.onProgress)opts.onProgress((k+1)/items.length)}
- out.setProducer('AItools');out.setCreator('AItools');if(opts.title)out.setTitle(opts.title);
- return out.save()};
+  let kids=[];try{kids=prune((function remap(ns){return ns.map(n=>({title:n.title,page:n.page==null?null:(first.has(n.page)?first.get(n.page):null),children:remap(n.children)}))})(AIT.readOutline(src)))}catch(e){kids=[]}
+  if(opts.bookmarks!==false)tree.push({title:cleanName(it.name||('File '+(k+1))),page:base,children:kids});else tree.push(...kids);
+  base+=idx.length;if(opts.onProgress)opts.onProgress((k+1)/items.length)}
+ const nb=AIT.writeOutline(out,tree);out.setProducer('AItools');out.setCreator('AItools');if(opts.title)out.setTitle(opts.title);
+ const bytes=await out.save();AIT.lastBookmarkCount=nb;return bytes};
+AIT.sizeWarning=tot=>{const f=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';return tot>300*1048576?'Very large total ('+f(tot)+'). Merging may run out of memory. Merge in smaller batches.':tot>100*1048576?'Large total ('+f(tot)+'). Merging may be slow on phones.':''};
+AIT.compress=(sel,n)=>{const r=[];let i=0;while(i<n){if(sel.has(i)){let j=i;while(j+1<n&&sel.has(j+1))j++;r.push(j>i?(i+1)+'-'+(j+1):''+(i+1));i=j+1}else i++}return r.join(',')};
 window.AIT=AIT;
 // ---------- UI ----------
 const $=s=>document.querySelector(s);let files=[],uid=0;
 const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
 async function add(fl){for(const f of fl){if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')continue;
- const e={id:++uid,name:f.name,size:f.size,bytes:new Uint8Array(await f.arrayBuffer()),range:''};const r=await AIT.inspect(e.bytes);Object.assign(e,r);files.push(e);thumb(e)}render()}
+ const e={id:++uid,name:f.name,size:f.size,bytes:new Uint8Array(await f.arrayBuffer()),range:'',open:false};const r=await AIT.inspect(e.bytes);Object.assign(e,r);files.push(e);thumb(e)}render()}
 async function thumb(e){if(!e.ok)return;try{for(let i=0;i<50&&!window.__pdfjs;i++)await new Promise(r=>setTimeout(r,100));if(!window.__pdfjs)return;
  const d=await window.__pdfjs.getDocument({data:e.bytes.slice()}).promise;const p=await d.getPage(1);const v=p.getViewport({scale:.25});
  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;e.thumb=c;render()}catch(_){}}
@@ -59,11 +86,21 @@ function render(){const ul=$('#list');ul.innerHTML='';files.forEach((e,i)=>{cons
  li.querySelector('.nm').textContent=e.name;const s=li.querySelector('.s');
  if(e.ok){s.textContent=fmt(e.size)+' | '+e.pages+' page'+(e.pages>1?'s':'')}else{s.textContent=e.reason;s.className='er s'}
  if(e.ok){const r=document.createElement('input');r.className='rg';r.placeholder='All pages';r.title='Page range, e.g. 1-3,5';r.value=e.range;r.oninput=()=>e.range=r.value;li.append(r)}
+ if(e.ok){const pb=document.createElement('button');pb.textContent='Pages';pb.title='Preview and pick pages';pb.className='pbtn';pb.onclick=()=>{e.open=!e.open;render()};li.append(pb)}
  for(const [t,fn] of [['\u2191',()=>mv(i,-1)],['\u2193',()=>mv(i,1)],['\u2715',()=>{files.splice(i,1);render()}]]){const b=document.createElement('button');b.textContent=t;b.title=t=='\u2715'?'Remove':'Move';b.onclick=fn;li.append(b)}
  li.ondragstart=ev=>{ev.dataTransfer.setData('text/plain',i);li.classList.add('drag')};li.ondragend=()=>li.classList.remove('drag');
  li.ondragover=ev=>ev.preventDefault();li.ondrop=ev=>{ev.preventDefault();const from=+ev.dataTransfer.getData('text/plain');if(from!==i&&files[from]){const [x]=files.splice(from,1);files.splice(i,0,x);render()}};
- ul.append(li)});
- const good=files.filter(f=>f.ok);$('#go').disabled=good.length<1;$('#msg').textContent=good.length?good.length+' file(s), '+good.reduce((a,f)=>a+f.pages,0)+' pages':''}
+ ul.append(li);if(e.open&&e.ok)ul.append(panel(e))});
+ const good=files.filter(f=>f.ok);const tot=good.reduce((a,f)=>a+f.size,0);$('#warn').textContent=AIT.sizeWarning(tot);$('#go').disabled=good.length<1;$('#msg').textContent=good.length?good.length+' file(s), '+good.reduce((a,f)=>a+f.pages,0)+' pages':''}
+function panel(e){const li=document.createElement('li');li.className='pv';const g=document.createElement('div');g.className='g';li.append(g);
+ const sel=new Set(AIT.parseRanges(e.range,e.pages));const n=e.pages;
+ const paint=()=>[...g.children].forEach((t,i)=>t.classList.toggle('off',!sel.has(i)));
+ for(let i=0;i<n;i++){const t=document.createElement('div');t.className='t';t.dataset.p=i;t.innerHTML='<canvas width="84" height="110"></canvas><div>'+(i+1)+'</div>';
+  t.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);e.range=sel.size===n?'':AIT.compress(sel,n);paint();const r=li.previousSibling&&li.previousSibling.querySelector?li.previousSibling.querySelector('input.rg'):null;if(r)r.value=e.range};g.append(t)}
+ paint();pageThumbs(e,g);return li}
+async function pageThumbs(e,g){try{for(let i=0;i<50&&!window.__pdfjs;i++)await new Promise(r=>setTimeout(r,100));if(!window.__pdfjs)return;
+ const d=await window.__pdfjs.getDocument({data:e.bytes.slice()}).promise;const lim=Math.min(d.numPages,300);
+ for(let i=1;i<=lim;i++){const t=g.children[i-1];if(!t)return;const p=await d.getPage(i);const v0=p.getViewport({scale:1});const sc=84/v0.width;const v=p.getViewport({scale:sc});const c=t.querySelector('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}catch(_){}}
 function mv(i,d){const j=i+d;if(j<0||j>=files.length)return;[files[i],files[j]]=[files[j],files[i]];render()}
 const drop=$('#drop');drop.onclick=()=>$('#file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#file').click()};
 $('#file').onchange=e=>{add([...e.target.files]);e.target.value=''};
@@ -71,8 +108,8 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragle
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files])};
 $('#sort').onclick=()=>{files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));render()};
 $('#clear').onclick=()=>{files=[];$('#result').innerHTML='';render()};
-$('#go').onclick=async()=>{const res=$('#result');res.innerHTML='';try{const items=files.filter(f=>f.ok).map(f=>({bytes:f.bytes,pages:AIT.parseRanges(f.range,f.pages)}));
- $('#go').disabled=true;$('#msg').textContent='Merging...';const out=await AIT.merge(items,{title:$('#title').value.trim(),onProgress:p=>$('#msg').textContent='Merging '+Math.round(p*100)+'%'});
+$('#go').onclick=async()=>{const res=$('#result');res.innerHTML='';try{const items=files.filter(f=>f.ok).map(f=>({name:f.name,bytes:f.bytes,pages:AIT.parseRanges(f.range,f.pages)}));
+ $('#go').disabled=true;$('#msg').textContent='Merging...';const out=await AIT.merge(items,{title:$('#title').value.trim(),bookmarks:$('#bm').checked,onProgress:p=>$('#msg').textContent='Merging '+Math.round(p*100)+'%'});
  const url=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download='merged.pdf';a.textContent='Download merged.pdf ('+fmt(out.length)+')';a.className='ok';res.append(a);
  $('#msg').textContent='Done';window.__lastMerged=out}catch(e){res.innerHTML='<span class="er"></span>';res.firstChild.textContent='Error: '+e.message;$('#msg').textContent=''}finally{render()}};
 </script></main></body></html>
