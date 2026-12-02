@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Images to PDF | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Images to PDF</h1>
+<p class="mu">Turn JPG, PNG or WebP images into one PDF, one image per page. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose images">Drop images here or click to choose (JPG, PNG, WebP)<input id="file" type="file" accept="image/*" multiple hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div id="list"></div><div class="row"><label>Page <select id="ps"><option value="fit">Same size as image</option><option value="a4">A4</option><option value="letter">US Letter</option></select></label><label>Margin <select id="mg"><option value="0">None</option><option value="24" selected>Small</option><option value="48">Large</option></select></label></div><div class="row"><button id="go" class="p">Make PDF</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+const AITI=window.AITI={};
+AITI.sizes={a4:[595.28,841.89],letter:[612,792]};
+// returns {kind,bytes,w,h}; JPEG/PNG go in as-is, everything else is redrawn to PNG
+AITI.load=async f=>{const buf=new Uint8Array(await f.arrayBuffer());const isJ=buf[0]===0xFF&&buf[1]===0xD8,isP=buf[0]===0x89&&buf[1]===0x50;const bmp=await createImageBitmap(new Blob([buf]));const w=bmp.width,h=bmp.height;
+ if(isJ)return{kind:'jpg',bytes:buf,w,h};if(isP)return{kind:'png',bytes:buf,w,h};
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0);const b=await new Promise(r=>c.toBlob(r,'image/png'));return{kind:'png',bytes:new Uint8Array(await b.arrayBuffer()),w,h}};
+AITI.run=async(items,o)=>{const {PDFDocument}=await AITV.pdfLib();const d=await PDFDocument.create();
+ for(const it of items){const im=it.kind==='jpg'?await d.embedJpg(it.bytes):await d.embedPng(it.bytes);let pw,ph;if(o.ps==='fit'){pw=im.width+2*o.mg;ph=im.height+2*o.mg}else{[pw,ph]=AITI.sizes[o.ps];if(im.width>im.height){[pw,ph]=[ph,pw]}}
+  const p=d.addPage([pw,ph]);const s=Math.min((pw-2*o.mg)/im.width,(ph-2*o.mg)/im.height);const w=im.width*s,h=im.height*s;p.drawImage(im,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h})}
+ return d.save()};
+const $=s=>document.querySelector(s);let items=[];const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+function draw(){const l=$('#list');l.textContent='';window.__items=items.map(x=>x.name);items.forEach((it,i)=>{const r=document.createElement('div');r.className='card out';const n=document.createElement('span');n.textContent=(i+1)+'. '+it.name+' ('+it.w+'x'+it.h+', '+fmt(it.bytes.length)+')';
+ const mk=(t,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.disabled=dis;b.onclick=fn;b.className=t.toLowerCase();return b};
+ const bx=document.createElement('span');bx.append(mk('Up',()=>{[items[i-1],items[i]]=[items[i],items[i-1]];draw()},i===0),mk('Down',()=>{[items[i+1],items[i]]=[items[i],items[i+1]];draw()},i===items.length-1),mk('Remove',()=>{items.splice(i,1);draw()},false));r.append(n,bx);l.append(r)});$('#opts').hidden=!items.length}
+async function add(files){const info=$('#info');info.hidden=false;info.textContent='Reading ...';const bad=[];for(const f of files){try{const x=await AITI.load(f);x.name=f.name;items.push(x)}catch(e){bad.push(f.name)}}
+ info.textContent=items.length+' image'+(items.length!==1?'s':'')+' ready'+(bad.length?'. Could not read: '+bad.join(', '):'');draw()}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};inp.onchange=()=>{if(inp.files.length)add([...inp.files]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))};
+$('#go').onclick=async()=>{if(!items.length)return;$('#go').disabled=true;$('#msg').className='';$('#msg').textContent='Working ...';try{const out=await AITI.run(items,{ps:$('#ps').value,mg:+$('#mg').value});$('#msg').className='ok';$('#msg').textContent='Done';cur={name:'images'};offer(out,'images',items.length+' page'+(items.length>1?'s':''))}catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+let cur=null;
+</script><script src="../lib/vendor.js"></script></main></body></html>
