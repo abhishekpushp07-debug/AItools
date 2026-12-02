@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watermark PDF | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Watermark PDF</h1>
+<p class="mu">Stamp text across every page (or chosen pages). Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><label>Text <input id="txt" value="CONFIDENTIAL" style="min-width:200px"></label><label>Size <input id="size" type="number" value="60" min="8" max="200" style="width:80px"></label></div><div class="row"><label>Opacity <select id="op"><option value="0.15">Light</option><option value="0.3" selected>Medium</option><option value="0.6">Strong</option></select></label><label>Angle <select id="ang"><option value="45" selected>Diagonal</option><option value="0">Straight</option></select></label><label>Color <select id="col"><option value="gray">Gray</option><option value="red">Red</option><option value="blue">Blue</option><option value="black">Black</option></select></label><label>Pages <input id="val" placeholder="all" style="width:110px"></label></div><div class="row"><button id="go" class="p">Add watermark</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+// visual (u,v) on the displayed page -> page-space (x,y) + text angle, honoring /Rotate
+const place=(page,u,v)=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;
+ if(r===90)return{x:W-v,y:u,a:90};if(r===180)return{x:W-u,y:H-v,a:180};if(r===270)return{x:v,y:H-u,a:270};return{x:u,y:v,a:0}};
+const vsize=page=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;return r===90||r===270?{w:H,h:W}:{w:W,h:H}};
+const parsePages=(s,n)=>{s=String(s||'').trim();if(!s)return Array.from({length:n},(_,i)=>i);const out=new Set();for(let tok of s.split(',')){tok=tok.trim();if(!tok)continue;const m=tok.match(/^(\d*)\s*-\s*(\d*)$/);let a,b;if(m){if(!m[1]&&!m[2])throw new Error('Bad range "'+tok+'"');a=m[1]?+m[1]:1;b=m[2]?+m[2]:n}else if(/^\d+$/.test(tok))a=b=+tok;else throw new Error('Bad range "'+tok+'"');if(a<1||b<1||a>n||b>n)throw new Error('Range "'+tok+'" is outside 1-'+n);for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(i-1)}return [...out].sort((x,y)=>x-y)};
+const AITW=window.AITW={};
+AITW.colors={gray:[.5,.5,.5],red:[.85,.1,.1],blue:[.1,.2,.8],black:[0,0,0]};
+AITW.run=async(bytes,o)=>{const {PDFDocument,StandardFonts,rgb,degrees}=await AITV.pdfLib();const d=await PDFDocument.load(bytes);const f=await d.embedFont(StandardFonts.HelveticaBold);const ps=d.getPages();const c=AITW.colors[o.col];
+ for(const i of o.pages){const p=ps[i];const vs=vsize(p);const tw=f.widthOfTextAtSize(o.text,o.size);const th=o.size*0.7;const a=o.angle*Math.PI/180;
+  // start so the text is centered on the page center, rotated by angle around that center
+  const u=vs.w/2-(tw/2)*Math.cos(a)+(th/2)*Math.sin(a),v=vs.h/2-(tw/2)*Math.sin(a)-(th/2)*Math.cos(a);const q=place(p,u,v);
+  p.drawText(o.text,{x:q.x,y:q.y,size:o.size,font:f,color:rgb(c[0],c[1],c[2]),opacity:o.opacity,rotate:degrees(q.a+o.angle)})}
+ return d.save()};
+
+$('#go').onclick=async()=>{if(!cur)return;$('#msg').className='';let pages;try{pages=parsePages($('#val').value,cur.n)}catch(e){$('#msg').className='er';$('#msg').textContent=e.message;return}
+ const text=$('#txt').value.trim(),size=parseFloat($('#size').value);if(!text){$('#msg').className='er';$('#msg').textContent='Enter the watermark text';return}if(/[^\x20-\x7E\xA0-\xFF]/.test(text)){$('#msg').className='er';$('#msg').textContent='Only Latin letters, digits and common symbols are supported for now';return}
+ if(!(size>=8&&size<=200)){$('#msg').className='er';$('#msg').textContent='Size must be 8 to 200';return}
+ $('#go').disabled=true;$('#msg').textContent='Working ...';try{const out=await AITW.run(cur.bytes,{pages,text,size,opacity:+$('#op').value,angle:+$('#ang').value,col:$('#col').value});$('#msg').className='ok';$('#msg').textContent='Done';offer(out,'watermarked',cur.n+' pages')}catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
