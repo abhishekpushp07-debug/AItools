@@ -49,14 +49,14 @@ T('diff','Diff Checker','Developer','Line 1..: text A, then a line with ---, the
 T('imgc','Image Compressor','Images','Shrink images locally',null,{img:'compress'}),
 T('imgr','Image Resizer','Images','Resize by width',null,{img:'resize'}),
 T('imgv','Image Converter','Images','PNG, JPG, WEBP',null,{img:'convert'}),
-T('pdfm','Merge PDF','PDF','Combine PDFs in your browser',null,{pdf:1}),
+T('pdfm','Merge PDF','PDF','Reorder, page ranges, thumbnails, encrypted-file detection',null,{href:'pdf/merge-pdf.html'}),
 ];
 const cats=['All',...new Set(tools.map(t=>t.cat))];let cur='All';
 function draw(){const q=$('#q').value.toLowerCase();$('#cats').innerHTML=cats.map(c=>`<button class="${c==cur?'on':''}" data-c="${c}">${c}</button>`).join('');
-$('#grid').innerHTML=tools.filter(t=>(cur=='All'||t.cat==cur)&&(t.name+t.desc).toLowerCase().includes(q)).map(t=>`<div class="card" data-id="${t.id}"><b>${t.name}</b><br><small>${t.cat}</small><br><small>${t.desc}</small></div>`).join('')}
+$('#grid').innerHTML=tools.filter(t=>(cur=='All'||t.cat==cur)&&(t.name+t.desc).toLowerCase().includes(q)).map(t=>`<div class="card" data-id="${t.id}"><b>${t.name}</b>${t.img||t.pdf?' <small>(beta)</small>':''}<br><small>${t.cat}</small><br><small>${t.desc}</small></div>`).join('')}
 $('#q').oninput=draw;$('#cats').onclick=e=>{if(e.target.dataset.c){cur=e.target.dataset.c;draw()}};
 $('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(c.dataset.id)};
-function open(id){const t=tools.find(x=>x.id==id);$('#grid').style.display='none';$('.bar').style.display='none';const b=$('#tool');b.style.display='block';
+function open(id){const t=tools.find(x=>x.id==id);if(t.href){location.href=t.href;return}$('#grid').style.display='none';$('.bar').style.display='none';const b=$('#tool');b.style.display='block';
 b.innerHTML=`<button id="back">Back</button><h2>${t.name}</h2><p class="s">${t.desc}</p><div id="ui"></div>`;$('#back').onclick=()=>{b.style.display='none';$('#grid').style.display='';$('.bar').style.display=''};
 const ui=$('#ui');
 if(t.fn){ui.innerHTML=(t.noinput?'':'<textarea id="in" placeholder="Input"></textarea>')+'<div class="row"><button id="run">Run</button><button id="cp">Copy</button></div><pre id="out"></pre>';
