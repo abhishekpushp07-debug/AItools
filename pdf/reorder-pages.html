@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reorder Pages | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Reorder Pages</h1>
+<p class="mu">Drag pages, or use the arrows, to put them in a new order. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><button id="rev">Reverse all</button><button id="reset">Reset</button><button id="go" class="p">Save new order</button><span id="msg" role="status"></span></div><div id="list"></div></div>
+<div id="result"></div>
+<script>
+const AITO=window.AITO={};
+AITO.apply=async(bytes,order)=>{const {PDFDocument}=await AITV.pdfLib();const src=await PDFDocument.load(bytes);const d=await PDFDocument.create();(await d.copyPages(src,order)).forEach(p=>d.addPage(p));return d.save()};
+AITO.move=(o,i,j)=>{if(j<0||j>=o.length)return o;const c=o.slice();const [x]=c.splice(i,1);c.splice(j,0,x);return c};
+
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+let order=[],thumbs={},dragI=null;
+function draw(){const l=$('#list');l.textContent='';window.__order=order.slice();order.forEach((pg,i)=>{const r=document.createElement('div');r.className='t';r.draggable=true;r.dataset.i=i;
+ const c=thumbs[pg]?thumbs[pg].cloneNode(true):document.createElement('canvas');if(thumbs[pg]){c.getContext('2d').drawImage(thumbs[pg],0,0)}
+ const n=document.createElement('span');n.className='n';n.textContent='Page '+(pg+1)+(i!==pg?'  (now position '+(i+1)+')':'');
+ const up=document.createElement('button');up.className='up';up.textContent='Up';up.setAttribute('aria-label','Move page '+(pg+1)+' up');up.disabled=i===0;up.onclick=()=>{order=AITO.move(order,i,i-1);draw()};
+ const dn=document.createElement('button');dn.className='dn';dn.textContent='Down';dn.setAttribute('aria-label','Move page '+(pg+1)+' down');dn.disabled=i===order.length-1;dn.onclick=()=>{order=AITO.move(order,i,i+1);draw()};
+ r.ondragstart=()=>{dragI=i;r.classList.add('drag')};r.ondragend=()=>r.classList.remove('drag');r.ondragover=e=>e.preventDefault();r.ondrop=e=>{e.preventDefault();if(dragI!==null){order=AITO.move(order,dragI,i);dragI=null;draw()}};
+ r.append(c,n,up,dn);l.append(r)})}
+window.onLoaded=async()=>{order=Array.from({length:cur.n},(_,i)=>i);thumbs={};$('#msg').textContent='';
+ if(cur.n>300){$('#list').textContent='Large file: thumbnails skipped.'}
+ draw();if(cur.n>300)return;
+ try{const pj=await AITV.pdfjs();const doc=await pj.getDocument({data:cur.bytes.slice()}).promise;for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const v=pg.getViewport({scale:.3});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;thumbs[p-1]=c;if(p%5===0||p===doc.numPages)draw()}window.__thumbsDone=true}catch(e){window.__thumbsDone=true}};
+$('#rev').onclick=()=>{order=order.slice().reverse();draw()};$('#reset').onclick=()=>{order=Array.from({length:cur.n},(_,i)=>i);draw()};
+$('#go').onclick=async()=>{if(!cur)return;$('#go').disabled=true;$('#msg').className='';$('#msg').textContent='Working ...';try{const out=await AITO.apply(cur.bytes,order);$('#msg').className='ok';$('#msg').textContent='Done';offer(out,'reordered',cur.n+' pages')}catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
