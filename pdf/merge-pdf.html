@@ -20,7 +20,7 @@ li.f canvas,li.f .ph{width:48px;height:64px;background:#fff1;border-radius:4px;f
 <div class="row"><button id="sort">Sort A-Z</button><button id="clear">Clear all</button>
 <label>Title <input id="title" placeholder="Optional document title"></label><label><input type="checkbox" id="bm" checked> Bookmark each file</label></div><div id="warn" class="warn"></div>
 <div class="row"><button class="p" id="go" disabled>Merge</button><span id="msg" class="mu"></span></div>
-<div id="result"></div>
+<div id="result"></div><details id="man" hidden><summary>Page manifest</summary><div id="manrows" class="mu"></div><button id="mdl">Download manifest (JSON)</button></details>
 <script src="../lib/vendor.js"></script>
 <script>
 // ---------- engine (pure, tested) ----------
@@ -33,7 +33,7 @@ AIT.parseRanges=(s,n)=>{s=(s||'').trim();if(!s)return Array.from({length:n},(_,i
   if(a<=b)for(let i=a;i<=b;i++)out.push(i-1);else for(let i=a;i>=b;i--)out.push(i-1)}
  if(!out.length)throw new Error('No pages selected');return out};
 AIT.inspect=async bytes=>{await AITV.pdfLib();const {PDFDocument}=PDFLib;
- try{const d=await PDFDocument.load(bytes);return {ok:true,pages:d.getPageCount()}}
+ try{const d=await PDFDocument.load(bytes);let pf=null;try{pf=await AIT.preflight(bytes)}catch(_){}return {ok:true,pages:d.getPageCount(),pf}}
  catch(e){if(/encrypt/i.test(e.message||''))return {ok:false,reason:'Password protected. Unlock it first.'};
   return {ok:false,reason:'Not a readable PDF ('+(e.message||'error').slice(0,60)+')'}}};
 
@@ -70,6 +70,20 @@ AIT.merge=async(items,opts={})=>{await AITV.pdfLib();const {PDFDocument,PDFName}
  const nb=AIT.writeOutline(out,tree);out.setProducer('AItools');out.setCreator('AItools');if(opts.title)out.setTitle(opts.title);
  const bytes=await out.save();AIT.lastBookmarkCount=nb;return bytes};
 AIT.sizeWarning=tot=>{const f=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';return tot>300*1048576?'Very large total ('+f(tot)+'). Merging may run out of memory. Merge in smaller batches.':tot>100*1048576?'Large total ('+f(tot)+'). Merging may be slow on phones.':''};
+
+// ---- preflight: what changes when this file is merged (verified by tests/merge-pdf.test.js) ----
+AIT.preflight=async bytes=>{await AITV.pdfLib();const {PDFDocument,PDFName,PDFDict,PDFArray,PDFRef}=PDFLib;const d=await PDFDocument.load(bytes);const cat=d.catalog;const o={forms:0,signatures:0,attachments:0,internalLinks:0,webLinks:0,xfa:false};
+ const af=cat.lookupMaybe(PDFName.of('AcroForm'),PDFDict);
+ if(af){const f=af.lookupMaybe(PDFName.of('Fields'),PDFArray);o.xfa=!!af.get(PDFName.of('XFA'));
+  const walk=(arr,depth)=>{if(!arr||depth>12)return;for(let i=0;i<arr.size();i++){const fd=arr.lookupMaybe(i,PDFDict);if(!fd)continue;const kids=fd.lookupMaybe(PDFName.of('Kids'),PDFArray);const ft=fd.lookup(PDFName.of('FT'));
+    if(kids&&!ft)walk(kids,depth+1);else{o.forms++;if(ft&&ft.toString()==='/Sig'&&fd.get(PDFName.of('V')))o.signatures++;if(kids)walk(kids,depth+1)}}};walk(f,0)}
+ const names=cat.lookupMaybe(PDFName.of('Names'),PDFDict);if(names&&names.get(PDFName.of('EmbeddedFiles')))o.attachments++;
+ for(const p of d.getPages()){const an=p.node.lookupMaybe(PDFName.of('Annots'),PDFArray);if(!an)continue;for(let i=0;i<an.size();i++){const a=an.lookupMaybe(i,PDFDict);if(!a)continue;const st=a.lookup(PDFName.of('Subtype'));
+   if(st&&st.toString()==='/FileAttachment')o.attachments++;if(st&&st.toString()==='/Link'){const act=a.lookupMaybe(PDFName.of('A'),PDFDict);const uri=act&&act.get(PDFName.of('URI'));if(uri)o.webLinks++;else if(a.get(PDFName.of('Dest'))||act)o.internalLinks++}}}
+ return o};
+AIT.warnings=pf=>{const w=[];if(pf.signatures)w.push(pf.signatures+' digital signature(s) will become invalid');if(pf.forms)w.push(pf.forms+' form field(s) will no longer be fillable');if(pf.xfa)w.push('XFA forms are not supported');if(pf.attachments)w.push('embedded files will be dropped');if(pf.internalLinks)w.push(pf.internalLinks+' link(s) to other pages may stop working');return w};
+// final page manifest: one row per output page
+AIT.manifest=items=>{const rows=[];items.forEach((it,k)=>(it.pages||[]).forEach(p=>rows.push({out:rows.length+1,file:it.name||('File '+(k+1)),sourcePage:p+1})));return rows};
 AIT.compress=(sel,n)=>{const r=[];let i=0;while(i<n){if(sel.has(i)){let j=i;while(j+1<n&&sel.has(j+1))j++;r.push(j>i?(i+1)+'-'+(j+1):''+(i+1));i=j+1}else i++}return r.join(',')};
 window.AIT=AIT;
 // ---------- UI ----------
@@ -84,7 +98,7 @@ function render(){const ul=$('#list');ul.innerHTML='';files.forEach((e,i)=>{cons
  li.innerHTML='<div class="ph"></div><div class="grow"><div class="nm"></div><div class="mu s"></div></div>';
  if(e.thumb){const c=e.thumb.cloneNode();c.getContext('2d').drawImage(e.thumb,0,0);li.firstChild.replaceWith(c)}
  li.querySelector('.nm').textContent=e.name;const s=li.querySelector('.s');
- if(e.ok){s.textContent=fmt(e.size)+' | '+e.pages+' page'+(e.pages>1?'s':'')}else{s.textContent=e.reason;s.className='er s'}
+ if(e.ok){s.textContent=fmt(e.size)+' | '+e.pages+' page'+(e.pages>1?'s':'');const wn=e.pf?AIT.warnings(e.pf):[];if(wn.length){const wd=document.createElement('div');wd.className='warn wn';wd.textContent='Heads up: '+wn.join('; ')+'.';li.querySelector('.grow').append(wd)}}else{s.textContent=e.reason;s.className='er s'}
  if(e.ok){const r=document.createElement('input');r.className='rg';r.placeholder='All pages';r.title='Page range, e.g. 1-3,5';r.value=e.range;r.oninput=()=>e.range=r.value;li.append(r)}
  if(e.ok){const pb=document.createElement('button');pb.textContent='Pages';pb.title='Preview and pick pages';pb.className='pbtn';pb.onclick=()=>{e.open=!e.open;render()};li.append(pb)}
  for(const [t,fn] of [['\u2191',()=>mv(i,-1)],['\u2193',()=>mv(i,1)],['\u2715',()=>{files.splice(i,1);render()}]]){const b=document.createElement('button');b.textContent=t;b.title=t=='\u2715'?'Remove':'Move';b.onclick=fn;li.append(b)}
@@ -111,5 +125,5 @@ $('#clear').onclick=()=>{files=[];$('#result').innerHTML='';render()};
 $('#go').onclick=async()=>{const res=$('#result');res.innerHTML='';try{const items=files.filter(f=>f.ok).map(f=>({name:f.name,bytes:f.bytes,pages:AIT.parseRanges(f.range,f.pages)}));
  $('#go').disabled=true;$('#msg').textContent='Merging...';const out=await AIT.merge(items,{title:$('#title').value.trim(),bookmarks:$('#bm').checked,onProgress:p=>$('#msg').textContent='Merging '+Math.round(p*100)+'%'});
  const url=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download='merged.pdf';a.textContent='Download merged.pdf ('+fmt(out.length)+')';a.className='ok';res.append(a);
- $('#msg').textContent='Done';window.__lastMerged=out}catch(e){res.innerHTML='<span class="er"></span>';res.firstChild.textContent='Error: '+e.message;$('#msg').textContent=''}finally{render()}};
+ $('#msg').textContent='Done';window.__lastMerged=out;const man=AIT.manifest(items);window.__manifest=man;$('#man').hidden=false;$('#manrows').textContent=man.map(r=>r.out+'. '+r.file+' p'+r.sourcePage).join('  |  ');$('#mdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tool:'pdf-merge',pages:man},null,1)],{type:'application/json'}));a.download='merge-manifest.json';a.click()}}catch(e){res.innerHTML='<span class="er"></span>';res.firstChild.textContent='Error: '+e.message;$('#msg').textContent=''}finally{render()}};
 </script></main></body></html>
