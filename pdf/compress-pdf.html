@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compress PDF | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}[hidden]{display:none!important}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Compress PDF</h1>
+<p class="mu">Make a PDF smaller. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><label>Mode <select id="mode"><option value="light">Light: keeps text selectable, small savings</option><option value="strong">Strong: turns pages into images, big savings, text is no longer selectable</option></select></label></div><div class="row" id="srow" hidden><label>Resolution <select id="dpi"><option value="72">72 DPI (smallest)</option><option value="100" selected>100 DPI</option><option value="150">150 DPI</option></select></label><label>Quality <input id="q" type="number" value="60" min="10" max="95" style="width:70px"></label></div><div class="row"><button id="go" class="p">Compress</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+// visual (u,v) on the displayed page -> page-space (x,y) + text angle, honoring /Rotate
+const place=(page,u,v)=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;
+ if(r===90)return{x:W-v,y:u,a:90};if(r===180)return{x:W-u,y:H-v,a:180};if(r===270)return{x:v,y:H-u,a:270};return{x:u,y:v,a:0}};
+const vsize=page=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;return r===90||r===270?{w:H,h:W}:{w:W,h:H}};
+const AITN=window.AITN={};
+$('#mode').onchange=()=>{$('#srow').hidden=$('#mode').value!=='strong'};
+AITN.light=async bytes=>{const {PDFDocument}=await AITV.pdfLib();const d=await PDFDocument.load(bytes);return d.save({useObjectStreams:true})};
+AITN.strong=async(bytes,dpi,q,onp)=>{const pj=await AITV.pdfjs();const {PDFDocument}=await AITV.pdfLib();const doc=await pj.getDocument({data:bytes.slice()}).promise;const out=await PDFDocument.create();
+ for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const base=pg.getViewport({scale:1});let sc=dpi/72;let v=pg.getViewport({scale:sc});if(v.width*v.height>16e6){sc*=Math.sqrt(16e6/(v.width*v.height));v=pg.getViewport({scale:sc})}
+  const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v,background:'#ffffff'}).promise;
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q/100));const img=await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));const p=out.addPage([base.width,base.height]);p.drawImage(img,{x:0,y:0,width:base.width,height:base.height});c.width=c.height=0;if(onp)onp(i,doc.numPages)}
+ await doc.destroy();return out.save()};
+$('#go').onclick=async()=>{if(!cur)return;$('#msg').className='';const mode=$('#mode').value,q=parseInt($('#q').value,10),dpi=parseInt($('#dpi').value,10);
+ if(mode==='strong'&&!(q>=10&&q<=95)){$('#msg').className='er';$('#msg').textContent='Quality must be 10 to 95';return}
+ $('#go').disabled=true;$('#msg').textContent='Working ...';$('#result').textContent='';window.__lastOut=null;window.__done=false;
+ try{const out=mode==='light'?await AITN.light(cur.bytes):await AITN.strong(cur.bytes,dpi,q,(a,b)=>{$('#msg').textContent='Page '+a+' of '+b+' ...'});
+  const before=cur.bytes.length,after=out.length;window.__sizes=[before,after];
+  if(after>=before){$('#msg').className='warn';$('#msg').textContent='Could not make this file smaller ('+fmt(before)+' stays as is). Try Strong mode if you do not need selectable text.'}
+  else{const pct=Math.round((1-after/before)*100);$('#msg').className='ok';$('#msg').textContent='Done: '+fmt(before)+' to '+fmt(after)+' ('+pct+'% smaller)';offer(out,'compressed',fmt(before)+' to '+fmt(after))}}
+ catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{window.__done=true;$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
