@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Extract Pages | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Extract Pages</h1>
+<p class="mu">Pull chosen pages out of a PDF into a new one. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><input id="val" placeholder="1-3, 7, 9-" aria-label="Pages to extract" style="flex:1;min-width:160px"></div>
+<div class="mu">Pages come out in the order you type them. Example: 1-3, 7, 9- . Repeat a page to copy it.</div>
+<div class="row"><button id="go" class="p">Extract</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+const AITP=window.AITP={};
+// "1-3, 7, 9-" -> 0-based page list in the order typed (duplicates kept)
+AITP.parse=(s,n)=>{const out=[];for(let tok of String(s||'').split(',')){tok=tok.trim();if(!tok)continue;const m=tok.match(/^(\d*)\s*-\s*(\d*)$/);let a,b;
+ if(m){if(!m[1]&&!m[2])throw new Error('Bad range "'+tok+'"');a=m[1]?+m[1]:1;b=m[2]?+m[2]:n}else if(/^\d+$/.test(tok))a=b=+tok;else throw new Error('Bad range "'+tok+'"');
+ if(a<1||b<1||a>n||b>n)throw new Error('Range "'+tok+'" is outside 1-'+n);if(a<=b)for(let i=a;i<=b;i++)out.push(i-1);else for(let i=a;i>=b;i--)out.push(i-1)}
+ if(!out.length)throw new Error('Enter at least one page or range');return out};
+AITP.keep=(mode,val,n)=>{const p=AITP.parse(val,n);if(mode==='extract')return p;const del=new Set(p);const k=[];for(let i=0;i<n;i++)if(!del.has(i))k.push(i);if(!k.length)throw new Error('That would delete every page. Keep at least one.');return k};
+AITP.run=async(bytes,pages)=>{const {PDFDocument}=await AITV.pdfLib();const src=await PDFDocument.load(bytes);const d=await PDFDocument.create();(await d.copyPages(src,pages)).forEach(p=>d.addPage(p));return d.save()};
+const MODE='extract';const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  const n=document.createElement('div');n.className='mu';n.textContent='Note: bookmarks, form fields and links to other pages are not carried over.';info.append(n);$('#opts').hidden=false}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+$('#go').onclick=async()=>{if(!cur)return;const res=$('#result');res.textContent='';$('#msg').className='';let pages;
+ try{pages=AITP.keep(MODE,$('#val').value,cur.n)}catch(e){$('#msg').className='er';$('#msg').textContent=e.message;return}
+ $('#go').disabled=true;$('#msg').textContent='Working ...';
+ try{const out=await AITP.run(cur.bytes,pages);window.__lastOut=out;window.__lastPages=pages;$('#msg').className='ok';$('#msg').textContent='Done: '+pages.length+' page'+(pages.length>1?'s':'');
+  const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_extracted.pdf';s.textContent=nm+' ('+pages.length+' of '+cur.n+' pages, '+fmt(out.length)+')';
+  const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+ catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
