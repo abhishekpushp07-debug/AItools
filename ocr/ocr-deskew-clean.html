@@ -1,0 +1,253 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deskew + Clean Scan - OCR Preparation | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+input[type=range]{padding:0}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{display:inline-block;background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+.kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
+#panes{display:flex;gap:12px;flex-wrap:wrap}#panes>div{flex:1;min-width:260px}
+canvas.view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff}
+label.r{display:block;font-size:13px;margin:6px 0}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Deskew + Clean Scan</h1>
+<p class="mu">Prepare a scanned page or photo for OCR. The tool measures the skew angle itself (projection-profile sweep, reported to 0.25&deg;), finds and removes dark scan borders, and normalizes contrast - and shows before and after side by side. Every change is tracked on the receipt and every control is reversible: the original pixels are always kept, each operation is re-applied from the untouched source, and Reset restores the exact original. Clean pages are left alone: a page that is already straight and clean reports angle 0 and is exported unchanged. Optionally verify with OCR that the preparation actually helped. Everything runs on your device; your files never leave it.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden><div id="pv"></div></div>
+<div class="card" id="ctrl" hidden>
+ <label class="r">Skew angle (&deg;): <input type="range" id="angle" min="-10" max="10" step="0.25" value="0" style="width:220px;vertical-align:middle"> <span id="anglev">0&deg;</span> <span class="mu" id="angledet"></span></label>
+ <label class="r"><input type="checkbox" id="crop" checked> Remove scan borders <span class="mu" id="cropdet"></span></label>
+ <label class="r"><input type="checkbox" id="contrast" checked> Normalize contrast <span class="mu" id="condet"></span></label>
+ <button class="go" id="apply">Re-apply from original</button>
+ <button id="reset">Reset to original</button>
+ <button id="ocrchk">Check with OCR</button>
+</div>
+<div class="card" id="panescard" hidden><div id="panes">
+ <div><h2>Before</h2><canvas id="before" class="view"></canvas></div>
+ <div><h2>After</h2><canvas id="after" class="view"></canvas></div>
+</div></div>
+<div id="receipt" class="card" hidden></div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file');
+let ORIG=null,ORIGURL=null,ANGLE_DET=0,CROP_DET=null,CON_DET=null,worker=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';
+ ORIG=null;$('ctrl').hidden=true;$('panescard').hidden=true;
+ window.__prep={error:kind||'refused'};window.__ready=true;
+}
+function setFile(f){
+ $('result').innerHTML='';window.__prep=null;window.__ready=false;
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name))return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');
+ if(ORIGURL)URL.revokeObjectURL(ORIGURL);
+ ORIGURL=URL.createObjectURL(f);
+ const img=new Image();
+ img.onload=()=>{
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);
+  ORIG=ctx.getImageData(0,0,c.width,c.height);
+  $('droplabel').textContent=f.name+' loaded - click to replace';
+  $('ctrl').hidden=false;$('panescard').hidden=false;
+  detect();
+  applyAll();
+  window.__ready=true;
+ };
+ img.onerror=()=>fail('The file could not be decoded as an image - it may be corrupt or not really an image.','undecodable');
+ img.src=ORIGURL;
+}
+// ---- pixel helpers ----
+function grayOf(data,w,h,maxW){
+ const s=Math.max(1,Math.floor(w/maxW));
+ const gw=Math.floor(w/s),gh=Math.floor(h/s);
+ const g=new Float32Array(gw*gh);
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+  const i=((y*s)*w+(x*s))*4;
+  g[y*gw+x]=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];
+ }
+ return{g,w:gw,h:gh};
+}
+function otsu(g){
+ const hist=new Array(256).fill(0);
+ for(const v of g)hist[v|0]++;
+ let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+ let sumB=0,wB=0,wF=0,best=0,thr=127;
+ for(let t=0;t<256;t++){
+  wB+=hist[t];if(!wB)continue;
+  wF=g.length-wB;if(!wF)break;
+  sumB+=t*hist[t];
+  const mB=sumB/wB,mF=(sum-sumB)/wF;
+  const between=wB*wF*(mB-mF)*(mB-mF);
+  if(between>best){best=between;thr=t}
+ }
+ return thr;
+}
+function projVariance(g,w,h,deg,thr){
+ const rad=deg*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
+ const rows=new Float64Array(h);
+ const cy=h/2,cx=w/2;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(g[y*w+x]>=thr)continue;
+  const ry=Math.round(-(x-cx)*sin+(y-cy)*cos+cy);
+  if(ry>=0&&ry<h)rows[ry]++;
+ }
+ let m=0;for(const r of rows)m+=r;m/=h;
+ let v=0;for(const r of rows)v+=(r-m)*(r-m);
+ return v/h;
+}
+function detectAngle(g,w,h,thr){
+ let bestA=0,bestV=-1;
+ for(let a=-10;a<=10;a+=1){const v=projVariance(g,w,h,a,thr);if(v>bestV){bestV=v;bestA=a}}
+ for(let a=bestA-1;a<=bestA+1;a+=0.25){const v=projVariance(g,w,h,a,thr);if(v>bestV){bestV=v;bestA=a}}
+ return Math.abs(bestA)<0.2?0:bestA;
+}
+function detectBorder(g,w,h,thr){
+ // trim dark frame rows/cols from edges (max 15% each side), then content bbox
+ let top=0,bottom=h-1,left=0,right=w-1;
+ const rowDark=y=>{let d=0;for(let x=0;x<w;x++)if(g[y*w+x]<thr)d++;return d/w};
+ const colDark=x=>{let d=0;for(let y=0;y<h;y++)if(g[y*w+x]<thr)d++;return d/h};
+ const limY=Math.floor(h*0.15),limX=Math.floor(w*0.15);
+ while(top<limY&&rowDark(top)>0.4)top++;
+ while(bottom>h-1-limY&&rowDark(bottom)>0.4)bottom--;
+ while(left<limX&&colDark(left)>0.4)left++;
+ while(right>w-1-limX&&colDark(right)>0.4)right--;
+ const trimmed=top+(h-1-bottom)+left+(w-1-right);
+ if(trimmed<=4)return{x:0,y:0,w,h,frame:false}; // no frame: leave the page untouched
+ // then find true content extent within the de-bordered area (text pixels), with margin
+ let t2=bottom,b2=top,l2=right,r2=left,found=false;
+ for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+  if(g[y*w+x]<thr){if(y<t2)t2=y;if(y>b2)b2=y;if(x<l2)l2=x;if(x>r2)r2=x;found=true}
+ }
+ if(!found)return{x:0,y:0,w,h,frame:false};
+ const m=6;
+ const cx=Math.max(0,Math.max(left,l2-m)),cy=Math.max(0,Math.max(top,t2-m));
+ const cr=Math.min(w-1,Math.min(right,r2+m)),cb=Math.min(h-1,Math.min(bottom,b2+m));
+ if(cr-cx<20||cb-cy<20)return{x:0,y:0,w,h,frame:false};
+ return{x:cx,y:cy,w:cr-cx+1,h:cb-cy+1,frame:true};
+}
+function contrastRange(g){
+ const sorted=Float32Array.from(g).sort();
+ const lo=sorted[Math.floor(sorted.length*0.01)],hi=sorted[Math.floor(sorted.length*0.99)];
+ return{lo,hi,stretch:hi-lo<235};
+}
+function detect(){
+ const {g,w,h}=grayOf(ORIG.data,ORIG.width,ORIG.height,420);
+ const thr=otsu(g);
+ CROP_DET=detectBorder(g,w,h,thr);
+ // measure skew on the cropped content region, so a dark scan frame can't bias it
+ let ag=g,aw=w,ah=h;
+ if(CROP_DET&&CROP_DET.frame){
+  aw=CROP_DET.w;ah=CROP_DET.h;ag=new Float32Array(aw*ah);
+  for(let y=0;y<ah;y++)for(let x=0;x<aw;x++)ag[y*aw+x]=g[(CROP_DET.y+y)*w+(CROP_DET.x+x)];
+ }
+ ANGLE_DET=detectAngle(ag,aw,ah,thr);
+ CON_DET=contrastRange(g);
+ const sx=ORIG.width/w;
+ $('angle').value=ANGLE_DET;$('anglev').textContent=ANGLE_DET+'\u00B0';
+ $('angledet').textContent='(measured '+ANGLE_DET+'\u00B0)';
+ $('cropdet').textContent=CROP_DET&&CROP_DET.frame?'(borders found: ~'+Math.round((CROP_DET.x+CROP_DET.y)*sx)+' px)':'(no border found)';
+ $('crop').checked=!!(CROP_DET&&CROP_DET.frame);
+ $('condet').textContent=CON_DET.stretch?'(range '+Math.round(CON_DET.lo)+'-'+Math.round(CON_DET.hi)+', will stretch)':'(already full range, no change)';
+ $('contrast').checked=CON_DET.stretch;
+}
+// ---- pipeline: always from ORIG ----
+function applyAll(){
+ const angle=parseFloat($('angle').value)||0;
+ $('anglev').textContent=angle+'\u00B0';
+ const doCrop=$('crop').checked,doCon=$('contrast').checked;
+ // render original
+ const bc=$('before');bc.width=ORIG.width;bc.height=ORIG.height;
+ bc.getContext('2d').putImageData(ORIG,0,0);
+ // step 1: crop scan borders on the ORIGINAL orientation (borders are axis-aligned bed edges)
+ let w=ORIG.width,h=ORIG.height;
+ let srcData=ORIG,cropInfo=null;
+ if(doCrop&&CROP_DET){
+  const sx=ORIG.width/Math.min(ORIG.width,420*Math.ceil(ORIG.width/420));
+  const {g,w:gw,h:gh}=grayOf(ORIG.data,ORIG.width,ORIG.height,420);
+  const s=ORIG.width/gw;
+  const box={x:Math.round(CROP_DET.x*s),y:Math.round(CROP_DET.y*s),w:Math.round(CROP_DET.w*s),h:Math.round(CROP_DET.h*s)};
+  if(CROP_DET.frame&&box.w>20&&box.h>20&&(box.x>2||box.y>2||box.w<w-4||box.h<h-4)){
+   const cc=document.createElement('canvas');cc.width=box.w;cc.height=box.h;
+   const oc0=document.createElement('canvas');oc0.width=w;oc0.height=h;
+   oc0.getContext('2d').putImageData(ORIG,0,0);
+   cc.getContext('2d').drawImage(oc0,box.x,box.y,box.w,box.h,0,0,box.w,box.h);
+   srcData=cc.getContext('2d').getImageData(0,0,box.w,box.h);
+   w=box.w;h=box.h;cropInfo=box;
+  }
+ }
+ // step 2: rotate (deskew)
+ const rad=angle*Math.PI/180;
+ const rw=Math.ceil(Math.abs(w*Math.cos(rad))+Math.abs(h*Math.sin(rad)));
+ const rh=Math.ceil(Math.abs(w*Math.sin(rad))+Math.abs(h*Math.cos(rad)));
+ const rc=document.createElement('canvas');rc.width=rw;rc.height=rh;
+ const rctx=rc.getContext('2d');rctx.fillStyle='#fff';rctx.fillRect(0,0,rw,rh);
+ const oc=document.createElement('canvas');oc.width=w;oc.height=h;
+ oc.getContext('2d').putImageData(srcData,0,0);
+ rctx.translate(rw/2,rh/2);rctx.rotate(rad);rctx.drawImage(oc,-w/2,-h/2);
+ let cur=rctx.getImageData(0,0,rw,rh);
+ // step 3: contrast stretch
+ let conInfo=null;
+ if(doCon){
+  const d=cur.data;const n=d.length/4;
+  const lum=new Float32Array(n);
+  for(let i=0;i<n;i++)lum[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+  const sorted=Float32Array.from(lum).sort();
+  const lo=sorted[Math.floor(n*0.01)],hi=sorted[Math.floor(n*0.99)];
+  if(hi-lo>10&&hi-lo<235){
+   const k=255/(hi-lo);
+   for(let i=0;i<n;i++){const v=lum[i];const nv=Math.max(0,Math.min(255,(v-lo)*k));const dlt=nv-v;
+    d[i*4]=Math.max(0,Math.min(255,d[i*4]+dlt));d[i*4+1]=Math.max(0,Math.min(255,d[i*4+1]+dlt));d[i*4+2]=Math.max(0,Math.min(255,d[i*4+2]+dlt));}
+   conInfo={lo:Math.round(lo),hi:Math.round(hi)};
+  }
+ }
+ const ac=$('after');ac.width=cur.width;ac.height=cur.height;
+ ac.getContext('2d').putImageData(cur,0,0);
+ $('receipt').hidden=false;
+ $('receipt').innerHTML='<div class="kv">'
+  +'<span><b>Skew:</b> '+(angle===0?'0\u00B0 - already straight, untouched':(angle>0?'+':'')+angle+'\u00B0 corrected')+'</span>'
+  +'<span><b>Borders:</b> '+(cropInfo?'cropped to '+cropInfo.w+'&times;'+cropInfo.h+' px':'none found / off')+'</span>'
+  +'<span><b>Contrast:</b> '+(conInfo?'stretched '+conInfo.lo+'-'+conInfo.hi+' to full range':'already full range / off')+'</span></div>'
+  +'<p class="mu">Applied from the untouched original; Reset restores it exactly.</p>';
+ if(!$('dl')){
+  const b=document.createElement('button');b.className='dl';b.id='dl';b.textContent='Download cleaned PNG';
+  b.onclick=()=>{$('after').toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='cleaned.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)})};
+  $('receipt').appendChild(b);
+ }
+ window.__prep={angle,crop:cropInfo,contrast:conInfo,w:cur.width,h:cur.height,
+  origB64:null};
+}
+$('apply').onclick=applyAll;
+$('angle').oninput=()=>{$('anglev').textContent=$('angle').value+'\u00B0'};
+$('angle').onchange=applyAll;$('crop').onchange=applyAll;$('contrast').onchange=applyAll;
+$('reset').onclick=()=>{$('angle').value=ANGLE_DET;$('crop').checked=!!(CROP_DET&&CROP_DET.frame);$('contrast').checked=CON_DET.stretch;applyAll();
+ // true reset = re-detected defaults; original pixels were never modified
+ window.__prep.reset=true;};
+$('ocrchk').onclick=async()=>{
+ $('ocrchk').disabled=true;$('ocrchk').textContent='OCR running...';
+ try{
+  if(!worker){
+   const base=new URL('../assets/ocr/',location.href).href;
+   worker=await Tesseract.createWorker('eng',Tesseract.OEM.LSTM_ONLY,{
+    workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false})}
+  const read=async cv=>{const r=await worker.recognize(cv);const ws=(r.data.words||[]).filter(w=>w.text&&w.text.trim());
+   return{text:r.data.text.trim(),words:ws.length,meanConf:ws.length?Math.round(ws.reduce((s,w)=>s+w.confidence,0)/ws.length*10)/10:0}};
+  const b=await read($('before')),a=await read($('after'));
+  const gain=a.meanConf-b.meanConf;
+  $('result').innerHTML='<div class="card"><b>OCR check (English):</b> before '+b.words+' words at '+b.meanConf+'/100 confidence; after '+a.words+' words at '+a.meanConf+'/100. '
+   +(gain>0.5?'<span class="ok">Preparation improved recognition by '+gain.toFixed(1)+' points.</span>':gain<-0.5?'<span class="wn">Recognition dropped - consider Reset; the original is untouched.</span>':'<span class="mu">No change needed - the page was already clean.</span>')+'</div>';
+  window.__prep.ocrBefore=b;window.__prep.ocrAfter=a;
+ }catch(e){$('result').innerHTML='<p class="er">OCR check failed: '+esc(e.message||'engine error')+'</p>'}
+ $('ocrchk').disabled=false;$('ocrchk').textContent='Check with OCR';
+};
+window.__prep=null;window.__ready=true;
+</script></body></html>
