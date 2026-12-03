@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Tile Splitter | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#view{max-width:100%;border-radius:8px;display:block;margin-top:8px;background:#0a0c10}
+input.num{width:80px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image Tile Splitter</h1>
+<p class="mu">Cut one image into tiles with exact pixel crops and a JSON manifest of every tile's origin and size. PNG tiles reassemble into the original pixels, including alpha. Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>Mode <select id="mode"><option value="grid">Grid: columns x rows</option><option value="rect">Rectangle: tile width x height</option></select>
+<span id="gridrow"> &nbsp; Columns <input id="cols" class="num" type="number" min="1" max="64" value="3"> &nbsp; Rows <input id="rows" class="num" type="number" min="1" max="64" value="2"></span>
+<span id="rectrow" hidden> &nbsp; Tile width <input id="tw" class="num" type="number" min="1" max="8192" value="256"> px &nbsp; Tile height <input id="th" class="num" type="number" min="1" max="8192" value="256"> px</span></label>
+<label>Tile format <select id="fmt"><option value="png">PNG (lossless, keeps alpha)</option><option value="jpeg">JPG (lossy)</option><option value="webp">WebP</option></select> <span id="qrow" hidden>Quality <input id="q" type="range" min="0.1" max="1" step="0.05" value="0.92"> <span id="qv">92%</span></span> <span id="plan" class="mu"></span></label>
+<button class="go" id="go">Split and download ZIP</button>
+<canvas id="view"></canvas>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+let IMG=null;
+$('#q').oninput=()=>{$('#qv').textContent=Math.round($('#q').value*100)+'%'};
+$('#fmt').onchange=()=>{$('#qrow').hidden=$('#fmt').value==='png'};
+$('#mode').onchange=()=>{const g=$('#mode').value==='grid';$('#gridrow').hidden=!g;$('#rectrow').hidden=g;plan()};
+async function load(f){window.__tile=null;window.__tileDone=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ const bmp=await createImageBitmap(f).catch(()=>null);
+ if(!bmp){info.innerHTML='<span class="er">That file is not a readable image.</span>';return}
+ IMG={name:f.name.replace(/\.[^.]+$/,''),bmp,w:bmp.width,h:bmp.height};
+ info.textContent=f.name+' | '+IMG.w+' x '+IMG.h+' px';
+ const view=$('#view');const maxW=820;const sc=Math.min(1,maxW/IMG.w);view.width=Math.round(IMG.w*sc);view.height=Math.round(IMG.h*sc);
+ view.getContext('2d').drawImage(bmp,0,0,view.width,view.height);
+ $('#opts').hidden=false;plan()}
+function cuts(total,n){const out=[];for(let i=0;i<n;i++)out.push(Math.round(i*total/n));out.push(total);return out}
+function planTiles(){if(!IMG)return null;
+ const mode=$('#mode').value;let xs,ys,cols,rows;
+ if(mode==='grid'){cols=Math.max(1,Math.min(64,Math.round(+$('#cols').value||1)));rows=Math.max(1,Math.min(64,Math.round(+$('#rows').value||1)));
+  xs=cuts(IMG.w,cols);ys=cuts(IMG.h,rows)}
+ else{const tw=Math.max(1,Math.min(8192,Math.round(+$('#tw').value||256))),th=Math.max(1,Math.min(8192,Math.round(+$('#th').value||256)));
+  xs=[];for(let x=0;x<IMG.w;x+=tw)xs.push(x);xs.push(IMG.w);
+  ys=[];for(let y=0;y<IMG.h;y+=th)ys.push(y);ys.push(IMG.h);
+  cols=xs.length-1;rows=ys.length-1}
+ const tiles=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)tiles.push({name:'tile_r'+(r+1)+'_c'+(c+1),x:xs[c],y:ys[r],w:xs[c+1]-xs[c],h:ys[r+1]-ys[r],row:r+1,col:c+1});
+ return {mode,cols,rows,tiles}}
+function plan(){const P=planTiles();if(!P)return;
+ $('#plan').textContent=P.tiles.length+' tiles ('+P.cols+' x '+P.rows+')';window.__tile={w:IMG.w,h:IMG.h,cols:P.cols,rows:P.rows,count:P.tiles.length,tiles:P.tiles}}
+['cols','rows','tw','th'].forEach(id=>$('#'+id).oninput=()=>plan());
+$('#go').onclick=async()=>{if(!IMG)return;window.__tileDone=null;window.__lastBlob=null;
+ const P=planTiles();const f=$('#fmt').value;const ext=f==='jpeg'?'jpg':f;
+ const manifest={source:{name:IMG.name,w:IMG.w,h:IMG.h},mode:P.mode,grid:{cols:P.cols,rows:P.rows},format:f,tiles:P.tiles.map(t=>({...t,file:t.name+'.'+ext}))};
+ const JSZip=await window.AITV.jszip();const zip=new JSZip();const cv=document.createElement('canvas');const cx=cv.getContext('2d');
+ for(const t of P.tiles){cv.width=t.w;cv.height=t.h;cx.clearRect(0,0,t.w,t.h);
+  cx.drawImage(IMG.bmp,t.x,t.y,t.w,t.h,0,0,t.w,t.h);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/'+f,+$('#q').value));
+  if(!blob||blob.type!=='image/'+f){$('#result').innerHTML='<span class="er">This browser cannot write '+f.toUpperCase()+'. Try PNG.</span>';return}
+  zip.file(t.name+'.'+ext,blob)}
+ zip.file('manifest.json',JSON.stringify(manifest,null,1));
+ const out=await zip.generateAsync({type:'blob'});window.__lastBlob=out;window.__tileManifest=manifest;
+ const url=URL.createObjectURL(out);const a=document.createElement('a');a.href=url;a.download=IMG.name+'-tiles-'+P.cols+'x'+P.rows+'.zip';document.body.append(a);a.click();a.remove();
+ $('#result').innerHTML='<span class="ok">'+P.tiles.length+' tiles + manifest.json | '+fmt(out.size)+(f==='png'?' | lossless: tiles reassemble into the original pixels':'')+'</span>';
+ window.__tileDone={bytes:out.size,count:P.tiles.length}};
+window.__ready=true;
+</script></main></body></html>
