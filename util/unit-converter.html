@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit Converter - Length, Weight, Temperature, Volume and More | AItools</title>
+<meta name="description" content="Convert length, mass, temperature, volume, area, speed, time and digital storage units. Exact definitions, runs locally.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/unit-converter.html"><meta property="og:title" content="Unit Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/unit-converter.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Unit Converter","description":"Convert between units of length, mass, temperature, volume, area, speed, time and data.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/unit-converter.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Unit Converter</h1>
+<p class="mu">Length, mass, temperature, volume, area, speed, time and digital storage. Factors are exact definitions (for example 1 inch = 0.0254 m).</p>
+<div class="row"><label>Type <select id="cat"></select></label></div>
+<div class="row"><label>Value <input type="text" id="v" value="1" inputmode="decimal" style="width:160px"></label>
+<label>From <select id="a"></select></label><button id="sw" aria-label="Swap units">&#8646;</button><label>To <select id="b"></select></label></div>
+<div class="card"><div id="res" style="font-size:22px" role="status" aria-live="polite"></div></div>
+<div class="card"><table id="tb"></table></div>
+<footer class="mu"><p>Related: <a href="base-converter.html">Number Base Converter</a> &middot; <a href="timestamp-converter.html">Timestamp Converter</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+// Each unit: [id, label, factor to the base unit]. Base: m, kg, m2, L, m/s, s, byte.
+const U={
+ Length:[["m","metre",1],["km","kilometre",1000],["cm","centimetre",0.01],["mm","millimetre",0.001],["um","micrometre",1e-6],["nm","nanometre",1e-9],["in","inch",0.0254],["ft","foot",0.3048],["yd","yard",0.9144],["mi","mile",1609.344],["nmi","nautical mile",1852]],
+ Mass:[["kg","kilogram",1],["g","gram",0.001],["mg","milligram",1e-6],["t","tonne",1000],["lb","pound",0.45359237],["oz","ounce",0.028349523125],["st","stone",6.35029318],["ct","carat",0.0002]],
+ Area:[["m2","square metre",1],["km2","square kilometre",1e6],["cm2","square centimetre",1e-4],["ha","hectare",1e4],["in2","square inch",0.00064516],["ft2","square foot",0.09290304],["yd2","square yard",0.83612736],["ac","acre",4046.8564224],["mi2","square mile",2589988.110336]],
+ Volume:[["L","litre",1],["mL","millilitre",0.001],["m3","cubic metre",1000],["usgal","US gallon",3.785411784],["usqt","US quart",0.946352946],["uspt","US pint",0.473176473],["uscup","US cup",0.2365882365],["usfloz","US fluid ounce",0.0295735295625],["ukgal","UK gallon",4.54609],["tbsp","US tablespoon",0.01478676478125],["tsp","US teaspoon",0.00492892159375]],
+ Speed:[["mps","metre/second",1],["kph","kilometre/hour",1/3.6],["mph","mile/hour",0.44704],["kn","knot",1852/3600],["fps","foot/second",0.3048]],
+ Time:[["s","second",1],["ms","millisecond",0.001],["min","minute",60],["h","hour",3600],["d","day",86400],["wk","week",604800],["yr","year (365 days)",31536000]],
+ Data:[["B","byte",1],["KB","kilobyte (1000 B)",1000],["MB","megabyte",1e6],["GB","gigabyte",1e9],["TB","terabyte",1e12],["KiB","kibibyte (1024 B)",1024],["MiB","mebibyte",1048576],["GiB","gibibyte",1073741824],["TiB","tebibyte",1099511627776],["bit","bit",0.125]],
+ Temperature:[["C","degree Celsius"],["F","degree Fahrenheit"],["K","kelvin"],["R","degree Rankine"]]};
+function toK(u,x){return u==="C"?x+273.15:u==="F"?(x-32)*5/9+273.15:u==="K"?x:x*5/9}
+function fromK(u,k){return u==="C"?k-273.15:u==="F"?(k-273.15)*9/5+32:u==="K"?k:k*9/5}
+function convert(cat,from,to,x){
+  if(cat==="Temperature")return fromK(to,toK(from,x));
+  const L=U[cat],f=L.find(u=>u[0]===from),t=L.find(u=>u[0]===to);return x*f[2]/t[2]}
+function fmt(n){if(!isFinite(n))return"-";if(n===0)return"0";const a=Math.abs(n);
+  if(a>=1e15||a<1e-9)return n.toExponential(9).replace(/\.?0+e/,"e");
+  let s=Number(n.toPrecision(12)).toString();if(/e/.test(s))s=n.toFixed(12).replace(/\.?0+$/,"");return s}
+function parse(s){s=s.trim().replace(/,/g,"");if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return NaN;return Number(s)}
+window.__uc={convert,fmt,parse,units:U};
+function fill(sel,cat){sel.innerHTML=U[cat].map(u=>'<option value="'+u[0]+'">'+u[1]+' ('+u[0]+')</option>').join("")}
+function render(){
+  const cat=$("cat").value,a=$("a").value,b=$("b").value,x=parse($("v").value);
+  if(isNaN(x)){$("res").textContent="Enter a number.";$("tb").innerHTML="";return}
+  const r=convert(cat,a,b,x);$("res").textContent=fmt(x)+" "+a+" = "+fmt(r)+" "+b;
+  $("tb").innerHTML=U[cat].map(u=>"<tr><td>"+u[1]+"</td><td>"+fmt(convert(cat,a,u[0],x))+" "+u[0]+"</td></tr>").join("")}
+$("cat").innerHTML=Object.keys(U).map(c=>'<option>'+c+'</option>').join("");
+function setCat(){fill($("a"),$("cat").value);fill($("b"),$("cat").value);$("a").selectedIndex=0;$("b").selectedIndex=Math.min(1,U[$("cat").value].length-1);render()}
+$("cat").addEventListener("change",setCat);["v"].forEach(i=>$(i).addEventListener("input",render));["a","b"].forEach(i=>$(i).addEventListener("change",render));
+$("sw").addEventListener("click",()=>{const t=$("a").value;$("a").value=$("b").value;$("b").value=t;render()});
+setCat();
+})();
+</script></body></html>
