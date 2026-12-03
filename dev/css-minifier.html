@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Minifier - Shrink Stylesheets Safely | AItools</title>
+<meta name="description" content="Minify CSS in your browser: strips comments and whitespace while keeping strings, url() values and calc() spacing intact. Shows bytes saved and downloads the result. Nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/css-minifier.html"><meta property="og:title" content="CSS Minifier | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/css-minifier.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CSS Minifier","description":"Minify CSS safely in your browser.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/css-minifier.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>CSS Minifier</h1>
+<p class="mu">Removes comments and extra whitespace and the last semicolon in each block. Strings, url() values, calc() spacing and !important are left alone. The output is meant to parse to exactly the same rules as the input.</p>
+<textarea id="in" aria-label="CSS input" spellcheck="false">/* sample */
+.card > .title , a:hover {
+  color : #fff ;
+  margin: 0 auto;
+  width: calc(100% - 20px);
+  content: "a  b";
+}
+</textarea>
+<div class="row"><button id="go">Minify</button><button id="cp">Copy</button><button id="dl">Download .min.css</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<textarea id="out" aria-label="Minified CSS" readonly spellcheck="false"></textarea>
+<footer class="mu"><p>Related: <a href="json-studio.html">JSON Studio</a> &middot; <a href="../design/color-converter.html">Color Converter</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function minify(s){
+  let o="",i=0,n=s.length,pd=0,pend=false;
+  const last=()=>o[o.length-1];
+  function emitSpace(next){ // decide whether pending whitespace becomes one space
+    if(!pend)return;pend=false;const p=last();if(p===undefined)return;
+    if("{};,:".indexOf(p)>=0)return;
+    if(pd===0&&">~+".indexOf(p)>=0)return;
+    if(next&&"{};,".indexOf(next)>=0)return;
+    if(pd===0&&next&&">~+".indexOf(next)>=0)return;
+    if(next===")")return;
+    if(p==="(")return;
+    o+=" "}
+  function isDecl(i){let j=i+1,q=null;while(j<n){const ch=s[j];
+      if(q){if(ch==="\\")j++;else if(ch===q)q=null}
+      else if(ch==='"'||ch==="'")q=ch;
+      else if(ch==="/"&&s[j+1]==="*"){const e=s.indexOf("*/",j+2);j=e<0?n:e+1}
+      else if(ch==="{")return false;
+      else if(ch===";"||ch==="}")return true;
+      j++}return true}
+  function verbatim(i,stopAtSemi){ // copy a value with whitespace collapsed; returns end index
+    let j=i,pd2=0,q=null,w=false,res="";
+    while(j<n){const ch=s[j];
+      if(q){res+=ch;if(ch==="\\"&&j+1<n){res+=s[++j]}else if(ch===q)q=null;j++;continue}
+      if(ch==='"'||ch==="'"){if(w){res+=" ";w=false}q=ch;res+=ch;j++;continue}
+      if(ch==="/"&&s[j+1]==="*"){const e=s.indexOf("*/",j+2);j=e<0?n:e+2;w=true;continue}
+      if(/\s/.test(ch)){w=true;j++;continue}
+      if(pd2===0&&(ch===";"||ch==="}")&&stopAtSemi)break;
+      if(ch==="(")pd2++;
+      if(ch===")"){pd2--;if(pd2<=0&&!stopAtSemi){if(w)res+=" ";res+=ch;j++;break}}
+      if(w&&(res||!stopAtSemi)){res+=" "}w=false;res+=ch;j++}
+    o+=res;return j}
+  while(i<n){
+    const c=s[i];
+    if(c==="/"&&s[i+1]==="*"){const e=s.indexOf("*/",i+2);i=e<0?n:e+2;pend=true;continue}
+    if(/\s/.test(c)){pend=true;i++;continue}
+    if(c==='"'||c==="'"){emitSpace(c);let j=i+1;while(j<n&&s[j]!==c){if(s[j]==="\\")j++;j++}o+=s.slice(i,j+1);i=j+1;continue}
+    if((c==="u"||c==="U")&&/^url\(/i.test(s.slice(i,i+4))){
+      emitSpace(c);let j=i+4;while(j<n&&/\s/.test(s[j]))j++;
+      if(s[j]==='"'||s[j]==="'"){o+=s.slice(i,i+4);i=j;continue}
+      let e=s.indexOf(")",j);if(e<0)e=n-1;o+="url("+s.slice(j,e).trim()+")";i=e+1;continue}
+    if(c==="}"){ if(last()===";")o=o.slice(0,-1);pend=false;o+=c;i++;continue}
+    if(c===":"&&pend&&isDecl(i)){pend=false}
+    if(c===":"&&o.slice(-2)==="--"||false){}
+    emitSpace(c);
+    if(c===":"&&/(^|[;{}\s])--[^:;{}\s]*$/.test(o)){o+=":";i=verbatim(i+1,true);continue}
+    if((c==="v"||c==="V")&&/^var\(/i.test(s.slice(i,i+4))){o+=s.slice(i,i+4);i=verbatim(i+4,false);continue}
+    if(c===";"&&last()===";"){i++;pend=false;continue}
+    if(c===";"&&last()==="{"){i++;pend=false;continue}
+    if(c==="(")pd++;else if(c===")")pd=Math.max(0,pd-1);
+    o+=c;i++}
+  return o.trim()}
+window.__css={minify};
+function run(){const v=$("in").value;const m=minify(v);$("out").value=m;
+  const a=new Blob([v]).size,b=new Blob([m]).size;$("st").textContent=a+" to "+b+" bytes"+(a?" ("+Math.round((1-b/a)*1000)/10+"% smaller)":"")}
+$("go").addEventListener("click",run);
+$("cp").addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText($("out").value).catch(()=>{});$("st").textContent="Copied."});
+$("dl").addEventListener("click",()=>{const b=new Blob([$("out").value],{type:"text/css"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="styles.min.css";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)});
+run();
+})();
+</script></body></html>
