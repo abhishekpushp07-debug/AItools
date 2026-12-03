@@ -69,3 +69,9 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - Do NOT run anything on Emergent or spend Emergent credits (cap 100 shared across four projects).
 - Quality bar: world's best, 1 hour per tool, 5 phases, last phase = rigorous testing. Small isolated pockets, one page plus its own tests, never edit earlier tools, additive-only shared edits, then re-verify.
 - PAT authorization (Main 18:48 Dec 3): create short-lived fine-grained PAT in the browser session, AItools only, Contents R/W + metadata RO, shortest expiry, push with author abhishekpushp07-debug, verify byte-identical, delete PAT, confirm 401/empty list, shred copies, no credential helper, nothing else on the account changes.
+
+## PROGRESS 2026-12-04 (successor agent)
+- util/timestamp-converter LIVE (5475 checks x3 engines vs Python zoneinfo oracle).
+- design/color-converter LIVE (24543 checks x3 engines vs Python colorsys/WCAG oracle).
+- Index now 152 tools, 128 dedicated pages (REG has 128 rows). ix.test args: BASE EXP_REG EXP_DEDICATED. Test harness lives in /tmp/pw and is lost on sandbox reset; rebuild with npm i playwright-core and npx playwright-core install firefox.
+- Next: small popular tools (lorem ipsum, minifiers, URL encode, base converter), Recent/Favorites + light theme + Cmd+K, ffmpeg.wasm, 7 languages.

@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Color Converter - HEX, RGB, HSL, HSV, CMYK | AItools</title>
+<meta name="description" content="Convert colors between HEX, RGB, HSL, HSV and CMYK with a picker, CSS names and WCAG contrast ratios against white and black. Runs locally; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/design/color-converter.html"><meta property="og:title" content="Color Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/design/color-converter.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Color Converter","description":"Convert colors between HEX, RGB, HSL, HSV and CMYK.","applicationCategory":"DesignApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/design/color-converter.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}.sw{height:64px;border-radius:10px;border:1px solid #2a2f3b;margin:8px 0}input[type=color]{width:56px;height:38px;padding:2px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Color Converter</h1>
+<p class="mu">Type a color in any format: #1a2b3c, #abc, #rrggbbaa, rgb(26 43 60), hsl(210, 40%, 17%), hsv(210, 57%, 24%), cmyk(57%, 28%, 0%, 76%) or a CSS color name. Everything converts at once.</p>
+<div class="row"><input type="text" id="in" aria-label="Color" value="#7c5cff" autocomplete="off"><input type="color" id="pk" aria-label="Pick a color" value="#7c5cff"><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<div class="sw" id="sw"></div>
+<div class="card"><table id="out"></table></div>
+<footer class="mu"><p>Related: <a href="../util/uuid-generator.html">UUID Generator</a> &middot; <a href="../util/timestamp-converter.html">Timestamp Converter</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const NAMES={black:"000000",white:"ffffff",red:"ff0000",lime:"00ff00",blue:"0000ff",yellow:"ffff00",cyan:"00ffff",aqua:"00ffff",magenta:"ff00ff",fuchsia:"ff00ff",silver:"c0c0c0",gray:"808080",grey:"808080",maroon:"800000",olive:"808000",green:"008000",purple:"800080",teal:"008080",navy:"000080",orange:"ffa500",pink:"ffc0cb",brown:"a52a2a",gold:"ffd700",indigo:"4b0082",violet:"ee82ee",coral:"ff7f50",salmon:"fa8072",khaki:"f0e68c",crimson:"dc143c",turquoise:"40e0d0",tomato:"ff6347",orchid:"da70d6",plum:"dda0dd",tan:"d2b48c",beige:"f5f5dc",ivory:"fffff0",lavender:"e6e6fa",rebeccapurple:"663399",transparent:"00000000"};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function num(s){const t=String(s).trim();if(!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?%?$/i.test(t))return null;return{v:parseFloat(t),pct:t.endsWith("%")}}
+function args(str){const m=/^([a-z]+)\(\s*([^)]*)\)$/i.exec(str);if(!m)return null;
+  const parts=m[2].replace(/\//g," ").split(/[\s,]+/).filter(Boolean).map(num);if(parts.some(p=>!p))return null;return{fn:m[1].toLowerCase(),p:parts}}
+function hslToRgb(h,s,l){h=((h%360)+360)%360/360;let r,g,b;
+  if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const f=t=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p};r=f(h+1/3);g=f(h);b=f(h-1/3)}
+  return[r*255,g*255,b*255]}
+function hsvToRgb(h,s,v){h=((h%360)+360)%360/60;const i=Math.floor(h),f=h-i,p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f));
+  const a=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i%6];return a.map(x=>x*255)}
+function parse(str){
+  str=String(str).trim().toLowerCase();if(!str)return null;
+  if(NAMES[str])str="#"+NAMES[str];
+  let m=/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(str);
+  if(m){let h=m[1];if(h.length<=4)h=h.split("").map(c=>c+c).join("");
+    return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:h.length===8?parseInt(h.slice(6,8),16)/255:1}}
+  const f=args(str);if(!f)return null;const p=f.p;
+  const alpha=i=>p[i]?clamp(p[i].pct?p[i].v/100:p[i].v,0,1):1;
+  const ch=x=>clamp(x.pct?x.v*2.55:x.v,0,255);
+  const fr=x=>clamp(x.pct?x.v/100:x.v>1?x.v/100:x.v,0,1);
+  const pc=x=>clamp(x.v/100,0,1);
+  if((f.fn==="rgb"||f.fn==="rgba")&&p.length>=3&&p.length<=4)return{r:ch(p[0]),g:ch(p[1]),b:ch(p[2]),a:alpha(3)};
+  if((f.fn==="hsl"||f.fn==="hsla")&&p.length>=3&&p.length<=4){const c=hslToRgb(p[0].v,pc(p[1]),pc(p[2]));return{r:c[0],g:c[1],b:c[2],a:alpha(3)}}
+  if(f.fn==="hsv"&&p.length>=3&&p.length<=4){const c=hsvToRgb(p[0].v,pc(p[1]),pc(p[2]));return{r:c[0],g:c[1],b:c[2],a:alpha(3)}}
+  if(f.fn==="cmyk"&&p.length===4){const c=p.map(x=>x.pct||x.v>1?clamp(x.v/100,0,1):clamp(x.v,0,1));
+    return{r:255*(1-c[0])*(1-c[3]),g:255*(1-c[1])*(1-c[3]),b:255*(1-c[2])*(1-c[3]),a:1}}
+  return null}
+function toHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;const d=mx-mn;
+  if(d!==0){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return{h,s,l}}
+function toHsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d!==0){h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return{h,s:mx===0?0:d/mx,v:mx}}
+function toCmyk(r,g,b){r/=255;g/=255;b/=255;const k=1-Math.max(r,g,b);if(k===1)return{c:0,m:0,y:0,k:1};
+  return{c:(1-r-k)/(1-k),m:(1-g-k)/(1-k),y:(1-b-k)/(1-k),k}}
+function lum(r,g,b){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function contrast(l1,l2){const a=Math.max(l1,l2),b=Math.min(l1,l2);return(a+.05)/(b+.05)}
+function all(c){const r=Math.round(clamp(c.r,0,255)),g=Math.round(clamp(c.g,0,255)),b=Math.round(clamp(c.b,0,255));
+  const hex=v=>v.toString(16).padStart(2,"0");const a=Math.round(c.a*255);
+  const L=lum(r,g,b);return{rgb:[r,g,b],hex:"#"+hex(r)+hex(g)+hex(b),hex8:"#"+hex(r)+hex(g)+hex(b)+hex(a),alpha:c.a,
+    hsl:toHsl(r,g,b),hsv:toHsv(r,g,b),cmyk:toCmyk(r,g,b),lum:L,onWhite:contrast(L,1),onBlack:contrast(L,0)}}
+window.__col={parse,all};
+const R=(x,d)=>{const k=Math.pow(10,d||0);return Math.round(x*k)/k};
+function show(){
+  const t=$("out");t.textContent="";const c=parse($("in").value);
+  if(!c){$("st").textContent=$("in").value.trim()?"Could not read that color.":"";return}
+  $("st").textContent="";const x=all(c);
+  $("sw").style.background=x.hex8;$("pk").value=x.hex;
+  const a=c.a<1?" / "+R(c.a,2):"";
+  [["HEX",x.hex],["HEX with alpha",x.hex8],["RGB","rgb("+x.rgb.join(" ")+a+")"],
+   ["HSL","hsl("+R(x.hsl.h)+" "+R(x.hsl.s*100)+"% "+R(x.hsl.l*100)+"%"+a+")"],
+   ["HSV","hsv("+R(x.hsv.h)+" "+R(x.hsv.s*100)+"% "+R(x.hsv.v*100)+"%)"],
+   ["CMYK","cmyk("+R(x.cmyk.c*100)+"% "+R(x.cmyk.m*100)+"% "+R(x.cmyk.y*100)+"% "+R(x.cmyk.k*100)+"%)"],
+   ["Contrast on white",R(x.onWhite,2)+":1 "+(x.onWhite>=7?"AAA":x.onWhite>=4.5?"AA":x.onWhite>=3?"AA large only":"fails")],
+   ["Contrast on black",R(x.onBlack,2)+":1 "+(x.onBlack>=7?"AAA":x.onBlack>=4.5?"AA":x.onBlack>=3?"AA large only":"fails")]].forEach(([k,v])=>{
+    const tr=document.createElement("tr"),a1=document.createElement("td"),b1=document.createElement("td");a1.textContent=k;b1.textContent=v;
+    const bt=document.createElement("button");bt.textContent="Copy";bt.style.marginLeft="8px";bt.addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).catch(()=>{});bt.textContent="Copied";setTimeout(()=>bt.textContent="Copy",900)});
+    if(!/^Contrast/.test(k))b1.append(bt);tr.append(a1,b1);t.append(tr)})}
+$("in").addEventListener("input",show);
+$("pk").addEventListener("input",()=>{$("in").value=$("pk").value;show()});
+show();
+})();
+</script></body></html>
