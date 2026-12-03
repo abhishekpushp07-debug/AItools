@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Version Checker | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:5px 12px}.kv div:nth-child(odd){color:var(--mu)}
+.big{font-size:28px;font-weight:700}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}.kv{grid-template-columns:1fr}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Version Checker</h1>
+<p class="mu">Which PDF format version a file uses, whether it is linearized (web-optimized), how its cross-reference table is stored, and whether it was updated incrementally. Read-only: your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const enc=new TextEncoder();
+function count(hay,needle,from=0){let n=0,i=from;while((i=indexOf(hay,needle,i))>=0){n++;i+=needle.length}return n}
+function indexOf(hay,needle,from=0){const n0=needle[0];outer:for(let i=from;i<=hay.length-needle.length;i++){if(hay[i]!==n0)continue;for(let j=1;j<needle.length;j++)if(hay[i+j]!==needle[j])continue outer;return i}return -1}
+const B=s=>enc.encode(s);
+async function load(file){$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  const head=new TextDecoder('latin1').decode(bytes.slice(0,1024));
+  const m=head.match(/%PDF-(\d\.\d)/);
+  if(!m){info.innerHTML='<span class="er">This file is damaged or is not a PDF.</span>';return}
+  const header=m[1];
+  const linearized=/\/Linearized\s+\d/.test(head);
+  const xrefStreams=count(bytes,B('/Type/XRef'))+count(bytes,B('/Type /XRef'))>0;
+  const eofCount=count(bytes,B('%%EOF'));
+  const sxCount=count(bytes,B('startxref'));
+  let catalog=null,objects=null;
+  try{const {PDFDocument,PDFName}=await AITV.pdfLib();
+   const d=await PDFDocument.load(bytes,{ignoreEncryption:true});
+   if(d.isEncrypted){info.innerHTML='<span class="er">This PDF is password-protected. Remove the password first.</span>';return}
+   objects=d.context.enumerateIndirectObjects().length;
+   const v=d.catalog.get(PDFName.of('Version'));
+   if(v)catalog=String(v).replace(/^\//,'')
+  }catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(String(e))?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  const effective=catalog&&parseFloat(catalog)>parseFloat(header)?catalog:header;
+  window.__pv={header,catalog,effective,linearized,xrefStreams,objects,eofCount,sxCount};
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size);info.append(t);
+  const yn=b=>b?'<span class="ok">Yes</span>':'No';
+  let h='<div class="card"><div class="big">PDF '+effective+'</div>'
+   +(catalog&&catalog!==header?'<div class="mu">header says '+header+'; the document catalog raises it to '+catalog+'</div>':'<div class="mu">declared in the file header</div>')+'</div>';
+  h+='<div class="card kv">'
+   +'<div>Header version</div><div>%PDF-'+header+'</div>'
+   +'<div>Catalog version override</div><div>'+(catalog?'/'+catalog:'<span class="mu">none</span>')+'</div>'
+   +'<div>Linearized (web-optimized)</div><div>'+yn(linearized)+'</div>'
+   +'<div>Cross-reference storage</div><div>'+(xrefStreams?'Compressed object streams (xref streams, PDF 1.5+)':'Classic xref table')+'</div>'
+   +'<div>Indirect objects</div><div>'+(objects==null?'<span class="mu">unavailable</span>':objects)+'</div>'
+   +'<div>Incremental updates</div><div>'+(sxCount>1?(sxCount-1)+' (file has been appended to '+(sxCount-1)+' time'+(sxCount>2?'s':'')+')':'None - single write')+'</div>'
+   +'</div>';
+  $('#result').innerHTML=h
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
