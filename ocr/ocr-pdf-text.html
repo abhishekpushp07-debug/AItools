@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF to Text - OCR + Native | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{display:inline-block;background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}
+#out{white-space:pre-wrap;line-height:1.65;font-size:14px;word-break:break-word;max-height:420px;overflow:auto}
+.pgh{color:var(--mu);font-size:12px;margin-top:12px;border-top:1px solid #232733;padding-top:6px}
+#prog{height:8px;background:#232733;border-radius:4px;overflow:hidden}#prog>div{height:100%;background:var(--ac);width:0;transition:width .2s}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF to Text</h1>
+<p class="mu">Extract all text from a PDF, page by page, in order. Pages that already carry a real text layer contribute that text directly - it is never re-OCR'd, so nothing is ever duplicated. Pages that are just scans are read with OCR (English, Hindi, or mixed, your choice). Every page is labeled with its source: <b>native</b>, <b>ocr</b>, or <b>empty</b>, and the receipt shows what happened where. OCR runs entirely on your device with the engine and language data bundled with this site (Tesseract 5, Apache-2.0). Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose PDF"><span id="droplabel">Drop a .pdf here or click to choose</span><input id="file" type="file" accept=".pdf" hidden><div id="pv"></div></div>
+<div class="card"><span class="mu">OCR language for scanned pages: </span><select id="lang"><option value="eng">English</option><option value="hin">Hindi (&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;)</option><option value="eng+hin">English + Hindi mixed</option></select>
+<button class="go" id="run" disabled>Extract text</button></div>
+<div id="progcard" class="card" hidden><div id="prog"><div></div></div><p class="mu" id="progtext"></p></div>
+<div id="receipt" class="card" hidden></div>
+<div id="result"></div>
+</main><script src="../lib/vendor.js"></script>
+<script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file');let FILE=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';$('receipt').hidden=true;
+ FILE=null;$('run').disabled=true;
+ window.__oit={error:kind||'refused'};window.__ready=true;
+}
+function setFile(f){
+ $('result').innerHTML='';$('receipt').hidden=true;window.__oit=null;window.__ready=false;
+ if(!/\.pdf$/i.test(f.name))return fail('Unsupported file type - drop a .pdf','unsupported-type');
+ FILE=f;$('droplabel').style.display='none';
+ $('pv').innerHTML='<p class="ok">'+esc(f.name)+' ready ('+(f.size/1024).toFixed(0)+' KB). Click to replace.</p>';
+ $('run').disabled=false;window.__oit={phase:'picked'};window.__ready=true;
+}
+
+// join pdf.js text items into lines by y position (reading order, top to bottom)
+function nativeText(tc){
+ const items=(tc.items||[]).filter(it=>it.str&&it.str.trim());
+ const lines=[];let cur=null;
+ for(const it of items){
+  const y=Math.round(it.transform[5]);
+  if(!cur||Math.abs(cur.y-y)>4){cur={y,parts:[it.str]};lines.push(cur)}
+  else cur.parts.push(it.str);
+ }
+ lines.sort((a,b)=>a.y-b.y);
+ return lines.map(l=>l.parts.join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+}
+
+$('run').onclick=async()=>{
+ if(!FILE)return;
+ $('run').disabled=true;$('receipt').hidden=true;$('result').innerHTML='';
+ $('progcard').hidden=false;
+ const prog=(f,t)=>{$('prog').firstElementChild.style.width=(f*100).toFixed(0)+'%';$('progtext').textContent=t};
+ prog(0.02,'Opening PDF');
+ window.__oit=null;window.__ready=false;
+ const t0=performance.now();
+ try{
+  const bytes=new Uint8Array(await FILE.arrayBuffer());
+  const pj=await AITV.pdfjs();
+  let src;
+  try{src=await pj.getDocument({data:bytes.slice()}).promise}
+  catch(e){return fail('This PDF could not be opened - it may be corrupt or not really a PDF.','undecodable')}
+  const n=src.numPages;
+  const base=new URL('../assets/ocr/',location.href).href;
+  let worker=null;
+  const pages=[];
+  for(let i=1;i<=n;i++){
+   prog((i-1)/n,'Page '+i+' of '+n+': checking');
+   const page=await src.getPage(i);
+   const tc=await page.getTextContent();
+   const embedded=(tc.items||[]).map(it=>it.str).join('').replace(/\s/g,'');
+   if(embedded.length>20){
+    pages.push({page:i,src:'native',text:nativeText(tc),chars:embedded.length});
+    continue}
+   const hasImage=await page.getOperatorList().then(ops=>ops.fnArray.some(f=>f===pj.OPS.paintImageXObject||f===pj.OPS.paintInlineImageXObject||f===pj.OPS.paintImageXObjectRepeat)).catch(()=>true);
+   if(!hasImage&&embedded.length===0){pages.push({page:i,src:'empty',text:'',chars:0});continue}
+   if(!worker){
+    worker=await Tesseract.createWorker($('lang').value.split('+'),Tesseract.OEM.LSTM_ONLY,{
+     workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false})}
+   const vp=page.getViewport({scale:200/72});
+   const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+   await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+   prog((i-0.5)/n,'Page '+i+' of '+n+': OCR');
+   const r=await worker.recognize(c);
+   const words=(r.data.words||[]).filter(w=>w.text&&w.text.trim());
+   const mc=words.length?Math.round(words.reduce((s,w)=>s+w.confidence,0)/words.length*10)/10:0;
+   const text=r.data.text.replace(/\n{3,}/g,'\n\n').trim();
+   pages.push({page:i,src:'ocr',text,words:words.length,meanConf:mc,
+    uncertain:words.filter(w=>w.confidence<70).length});
+  }
+  if(worker)await worker.terminate();
+  const dt=Math.round(performance.now()-t0);
+  // assemble export: page order preserved, provenance headers
+  let full='';
+  for(const p of pages){
+   full+='--- Page '+p.page+' ('+(p.src==='native'?'native text':p.src==='ocr'?'OCR':'no text found')+') ---\n'+(p.text||'')+'\n\n';
+  }
+  let html='';
+  for(const p of pages){
+   html+='<div class="pgh">Page '+p.page+' &middot; '+(p.src==='native'?'<span class="ok">native text layer</span>':p.src==='ocr'?'<span class="wn">OCR</span>'+' ('+p.words+' words, '+p.meanConf+'/100 mean confidence'+(p.uncertain?', '+p.uncertain+' uncertain':'')+')':'<span class="mu">no text found on this page</span>')+'</div>';
+   if(p.text)html+='<div>'+esc(p.text)+'</div>';
+  }
+  $('result').innerHTML='<div class="card"><div id="out">'+html+'</div></div>';
+  let th='<h2>Receipt</h2><table><thead><tr><th>Page</th><th>Source</th><th>Detail</th></tr></thead><tbody>';
+  for(const p of pages){
+   th+='<tr><td>'+p.page+'</td><td class="'+(p.src==='native'?'ok':p.src==='ocr'?'wn':'mu')+'">'+p.src+'</td><td>'
+    +(p.src==='native'?p.chars+' embedded chars - used directly, never re-OCRd':p.src==='ocr'?p.words+' words, '+p.meanConf+'/100 confidence':'nothing to extract')+'</td></tr>';
+  }
+  th+='</tbody></table><p class="mu">'+n+' page(s) in '+(dt/1000).toFixed(1)+'s. Page order preserved; each page contributes its text exactly once.</p>';
+  $('receipt').innerHTML=th;$('receipt').hidden=false;
+  const btn=document.createElement('button');btn.className='dl';btn.id='dl';btn.textContent='Download .txt';
+  btn.onclick=()=>{const b=new Blob([full],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=FILE.name.replace(/\.pdf$/i,'')+'-text.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  $('receipt').appendChild(btn);
+  $('run').disabled=false;
+  window.__oit={pages:pages.map(p=>({page:p.page,src:p.src,chars:p.chars||0,words:p.words||0,meanConf:p.meanConf||0})),fullText:full,ms:dt};
+ }catch(e){
+  fail('Extraction failed: '+(e&&e.message?e.message:'engine error'),'engine');
+ }finally{
+  $('progcard').hidden=true;window.__ready=true;
+ }
+};
+window.__oit=null;window.__ready=true;
+</script></body></html>
