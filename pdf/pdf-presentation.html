@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Presentation Mode | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}
+#stage{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50}
+#stage.on{display:flex}
+#cv{max-width:96vw;max-height:88vh;box-shadow:0 2px 24px #000}
+#hud{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:14px;align-items:center;color:#fff;font-size:14px}
+#hud button{background:#ffffff22;border-color:#ffffff33}
+#count{font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+#tap{position:absolute;inset:0 0 60px 0;display:flex;cursor:pointer}
+#tap>div{flex:1}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Presentation Mode</h1>
+<p class="mu">Show a PDF full-screen like slides: arrows, swipe or keyboard to flip pages, Esc to exit. Your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="ui" hidden><div class="card">
+<button id="start">Start presentation</button>
+<label class="mu">Auto-advance: <select id="auto"><option value="0">off</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option></select></label>
+</div></div>
+<div id="stage"><div id="tap"><div id="tapL"></div><div id="tapR"></div></div><canvas id="cv"></canvas>
+<div id="hud"><button id="prev" aria-label="Previous">&larr;</button><span id="count">1 / 1</span><button id="next" aria-label="Next">&rarr;</button><button id="exit" aria-label="Exit">Exit (Esc)</button></div></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+let PJ=null,page=1,renderSeq=0,timer=null;
+function sync(){window.__pr={page,total:PJ?PJ.numPages:0,on:$('#stage').classList.contains('on')};$('#count').textContent=page+' / '+(PJ?PJ.numPages:0)}
+async function render(){if(!PJ)return;const seq=++renderSeq;sync();
+ const pg=await PJ.getPage(page);
+ const w=innerWidth*.96,h=innerHeight*.88;
+ const v1=pg.getViewport({scale:1});const s=Math.min(w/v1.width,h/v1.height);
+ const dpr=Math.min(devicePixelRatio||1,2);const vp=pg.getViewport({scale:s*dpr});
+ const cv=$('#cv');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+ cv.style.width=Math.round(v1.width*s)+'px';cv.style.height=Math.round(v1.height*s)+'px';
+ if(seq!==renderSeq)return;
+ if(window.__task){try{window.__task.cancel()}catch(e){}}
+ const task=pg.render({canvasContext:cv.getContext('2d'),viewport:vp});window.__task=task;
+ try{await task.promise}catch(e){if(!/cancelled/i.test(String(e&&e.message||e)))return}
+ if(seq===renderSeq)sync()}
+function go(n){if(!PJ)return;const np=Math.min(Math.max(1,n),PJ.numPages);if(np===page){sync();return}page=np;render()}
+function open(){$('#stage').classList.add('on');page=1;render();
+ if($('#stage').requestFullscreen)$('#stage').requestFullscreen().catch(()=>{});
+ armAuto()}
+function close(){$('#stage').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ if(timer){clearInterval(timer);timer=null}sync()}
+function armAuto(){if(timer){clearInterval(timer);timer=null}const s=+$('#auto').value;if(s>0)timer=setInterval(()=>{if(page>=(PJ?PJ.numPages:1)){close()}else go(page+1)},s*1000)}
+$('#start').onclick=open;$('#exit').onclick=close;$('#auto').onchange=armAuto;
+$('#prev').onclick=e=>{e.stopPropagation();go(page-1)};$('#next').onclick=e=>{e.stopPropagation();go(page+1)};
+$('#tapL').onclick=()=>go(page-1);$('#tapR').onclick=()=>go(page+1);
+let tx=null;$('#stage').addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-40)go(page+1);else if(dx>40)go(page-1)},{passive:true});
+addEventListener('keydown',e=>{if(!$('#stage').classList.contains('on'))return;
+ if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(page+1)}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(page-1)}
+ else if(e.key==='Escape')close()
+ else if(e.key==='Home')go(1)
+ else if(e.key==='End')go(PJ?PJ.numPages:1)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#stage').classList.contains('on'))close()});
+addEventListener('resize',()=>{if($('#stage').classList.contains('on'))render()});
+async function load(file){window.__pr=null;$('#ui').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  if(PJ){try{await PJ.destroy()}catch(e){}PJ=null}
+  try{PJ=await (await AITV.pdfjs()).getDocument({data:bytes}).promise}
+  catch(e){info.innerHTML='<span class="er">'+(/password/i.test(String(e&&e.message||e))?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+PJ.numPages+' slides';info.append(t);
+  page=1;$('#ui').hidden=false;sync()
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
