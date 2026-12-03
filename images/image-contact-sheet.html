@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Contact Sheet | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#view{max-width:100%;border-radius:8px;display:block;margin-top:8px;background:#0a0c10}
+input.num{width:70px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image Contact Sheet</h1>
+<p class="mu">A captioned grid of many images in the order you picked them: fixed tiles, orientation-correct thumbnails, your colors. Your images never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose images">Drop images here or click to choose (multiple)<input id="file" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>Columns <input id="cols" class="num" type="number" min="1" max="8" value="3"> &nbsp; Tile width <input id="tw" class="num" type="number" min="80" max="800" value="240"> px &nbsp; Gap <input id="gap" class="num" type="number" min="0" max="60" value="12"> px</label>
+<label><input type="checkbox" id="caps" checked> Captions (file names) &nbsp; Background <input type="color" id="bg" value="#14161c"> &nbsp; Text <input type="color" id="fg" value="#e8eaf0"></label>
+<label>Format <select id="fmt"><option value="jpeg">JPG (small)</option><option value="png">PNG (lossless)</option><option value="webp">WebP</option></select> <span id="qrow">Quality <input id="q" type="range" min="0.1" max="1" step="0.05" value="0.9"> <span id="qv">90%</span></span></label>
+<button class="go" id="go">Build and download</button>
+<canvas id="view"></canvas>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load([...inp.files])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=[...e.dataTransfer.files];if(f.length)load(f)};
+let ITEMS=[];
+$('#q').oninput=()=>{$('#qv').textContent=Math.round($('#q').value*100)+'%'};
+$('#fmt').onchange=()=>{$('#qrow').hidden=$('#fmt').value==='png'};
+async function load(files){window.__ics=null;window.__icsDone=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+files.length+' files ...';
+ ITEMS=[];const skipped=[];
+ for(const f of files){const bmp=await createImageBitmap(f).catch(()=>null);
+  if(bmp)ITEMS.push({name:f.name,bmp,w:bmp.width,h:bmp.height});else skipped.push(f.name)}
+ if(!ITEMS.length){info.innerHTML='<span class="er">None of these files are readable images.</span>';return}
+ info.textContent=ITEMS.length+' image(s) ready'+(skipped.length?' | skipped (not readable): '+skipped.join(', '):'');
+ window.__ics={files:ITEMS.length,skipped};
+ $('#opts').hidden=false;preview()}
+function layout(){const cols=Math.max(1,Math.min(8,+$('#cols').value||3)),tw=Math.max(80,+$('#tw').value||240),gap=Math.max(0,+$('#gap').value||12);
+ const capH=$('#caps').checked?26:0;const th=Math.round(tw*0.75)+capH;
+ const rows=Math.ceil(ITEMS.length/cols);
+ const W=cols*tw+(cols+1)*gap,H=rows*th+(rows+1)*gap;
+ return {cols,tw,gap,capH,th,rows,W,H}}
+function build(){const L=layout();const cv=document.createElement('canvas');cv.width=L.W;cv.height=L.H;
+ const cx=cv.getContext('2d');cx.fillStyle=$('#bg').value;cx.fillRect(0,0,L.W,L.H);
+ ITEMS.forEach((it,i)=>{const c=i%L.cols,r=(i/L.cols)|0;
+  const tx=L.gap+c*(L.tw+L.gap),ty=L.gap+r*(L.th+L.gap);
+  const s=Math.min(L.tw/it.w,(L.th-L.capH)/it.h);
+  const dw=Math.round(it.w*s),dh=Math.round(it.h*s);
+  const dx=tx+Math.round((L.tw-dw)/2),dy=ty+Math.round((L.th-L.capH-dh)/2);
+  cx.drawImage(it.bmp,dx,dy,dw,dh);
+  if(L.capH){cx.fillStyle=$('#fg').value;cx.font='12px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+   let nm=it.name;while(nm.length>4&&cx.measureText(nm).width>L.tw-10)nm=nm.slice(0,-4)+'\u2026';
+   cx.fillText(nm,tx+L.tw/2,ty+L.th-L.capH/2)}});
+ window.__icsLayout=L;return {cv,L}}
+function preview(){if(!ITEMS.length)return;const {cv}=build();const view=$('#view');const maxW=$('#opts').clientWidth-26||800;
+ const sc=Math.min(1,maxW/cv.width);view.width=Math.round(cv.width*sc);view.height=Math.round(cv.height*sc);
+ view.getContext('2d').drawImage(cv,0,0,view.width,view.height)}
+['cols','tw','gap'].forEach(id=>$('#'+id).oninput=()=>preview());
+$('#caps').onchange=()=>preview();$('#bg').oninput=()=>preview();$('#fg').oninput=()=>preview();
+$('#go').onclick=async()=>{if(!ITEMS.length)return;window.__icsDone=null;window.__lastBlob=null;
+ const {cv,L}=build();const f=$('#fmt').value;
+ const blob=await new Promise(r=>cv.toBlob(r,'image/'+f,+$('#q').value));
+ if(!blob||blob.type!=='image/'+f){$('#result').innerHTML='<span class="er">This browser cannot write '+f.toUpperCase()+'. Try PNG.</span>';return}
+ window.__lastBlob=blob;
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='contact-sheet-'+L.cols+'x'+L.rows+'.'+(f==='jpeg'?'jpg':f);document.body.append(a);a.click();a.remove();
+ $('#result').innerHTML='<span class="ok">'+L.cols+' x '+L.rows+' grid | '+L.W+' x '+L.H+' px | '+fmt(blob.size)+'</span>';
+ window.__icsDone={fmt:f,bytes:blob.size,w:L.W,h:L.H,cols:L.cols,rows:L.rows}};
+window.__ready=true;
+</script></main></body></html>
