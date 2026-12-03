@@ -1,0 +1,277 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAR Multipart Open - Unpack Multi-Volume RAR Sets | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
+#wrap{overflow-x:auto}#pwrow{display:none;gap:8px;margin-top:8px}#pwrow.show{display:flex}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>RAR Multipart Open</h1>
+<p class="mu">Open a multi-volume RAR set (part1.rar + part2.rar + ... or name.rar + name.r00 + name.r01): drop ALL volumes together and they are checked for completeness, merged into a single archive in memory, and unpacked entirely on your device through a vendored unrar WASM build - every entry's checksum verified by the decoder, results delivered as one clean zip. If a volume is missing, you get an honest report of the gap, not corrupted output. Merging works at the container level: file fragments are rejoined and per-fragment checksums replaced by each file's whole-file checksum from its last volume; per-volume service data (recovery records, quick-open locators) does not carry into the merged view, so repair features still need the original volumes. Password-protected sets are supported; the password is used once in memory and never stored or sent. Your files never leave your device. For a single-volume archive use RAR Extract.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose all volumes of the RAR set">Drop ALL volumes of the set here (part1, part2, ...) or click to choose<input id="file" type="file" multiple hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="pwrow"><input id="pwd" type="password" placeholder="Archive password (if needed)" autocomplete="off"><button id="pwgo">Apply</button></div>
+<div id="wrap" hidden><table><thead><tr><th>#</th><th>Name</th><th>Size</th><th>Packed</th><th>Flags</th><th>Extracts as / status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div style="margin:10px 0"><button class="go" id="go" hidden>Extract all (verified) and download zip</button></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector('#'+s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('drop'),inp=$('file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length){take([...inp.files]);inp.value=''}};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)take([...e.dataTransfer.files])};
+function canon(p){p=p.replace(/\\/g,'/').replace(/^[A-Za-z]:/,'');const out=[];
+ for(const seg of p.split('/')){if(seg===''||seg==='.')continue;if(seg==='..'){out.pop();continue}out.push(seg)}
+ return out.join('/')}
+let FILES=null,SYN=null,HEADERS=null,ARC=null,GEN=0;
+const esc=s=>String(s).replace(/</g,'&lt;');
+function findSig(u8){for(let i=0;i+8<=Math.min(u8.length,65536);i++){if(u8[i]===0x52&&u8[i+1]===0x61&&u8[i+2]===0x72&&u8[i+3]===0x21&&u8[i+4]===0x1A&&u8[i+5]===0x07){if(u8[i+6]===0x00)return{i,gen:4};if(u8[i+6]===0x01&&u8[i+7]===0x00)return{i,gen:5}}}return null}
+function volKey(name){let m=name.match(/^(.*)\.part(\d+)\.rar$/i);if(m)return{stem:m[1].toLowerCase(),num:parseInt(m[2],10),style:'partN'};
+ m=name.match(/^(.*)\.rar$/i);if(m)return{stem:m[1].toLowerCase(),num:1,style:'old'};
+ m=name.match(/^(.*)\.r(\d\d)$/i);if(m)return{stem:m[1].toLowerCase(),num:parseInt(m[2],10)+2,style:'old'};
+ return null}
+async function listWith(pwd){const u=await window.AITV.unrar();
+ const ex=await u.createExtractorFromData({data:SYN,password:pwd});
+ const {arcHeader,fileHeaders}=ex.getFileList();
+ const headers=[];let scanErr=null;
+ try{for(const h of fileHeaders)headers.push(h)}catch(e){scanErr=String((e&&e.message)||e)}
+ return {arcHeader,headers,scanErr}}
+async function take(files){window.__rx=null;window.__rxDone=null;$('result').textContent='';$('wrap').hidden=true;$('go').hidden=true;$('info').hidden=true;$('pwrow').classList.remove('show');FILES=files;
+ const bad=files.find(f=>!volKey(f.name));
+ if(bad){$('info').hidden=false;$('info').innerHTML='<span class="er">'+esc(bad.name)+' is not a RAR volume name (expected name.partN.rar, name.rar, or name.rNN).</span>';window.__rx={error:'bad name: '+bad.name};return}
+ const keys=files.map(f=>volKey(f.name));
+ const stems=[...new Set(keys.map(k=>k.stem))],styles=[...new Set(keys.map(k=>k.style))];
+ if(stems.length>1||styles.length>1){$('info').hidden=false;$('info').innerHTML='<span class="er">These files are not one volume set: '+esc(files.map(f=>f.name).join(', '))+'. Drop exactly the volumes of one set.</span>';window.__rx={error:'mixed set'};return}
+ const nums=keys.map(k=>k.num).sort((a,b)=>a-b);
+ if(new Set(nums).size!==nums.length||nums[0]!==1||nums[nums.length-1]!==nums.length){$('info').hidden=false;$('info').innerHTML='<span class="er">Incomplete volume set: '+nums.length+' volume(s) supplied but the sequence 1..N has gaps or duplicates. Partial extraction is not offered: every file\'s checksum covers the whole file, so a missing volume means unverifiable output. Supply all volumes.</span>';window.__rx={error:'incomplete',volumes:nums.length};return}
+ const ordered=keys.map((k,i)=>[k,i]).sort((a,b)=>a[0].num-b[0].num).map(x=>files[x[1]]);
+ const vols=[];let gen=0;
+ for(const f of ordered){const u8=new Uint8Array(await f.arrayBuffer());const sg=findSig(u8);
+  if(!sg||sg.i!==0){$('info').hidden=false;$('info').innerHTML='<span class="er">'+esc(f.name)+' has no RAR signature at its start.</span>';window.__rx={error:'not rar: '+f.name};return}
+  if(!gen)gen=sg.gen;else if(sg.gen!==gen){$('info').hidden=false;$('info').innerHTML='<span class="er">Mixed RAR3/RAR5 volumes in one set - not a valid set.</span>';window.__rx={error:'mixed gen'};return}
+  vols.push(u8)}
+ GEN=gen;
+ try{SYN=gen===4?rebuild4(vols):rebuild5(vols)}
+ catch(e){$('info').hidden=false;$('info').innerHTML='<span class="er">Could not merge this volume set: '+esc(e.message)+'</span>';window.__rx={error:'merge: '+e.message};return}
+ await listAndRender()}
+async function listAndRender(){
+ let r;
+ try{r=await listWith($('pwd').value)}
+ catch(err){if(/Wrong password|Password for encrypted/i.test(err.message)){$('info').hidden=false;$('info').innerHTML='<span class="wn">Archive headers are encrypted - enter the password to list the set\'s contents.</span>';$('pwrow').classList.add('show');window.__rx={needPassword:true,where:'headers'};return}
+  $('info').hidden=false;$('info').innerHTML='<span class="er">Cannot read the merged archive: '+err.message+'</span>';window.__rx={error:err.message};return}
+ HEADERS=r.headers;ARC=r.arcHeader;
+ const anyEnc=r.headers.some(h=>h.flags.encrypted);
+ if(anyEnc)$('pwrow').classList.add('show');
+ window.__rx={volumes:FILES.length,gen:GEN,merged:true,solid:r.arcHeader.flags.solid,comment:r.arcHeader.comment||null,entries:r.headers.map(h=>({name:h.name,size:h.unpSize,packed:h.packSize,dir:h.flags.directory,enc:h.flags.encrypted,solid:h.flags.solid,link:!h.flags.directory&&h.packSize===0&&h.unpSize>0}))};
+ const info=[];info.push(FILES.length+' volumes merged into one archive in memory');
+ info.push(r.headers.length+' entries');
+ if(r.arcHeader.flags.solid)info.push('solid archive');
+ if(r.arcHeader.comment)info.push('comment: '+String(r.arcHeader.comment).replace(/</g,'&lt;'));
+ if(anyEnc)info.push('<span class="wn">some entries are password-protected</span>');
+ info.push('per-volume recovery/quick-open data is not carried into the merged view');
+ if(r.scanErr)info.push('<span class="wn">header scan stopped early: '+r.scanErr.replace(/</g,'&lt;')+' - entries below are partial</span>');
+ $('info').hidden=false;$('info').innerHTML=info.join(' | ');
+ render(null);
+ if(r.scanErr){window.__rx.scanError=r.scanErr;$('go').hidden=true}else $('go').hidden=false}
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b,off,len){let c=~0;const end=off+len;for(let i=off;i<end;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+function venc(v){const o=[];do{let b=v&0x7F;v=Math.floor(v/128);if(v>0)b|=0x80;o.push(b)}while(v>0);return o}
+// ---------- gen4 ----------
+function blocks4(u8,sig){ // -> [{type,flags,hsize,add,start}] until end block
+ const dv=new DataView(u8.buffer,u8.byteOffset);const out=[];let pos=sig+7;
+ while(pos+7<=u8.length){
+  const type=u8[pos+2],flags=dv.getUint16(pos+3,true),hsize=dv.getUint16(pos+5,true);
+  if(hsize<7||pos+hsize>u8.length)break;
+  const add=(flags&0x8000)?dv.getUint32(pos+7,true):0;
+  out.push({type,flags,hsize,add,start:pos});
+  pos+=hsize+add;
+  if(type===0x7B)break}
+ return out}
+function file4Name(u8,b){const dv=new DataView(u8.buffer,u8.byteOffset);const nl=dv.getUint16(b.start+7+19,true);const bp=b.start+7;let p=bp+25;if(b.flags&0x100)p+=8;return u8.subarray(p,p+nl)}
+function rebuild4(vols){
+ const sigOff=(u=>{for(let i=0;i+7<=Math.min(u.length,65536);i++)if(u[i]===0x52&&u[i+1]===0x61&&u[i+2]===0x72&&u[i+3]===0x21&&u[i+4]===0x1A&&u[i+5]===0x07&&u[i+6]===0x00)return i;return -1})(vols[0]);
+ if(sigOff<0)throw new Error('no rar4 signature in first volume');
+ const out=[...vols[0].subarray(sigOff,sigOff+7)];
+ const pending=new Map(); // key: name bytes hex -> {head:Uint8Array, parts:[Uint8Array], pack:number}
+ const flush=(k)=>{const e=pending.get(k);pending.delete(k);
+  const head=e.head;const dv=new DataView(head.buffer,head.byteOffset);
+  dv.setUint16(3,dv.getUint16(3,true)&~3,true); // clear SPLIT bits
+  dv.setUint32(7,e.pack>>>0,true);
+  if(dv.getUint16(3,true)&0x100)dv.setUint32(7+25,Math.floor(e.pack/4294967296),true);
+  if(e.lastCrc!==undefined)dv.setUint32(7+9,e.lastCrc,true);
+  // crc span: walk fields like rar-list does
+  const flags=dv.getUint16(3,true),hsize=dv.getUint16(5,true);
+  let p=7+25;if(flags&0x100)p+=8;const nl=dv.getUint16(7+19,true);p+=nl;if(flags&0x400)p+=8;
+  if(flags&0x1000&&p+2<=hsize){const ef=dv.getUint16(p,true);p+=2;for(let s=3;s>=0;s--){const nf=(ef>>(s*4))&0xF;if(nf&8){if(s!==3)p+=4;p+=(nf&3)}}}
+  const span=Math.min(p,hsize);
+  dv.setUint16(0,crc32(head,2,span-2)&0xFFFF,true);
+  for(const b of head)out.push(b);
+  for(const part of e.parts)for(const b of part)out.push(b)};
+ for(let vi=0;vi<vols.length;vi++){const u8=vols[vi];
+  const so=vi===0?sigOff:(u=>{for(let i=0;i+7<=Math.min(u.length,65536);i++)if(u[i]===0x52&&u[i+1]===0x61&&u[i+2]===0x72)return i;return-1})(u8);
+  if(so<0)throw new Error('volume '+(vi+1)+': no RAR signature');
+  const bl=blocks4(u8,so);
+  if(!bl.length||bl[0].type!==0x73)throw new Error('volume '+(vi+1)+': main header missing');
+  if(vi===0){ // main header, clear volume bits
+   const m=vols[0].slice(bl[0].start,bl[0].start+bl[0].hsize);const dv=new DataView(m.buffer,m.byteOffset);
+   dv.setUint16(3,dv.getUint16(3,true)&~0x101,true);
+   const flags=dv.getUint16(3,true);
+   const span=Math.min(13+((flags&0x200)?1:0),bl[0].hsize);
+   dv.setUint16(0,crc32(m,2,span-2)&0xFFFF,true);
+   for(const b of m)out.push(b)}
+  for(const b of bl.slice(1)){
+   if(b.type===0x7B)break; // end block: skip (emitted once at end)
+   if(b.type===0x74){
+    const head=u8.slice(b.start,b.start+b.hsize);
+    const data=u8.slice(b.start+b.hsize,b.start+b.hsize+b.add);
+    const key=Array.from(file4Name(u8,b)).join(',')+'|'+(b.flags&1?'c':'s');
+    if(b.flags&1){ // continuation
+     // find pending by name (ignore the |c|s suffix hack: match by name prefix)
+     const nk=Array.from(file4Name(u8,b)).join(',');
+     const kk=[...pending.keys()].find(x=>x.startsWith(nk+'|'));
+     if(!kk)throw new Error('orphan continuation fragment in volume '+(vi+1)+' for '+Array.from(file4Name(u8,b)).map(x=>String.fromCharCode(x)).join(''));
+     const e=pending.get(kk);e.parts.push(data);e.pack+=b.add;
+     e.lastCrc=new DataView(u8.buffer,u8.byteOffset).getUint32(b.start+7+9,true);
+     if(!(b.flags&2))flush(kk);
+    }else if(b.flags&2){pending.set(Array.from(file4Name(u8,b)).join(',')+'|p',{head,parts:[data],pack:b.add})}
+    else{for(const by of head)out.push(by);for(const by of data)out.push(by)}
+   }else{ // service/other blocks: copy verbatim
+    for(let i=b.start;i<b.start+b.hsize+b.add;i++)out.push(u8[i])}}}
+ if(pending.size)throw new Error('volume set incomplete: '+pending.size+' file(s) continue past the last supplied volume');
+ // end block: type 0x7B flags 0 hsize 7
+ const eb=[0,0,0x7B,0,0,7,0];const ec=crc32(Uint8Array.from(eb),2,5)&0xFFFF;eb[0]=ec&255;eb[1]=ec>>8;
+ for(const b of eb)out.push(b);
+ return Uint8Array.from(out)}
+
+// ---------- gen5 ----------
+function rdvint(u8,p){let res=0,ofs=0;for(let i=0;i<11;i++){if(p>=u8.length)return null;const b=u8[p++];res+=(b&0x7F)*Math.pow(2,ofs);ofs+=7;if(b<0x80)return[res,p]}return null}
+function blocks5(u8,sig){const out=[];let pos=sig+8;
+ while(pos+5<=u8.length){
+  let r=rdvint(u8,pos+4);if(!r)break;const hdrlen=r[0],hp=r[1];const hsize=hdrlen+(hp-pos-4);
+  if(pos+4+hsize>u8.length)break;
+  let p=hp;const btype=rdvint(u8,p)[0];p=rdvint(u8,p)[1];
+  const bf=rdvint(u8,p);const bflags=bf[0];p=bf[1];
+  let add=0;if(bflags&1){r=rdvint(u8,p);p=r[1]}if(bflags&2){r=rdvint(u8,p);add=r[0];p=r[1]}
+  out.push({btype,bflags,hsize,add,start:pos,hend:pos+4+hsize});
+  pos=pos+4+hsize+add;
+  if(btype===5)break}
+ return out}
+function mkblock5(bodyBytes){ // bodyBytes: array of ints after the length vint; returns full block bytes
+ const lv=venc(bodyBytes.length);
+ const hdr=[...lv,...bodyBytes];
+ const c=crc32(Uint8Array.from(hdr),0,hdr.length)>>>0;
+ return [c&255,(c>>>8)&255,(c>>>16)&255,(c>>>24)&255,...hdr]}
+let skippedService=0;
+function rebuild5(vols){
+ const sigOff=(u=>{for(let i=0;i+8<=Math.min(u.length,65536);i++)if(u[i]===0x52&&u[i+1]===0x61&&u[i+2]===0x72&&u[i+3]===0x21&&u[i+4]===0x1A&&u[i+5]===0x07&&u[i+6]===0x01)return i;return-1})(vols[0]);
+ if(sigOff<0)throw new Error('no rar5 signature in first volume');
+ const out=[...vols[0].subarray(sigOff,sigOff+8)];
+ const pending=new Map();
+ const flush=(k)=>{const e=pending.get(k);pending.delete(k);
+  // e.bodyParts: parsed pieces of first fragment; rebuild file header with cleared split bits + total data
+  const bf=e.bflags&~(8|0x10);
+  let body=[...venc(e.btype),...venc(bf)];
+  if(bf&1)body=body.concat(e.extraBytes); // preserved extra-area bytes incl size vint
+  if(bf&2)body=body.concat(venc(e.pack));
+  // merged entry must carry the LAST fragment's file crc (fragments store per-fragment crcs)
+  let rest=e.rest;
+  if(e.lastCrcBytes&&e.crcOff>=0){rest=rest.slice();for(let i=0;i<4;i++)rest[e.crcOff+i]=e.lastCrcBytes[i]}
+  body=body.concat(rest);
+  for(const b of mkblock5(body))out.push(b);
+  for(const part of e.parts)for(const b of part)out.push(b)};
+ for(let vi=0;vi<vols.length;vi++){const u8=vols[vi];
+  const so=vi===0?sigOff:(u=>{for(let i=0;i+8<=Math.min(u.length,65536);i++)if(u[i]===0x52&&u[i+1]===0x61)return i;return-1})(u8);
+  if(so<0)throw new Error('volume '+(vi+1)+': no RAR signature');
+  const bl=blocks5(u8,so);
+  if(!bl.length||bl[0].btype!==1)throw new Error('volume '+(vi+1)+': main header missing');
+  if(vi===0){ // main header: clear volume flag + drop volume number
+   const b0=bl[0];let p=b0.start+4+ (rdvint(u8,b0.start+4)[1]-(b0.start+4)); // skip len vint -> body start
+   // re-walk: after len vint comes btype,bflags,[xsize+extra],[add]
+   let r=rdvint(u8,b0.start+4);p=r[1];
+   r=rdvint(u8,p);p=r[1]; // btype=1
+   const bf=rdvint(u8,p);const bflags=bf[0];p=bf[1];
+   if(bflags&1){const xs=rdvint(u8,p);p=xs[1]} // main-header extra (locator/quickopen offsets) is per-volume: dropped in the merged view
+   if(bflags&2)throw new Error('main header with data not supported');
+   r=rdvint(u8,p);const mf=r[0]&~0xB;p=r[1]; // clear volume + vol-number-present + recovery (RR blocks are dropped in the merged view)
+   const body=[...venc(1),...venc(bflags&~1),...venc(mf)];
+   for(const b of mkblock5(body))out.push(b)}
+  for(const b of bl.slice(1)){
+   if(b.btype===5)break;
+   if(b.btype===3){skippedService++;continue}
+   if(b.btype===2){
+    // parse body pieces: after len vint: btype,bflags,[xsize+extra],[add],rest...
+    let r=rdvint(u8,b.start+4);let p=r[1];
+    r=rdvint(u8,p);p=r[1]; // btype
+    const bf2=rdvint(u8,p);p=bf2[1];
+    let extraBytes=[];
+    if(b.bflags&1){const xs=rdvint(u8,p);extraBytes=[...venc(xs[0])];p=xs[1]} // size field only; the extra bytes themselves are inside 'rest' (end of header)
+    if(b.bflags&2){p=rdvint(u8,p)[1]} // skip add vint (recomputed)
+    const rest=[...u8.subarray(p,b.hend)];
+    // fields inside rest: file_flags,size,attr,[mtime],[crc],cf,hos,nl,name,extra
+    let cur=0;const takeAt=()=>{const r2=rdvint(Uint8Array.from(rest.slice(cur)),0);cur=cur+r2[1];return r2[0]};
+    const ff=takeAt();takeAt();takeAt();
+    let crcOff=-1;if(ff&2)cur+=4;if(ff&4){crcOff=cur;cur+=4}
+    takeAt();takeAt();const nl=takeAt();const nameBytes=rest.slice(cur,cur+nl);
+    const nk=nameBytes.join(',');
+    const data=u8.slice(b.hend,b.hend+b.add);
+    if(b.bflags&8){ // continuation
+     const kk=[...pending.keys()].find(x=>x===nk);
+     if(kk===undefined)throw new Error('orphan continuation fragment in volume '+(vi+1));
+     const e=pending.get(kk);e.parts.push(data);e.pack+=b.add;
+     if(crcOff>=0)e.lastCrcBytes=rest.slice(crcOff,crcOff+4);
+     if(!(b.bflags&0x10))flush(kk);
+    }else if(b.bflags&0x10){pending.set(nk,{btype:b.btype,bflags:b.bflags,extraBytes,rest,crcOff,parts:[data],pack:b.add})}
+    else{ // whole file: copy verbatim header+data
+     for(let i=b.start;i<b.hend+b.add;i++)out.push(u8[i])}
+   }else{for(let i=b.start;i<b.hend+b.add;i++)out.push(u8[i])}}}
+ if(pending.size)throw new Error('volume set incomplete: '+pending.size+' file(s) continue past the last supplied volume');
+ for(const b of mkblock5([...venc(5),...venc(0),...venc(0)]))out.push(b);
+ if(skippedService)console.log('   (skipped',skippedService,'per-volume service records)');
+ return Uint8Array.from(out)}
+
+function render(status){const tb=$('rows');tb.innerHTML='';$('wrap').hidden=false;
+ HEADERS.forEach((h,i)=>{const tr=document.createElement('tr');
+  const st=status&&status[i];
+  tr.innerHTML='<td>'+i+'</td><td class="path"></td><td>'+(h.flags.directory?'folder':fmt(h.unpSize))+'</td><td>'+(h.flags.directory?'-':fmt(h.packSize))+'</td><td class="mu"></td><td class="'+(st?(st.ok?'ok':'er'):'mu')+'"></td>';
+  tr.children[1].textContent=h.name;
+  const isLink=!h.flags.directory&&h.packSize===0&&h.unpSize>0;
+  tr.children[4].textContent=[h.flags.encrypted?'encrypted':null,h.flags.solid?'solid':null,isLink?'link':null].filter(Boolean).join(', ');
+  tr.children[5].textContent=st?st.text:(h.flags.directory?'(folder)':isLink?'(link - not followed)':'');
+  tb.append(tr)})}
+$('pwgo').onclick=()=>{if(SYN)listAndRender()};
+$('go').onclick=async()=>{const go=$('go');go.disabled=true;$('result').textContent='';
+ try{
+  const u=await window.AITV.unrar();const data=SYN;const pwd=$('pwd').value;
+  const JSZip=await window.AITV.jszip();const z=new JSZip();const seen={};const status=[];let n2=0;
+  for(const h of HEADERS){const i=status.length;
+   if(h.flags.directory){status.push({ok:true,text:'(folder)'});continue}
+   if(h.packSize===0&&h.unpSize>0){status.push({ok:false,text:'link (symlink) - not followed; extract on your computer to use it'});continue}
+   try{const ex=await u.createExtractorFromData({data,password:pwd});
+    const got=[...ex.extract({files:[h.name]}).files];
+    const f2=got.find(x=>x.fileHeader.name===h.name);
+    if(!f2||f2.extraction===undefined){status.push({ok:false,text:'failed: not decoded'});continue}
+    let out=canon(h.name)||'entry-'+i;
+    if(seen[out]){const m=out.match(/^(.*?)(\.[^./]*)?$/);let k=seen[out]+1;seen[out]=k;out=(m[1]||out)+' ('+k+')'+(m[2]||'')}else seen[out]=1;
+    z.file(out,new Uint8Array(f2.extraction),{createFolders:false});n2++;
+    status.push({ok:true,text:out})
+   }catch(err){let rs=String(err.message||err);
+    if(/reading 'file'/.test(rs))rs='link (symlink) - not followed; extract on your computer to use it';
+    status.push({ok:false,text:'failed: '+rs})}}
+  render(status);
+  window.__rx.extracted=n2;window.__rx.failed=status.filter(s=>!s.ok).length;
+  if(n2===0){$('result').innerHTML='<p class="er">Nothing could be extracted.</p>';window.__rxDone={count:0};go.disabled=false;return}
+  const blob=await z.generateAsync({type:'blob',compression:'STORE'});window.__lastBlob=blob;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rar-set-extracted.zip';a.click();
+  $('result').innerHTML='<p class="ok">Extracted '+n2+' verified entries into rar-set-extracted.zip.</p>';
+  window.__rxDone={count:n2};
+ }catch(err){const msg=String(err.message||err);
+  if(/Wrong password|Password for encrypted/i.test(msg)){$('result').innerHTML='<p class="er">Password needed or wrong: '+( $('pwd').value?'that password did not work':'enter the archive password above and try again')+'.</p>';window.__rx=window.__rx||{};window.__rx.needPassword=true}
+  else $('result').innerHTML='<p class="er">Extraction failed: '+msg+'</p>'}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
