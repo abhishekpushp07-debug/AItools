@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Viewer | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#bar .pg{width:56px;text-align:center}
+#wrap{display:flex;gap:12px;align-items:flex-start}
+#thumbs{display:flex;flex-direction:column;gap:8px;max-height:78vh;overflow:auto}
+#thumbs canvas{border:2px solid transparent;border-radius:4px;cursor:pointer;display:block}
+#thumbs canvas.on{border-color:var(--ac)}
+#stage{flex:1;overflow:auto;max-height:78vh;text-align:center}
+#cv{box-shadow:0 2px 14px #0008;border-radius:4px;max-width:none}
+@media(max-width:700px){#thumbs{display:none}main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Viewer</h1>
+<p class="mu">Read a PDF right here: zoom, rotate, thumbnails and keyboard navigation. Your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="ui" hidden>
+<div class="card" id="bar">
+<button id="prev" aria-label="Previous page">&larr;</button>
+<input class="pg" id="pgn" inputmode="numeric" value="1"> <span class="mu">/ <span id="tot">0</span></span>
+<button id="next" aria-label="Next page">&rarr;</button>
+<button id="zin" aria-label="Zoom in">+</button>
+<button id="zout" aria-label="Zoom out">&minus;</button>
+<button id="zfitw" aria-label="Fit width">Fit width</button>
+<button id="zfitp" aria-label="Fit page">Fit page</button>
+<button id="rot" aria-label="Rotate">Rotate 90&deg;</button>
+</div>
+<div id="wrap"><div id="thumbs"></div><div id="stage"><canvas id="cv"></canvas></div></div>
+</div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+let PJ=null,page=1,scale=1.25,rot=0,renderSeq=0;
+function sync(){window.__vw={page,numPages:PJ?PJ.numPages:0,scale,rot};$('#pgn').value=page;$('#tot').textContent=PJ?PJ.numPages:0;
+ document.querySelectorAll('#thumbs canvas').forEach((c,i)=>c.classList.toggle('on',i+1===page))}
+async function render(){if(!PJ)return;const seq=++renderSeq;sync();
+ const pg=await PJ.getPage(page);
+ const r=((rot+pg.rotate)%360+360)%360;
+ const base=pg.getViewport({scale:1,rotation:r});
+ const dpr=Math.min(devicePixelRatio||1,2);
+ const vp=pg.getViewport({scale:scale*dpr,rotation:r});
+ const cv=$('#cv');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+ cv.style.width=Math.round(base.width*scale)+'px';cv.style.height=Math.round(base.height*scale)+'px';
+ if(seq!==renderSeq)return;
+ if(window.__task){try{window.__task.cancel()}catch(e){}}
+ const task=pg.render({canvasContext:cv.getContext('2d'),viewport:vp});window.__task=task;
+ try{await task.promise}catch(e){if(!/cancelled|RenderingCancelled/i.test(String(e&&e.message||e)))return}
+ if(seq===renderSeq)sync()}
+async function thumbs(){const th=$('#thumbs');th.innerHTML='';
+ for(let i=1;i<=PJ.numPages;i++){const pg=await PJ.getPage(i);
+  const vp=pg.getViewport({scale:1});const s=96/vp.width;const v2=pg.getViewport({scale:s});
+  const c=document.createElement('canvas');c.width=Math.round(v2.width);c.height=Math.round(v2.height);c.dataset.p=i;
+  c.onclick=()=>{page=i;render()};
+  th.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v2}).promise}
+ sync()}
+function go(n){if(!PJ)return;page=Math.min(Math.max(1,n),PJ.numPages);render()}
+$('#prev').onclick=()=>go(page-1);$('#next').onclick=()=>go(page+1);
+$('#pgn').onchange=()=>{const n=parseInt($('#pgn').value,10);if(n>=1)go(n);else $('#pgn').value=page};
+$('#zin').onclick=()=>{scale=Math.min(4,scale*1.25);render()};
+$('#zout').onclick=()=>{scale=Math.max(.25,scale/1.25);render()};
+$('#rot').onclick=()=>{rot=(rot+90)%360;render()};
+$('#zfitw').onclick=()=>{if(!PJ)return;PJ.getPage(page).then(pg=>{const r=((rot+pg.rotate)%360+360)%360;const v=pg.getViewport({scale:1,rotation:r});scale=Math.max(.25,($('#stage').clientWidth-24)/v.width);render()})};
+$('#zfitp').onclick=()=>{if(!PJ)return;PJ.getPage(page).then(pg=>{const r=((rot+pg.rotate)%360+360)%360;const v=pg.getViewport({scale:1,rotation:r});const s=Math.min(($('#stage').clientWidth-24)/v.width,($('#stage').clientHeight-24)/v.height);scale=Math.max(.25,s);render()})};
+addEventListener('keydown',e=>{if(!PJ||/INPUT/.test(e.target.tagName))return;
+ if(e.key==='ArrowLeft')go(page-1);else if(e.key==='ArrowRight')go(page+1)});
+async function load(file){window.__vw=null;$('#ui').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  if(PJ){try{await PJ.destroy()}catch(e){}PJ=null}
+  try{PJ=await (await AITV.pdfjs()).getDocument({data:bytes}).promise}
+  catch(e){info.innerHTML='<span class="er">'+(/password/i.test(String(e&&e.message||e))?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  page=1;scale=1.25;rot=0;
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+PJ.numPages+' pages';info.append(t);
+  $('#ui').hidden=false;render();thumbs()
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
