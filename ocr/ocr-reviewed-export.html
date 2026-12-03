@@ -1,0 +1,283 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCR Reviewed Export - Side-by-Side Review | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+.row{display:flex;gap:12px;align-items:center;border-bottom:1px solid #2a2f3b;padding:8px 0;flex-wrap:wrap}.row.flag{background:#241f12}.row.cur{outline:2px solid var(--ac)}.row canvas{max-width:100%;background:#fff;border-radius:4px;border:1px solid #2a2f3b}.row .rt{flex:1;min-width:240px}.row input.tx{width:100%}.row.deleted input.tx{text-decoration:line-through;opacity:.5}.st{font-size:12px;color:var(--mu)}.st.approved{color:var(--ok)}.st.edited{color:var(--wn)}.st.deleted{color:var(--er)}.row button{padding:4px 10px;font-size:13px;margin-right:4px}button:disabled{opacity:.4;cursor:not-allowed}
+table.pv{border-collapse:collapse;font-size:13px;margin-top:8px}table.pv td{border:1px solid #2a2f3b;padding:3px 8px;white-space:pre}table.pv td.nm{text-align:right}table.pv td.em{background:#10131a}table.pv td.lo{outline:1px solid var(--wn)}.sc{overflow:auto;max-width:100%}
+canvas#view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:block}
+pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>OCR Reviewed Export</h1>
+<p class="mu">Read a scan, then check every line against the picture and export a version you have explicitly reviewed. Each line shows the cropped source image on the left and editable text on the right. Lines the engine was unsure about (confidence under 70) are highlighted, and Next flagged jumps to them. Press Enter in a line to approve it and move to the next. Declared rules: a line is <b>unreviewed</b> until you approve it, edit it, or delete it; export stays locked while any line is unreviewed, so nothing leaves without an explicit decision (Approve all remaining is the explicit shortcut). Your review is saved on this device after every change, keyed to the image content, so reloading and opening the same image restores it without running OCR again. The export records, for every line, the original OCR text, your final text, the status and the edit distance, plus summary statistics. Faint or very small text can still be missed by the engine, so compare the page with the list. Limits: one entry per line of text, so columns on one row share a line; if browser storage is blocked the review is not saved and the page says so. Everything runs on your device; your files never leave it.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
+<div class="card" id="ctrl" hidden>
+ <label>Language: <select id="lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">English + Hindi</option></select></label>
+ <label><input type="checkbox" id="enh" checked> enhance faint text before reading</label>
+ <button class="go" id="go">Read and start review</button> <span class="mu" id="busy"></span>
+</div>
+<div class="card" id="viewcard" hidden><canvas id="view"></canvas></div>
+<div class="card" id="outcard" hidden>
+ <div id="banner" class="wn"></div>
+ <div id="summary" class="mu"></div>
+ <div>
+  <button id="nextflag">Next flagged</button> <button id="nextun">Next unreviewed</button>
+  <button id="appall">Approve all remaining</button> <button id="discard">Discard saved review and re-read</button>
+  <label><input type="checkbox" id="onlyun"> show only unreviewed</label>
+ </div>
+ <div id="rows"></div>
+ <div id="lock" class="mu"></div>
+ <button class="dl" id="dltxt">Download reviewed.txt</button> <button class="dl" id="dljson">Download reviewed.json</button>
+</div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file'),view=$('view');
+let IMG=null,W=0,H=0,workers={},busy=false,LAST=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function hideOut(){$('outcard').hidden=true;LAST=null;STATE=null}
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';
+ IMG=null;hideOut();$('ctrl').hidden=true;$('viewcard').hidden=true;
+ window.__rev={error:kind||'refused'};window.__ready=true;
+}
+function setFile(f){
+ $('result').innerHTML='';window.__rev=null;window.__ready=false;hideOut();
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name))return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  URL.revokeObjectURL(url);
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return fail('Could not read this image - the file appears to be corrupt.','corrupt');
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
+  IMG=c;W=w;H=h;
+  $('droplabel').textContent=f.name+' loaded - click to replace';
+  $('ctrl').hidden=false;$('viewcard').hidden=false;
+  draw(null);
+  window.__rev={loaded:true,page:{w:W,h:H}};window.__ready=true;
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);fail('Could not read this image - the file appears to be corrupt.','corrupt')};
+ img.src=url;
+}
+let STATE=null,KEY=null,CUR=-1;
+function draw(){view.width=W;view.height=H;view.getContext('2d').drawImage(IMG,0,0)}
+const med=a=>{if(!a.length)return 0;const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};
+function lev(a,b){const m=a.length,n=b.length;const dp=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let prev=dp[0];dp[0]=i;for(let j=1;j<=n;j++){const t=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return dp[n]}
+const FLAG=70;
+// words -> lines (row clusters, split at wide gaps), row-major order
+function buildLines(words){
+ const ws=words.filter(w=>w&&w.text&&String(w.text).trim()&&w.bbox).map(w=>({text:String(w.text).trim(),conf:w.conf==null?100:w.conf,x0:w.bbox.x,y0:w.bbox.y,x1:w.bbox.x+w.bbox.w,y1:w.bbox.y+w.bbox.h}));
+ if(!ws.length)return[];
+ const th=med(ws.map(w=>w.y1-w.y0))||20;
+ ws.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));
+ const rows=[];
+ ws.forEach(w=>{const cy=(w.y0+w.y1)/2,r=rows[rows.length-1];
+  if(r&&Math.abs(cy-r.cy)<=th*0.6){r.w.push(w);r.cy=r.w.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/r.w.length}else rows.push({w:[w],cy})});
+ const out=[];
+ rows.forEach(r=>{
+  r.w.sort((a,b)=>a.x0-b.x0);
+  let cur=[r.w[0]];
+  const flush=()=>{
+   const x0=Math.min(...cur.map(w=>w.x0)),y0=Math.min(...cur.map(w=>w.y0)),x1=Math.max(...cur.map(w=>w.x1)),y1=Math.max(...cur.map(w=>w.y1));
+   out.push({orig:cur.map(w=>w.text).join(' '),bbox:{x:Math.round(x0),y:Math.round(y0),w:Math.round(x1-x0),h:Math.round(y1-y0)},conf:Math.round(cur.reduce((s,w)=>s+w.conf,0)/cur.length*10)/10});
+  };
+  for(let i=1;i<r.w.length;i++){
+   if(r.w[i].x0-r.w[i-1].x1>th*4){flush();cur=[r.w[i]]}else cur.push(r.w[i]);
+  }
+  flush();
+ });
+ return out.map((l,i)=>({id:'l'+(i+1),bbox:l.bbox,conf:l.conf,orig:l.orig,text:l.orig,status:'unreviewed'}));
+}
+// ---- state helpers ----
+function setText(i,t){
+ const l=STATE.lines[i];if(l.status==='deleted')return;
+ l.text=t;
+ l.status=(t===l.orig)?(l.status==='approved'?'approved':'unreviewed'):'edited';
+ if(t!==l.orig)l.status='edited';
+ persist();
+}
+function approve(i){const l=STATE.lines[i];if(l.status==='deleted')return;l.status=(l.text===l.orig)?'approved':'edited';persist()}
+function del(i){STATE.lines[i].status='deleted';persist()}
+function restore(i){const l=STATE.lines[i];l.status=(l.text===l.orig)?'unreviewed':'edited';persist()}
+function revert(i){const l=STATE.lines[i];l.text=l.orig;l.status='unreviewed';persist()}
+function approveAll(){STATE.lines.forEach(l=>{if(l.status==='unreviewed')l.status='approved'});persist()}
+const canExport=()=>!!STATE&&STATE.lines.length>0&&STATE.lines.every(l=>l.status!=='unreviewed');
+function stats(){
+ const L=STATE.lines,kept=L.filter(l=>l.status!=='deleted');
+ const edited=L.filter(l=>l.status==='edited'),dist=edited.reduce((s,l)=>s+lev(l.orig,l.text),0);
+ const finalLen=kept.reduce((s,l)=>s+l.text.length,0);
+ const flagged=L.filter(l=>l.conf<FLAG);
+ return{lines:L.length,unreviewed:L.filter(l=>l.status==='unreviewed').length,approved:L.filter(l=>l.status==='approved').length,edited:edited.length,deleted:L.filter(l=>l.status==='deleted').length,
+  charsChanged:dist,correctionRate:finalLen?Math.round(dist/finalLen*10000)/10000:0,flagged:flagged.length,flaggedEdited:flagged.filter(l=>l.status==='edited').length,flaggedDeleted:flagged.filter(l=>l.status==='deleted').length};
+}
+function finalText(){return STATE.lines.filter(l=>l.status!=='deleted').map(l=>l.text).join('\n')+'\n'}
+function buildExport(){
+ return{schema:'aitools.ocr-reviewed',version:1,
+  coordinateSpace:{unit:'pixel',origin:'top-left',x:'right',y:'down',reference:'original image'},
+  page:{width:STATE.w,height:STATE.h},language:STATE.lang,image:{contentHash:STATE.key},
+  review:{complete:true,exportedAt:new Date().toISOString()},
+  lines:STATE.lines.map(l=>({id:l.id,bbox:l.bbox,confidence:l.conf,ocrText:l.orig,text:l.status==='deleted'?null:l.text,status:l.status,editDistance:l.status==='edited'?lev(l.orig,l.text):0})),
+  text:finalText(),stats:stats()};
+}
+// ---- durable storage ----
+let storeOk=true;
+function hashImage(c){
+ const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+ let h1=0x811c9dc5,h2=0x1000193^0xabcdef;
+ for(let i=0;i<d.length;i+=4){const v=d[i]|(d[i+1]<<8)|(d[i+2]<<16);h1=Math.imul(h1^v,16777619)>>>0;h2=Math.imul(h2+v+i,2246822519)>>>0}
+ return c.width+'x'+c.height+'-'+h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+}
+const skey=()=>'aitools.ocr-review.'+KEY+'.'+STATE.lang;
+function persist(){
+ try{localStorage.setItem(skey(),JSON.stringify({v:1,lang:STATE.lang,w:STATE.w,h:STATE.h,lines:STATE.lines,saved:Date.now()}));storeOk=true}catch(e){storeOk=false}
+ refresh();
+}
+function loadSaved(lang){try{const r=localStorage.getItem('aitools.ocr-review.'+KEY+'.'+lang);if(!r)return null;const o=JSON.parse(r);return o&&o.v===1&&Array.isArray(o.lines)?o:null}catch(e){return null}}
+// ---- UI ----
+function crop(l){
+ const c=document.createElement('canvas'),pad=6,sx=Math.max(0,l.bbox.x-pad),sy=Math.max(0,l.bbox.y-pad),sw=Math.min(W-sx,l.bbox.w+pad*2),sh=Math.min(H-sy,l.bbox.h+pad*2);
+ const sc=Math.min(1,520/sw);c.width=Math.max(1,Math.round(sw*sc));c.height=Math.max(1,Math.round(sh*sc));
+ c.getContext('2d').drawImage(IMG,sx,sy,sw,sh,0,0,c.width,c.height);return c;
+}
+function buildRows(){
+ const box=$('rows');box.innerHTML='';
+ STATE.lines.forEach((l,i)=>{
+  const r=document.createElement('div');r.className='row';r.dataset.i=i;
+  r.appendChild(crop(l));
+  const rt=document.createElement('div');rt.className='rt';
+  const inp=document.createElement('input');inp.className='tx';inp.value=l.text;inp.setAttribute('aria-label','Line '+(i+1)+' text');
+  inp.oninput=()=>{setText(i,inp.value)};
+  inp.onfocus=()=>{CUR=i;markCur()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();approve(i);focusRow(nextIndex(i,l2=>true))}};
+  const st=document.createElement('span');st.className='st';
+  const mk=(t,fn,cls)=>{const b=document.createElement('button');b.textContent=t;b.className=cls||'';b.onclick=fn;return b};
+  const bar=document.createElement('div');
+  bar.append(mk('Approve',()=>{approve(i)},'ap'),mk('Revert to OCR',()=>{revert(i);inp.value=STATE.lines[i].text},'rv'),mk('Delete line',()=>{if(STATE.lines[i].status==='deleted'){restore(i)}else del(i)},'dl'));
+  rt.append(inp,st,bar);r.appendChild(rt);box.appendChild(r);
+ });
+ refresh();
+}
+function refresh(){
+ if(!STATE)return;
+ const rows=[...$('rows').children],only=$('onlyun').checked;
+ STATE.lines.forEach((l,i)=>{
+  const r=rows[i];if(!r)return;
+  r.classList.toggle('flag',l.conf<FLAG&&l.status==='unreviewed');
+  r.classList.toggle('deleted',l.status==='deleted');
+  r.hidden=only&&l.status!=='unreviewed';
+  const st=r.querySelector('.st');st.textContent=l.status+' - confidence '+l.conf+(l.conf<FLAG?' (flagged)':'');st.className='st '+l.status;
+  const inp=r.querySelector('input.tx');inp.disabled=l.status==='deleted';
+  if(inp.value!==l.text)inp.value=l.text;
+  r.querySelector('button.dl').textContent=l.status==='deleted'?'Restore line':'Delete line';
+ });
+ const s=stats();
+ $('summary').textContent=s.lines+' line(s): '+s.unreviewed+' unreviewed, '+s.approved+' approved, '+s.edited+' edited ('+s.charsChanged+' character change(s)), '+s.deleted+' deleted. Flagged low-confidence lines: '+s.flagged+'.';
+ const ok=canExport();
+ $('dltxt').disabled=!ok;$('dljson').disabled=!ok;
+ $('lock').textContent=ok?'Review complete - export unlocked.':'Export is locked until all '+s.unreviewed+' unreviewed line(s) are approved, edited or deleted.';
+ $('banner').textContent=(storeOk?'':'Browser storage is blocked: your review is NOT being saved. ')+(STATE.restored?'Restored your saved review for this image ('+STATE.restored+'). No OCR was run.':'');
+ markCur();
+}
+function markCur(){[...$('rows').children].forEach((r,i)=>r.classList.toggle('cur',i===CUR))}
+function nextIndex(from,pred){const L=STATE.lines;for(let k=1;k<=L.length;k++){const i=(from+k)%L.length;if(i!==from||L.length===1){if(L[i].status!=='deleted'&&pred(L[i]))return i}}return -1}
+function focusRow(i){if(i<0)return;const r=$('rows').children[i];if(!r)return;r.hidden=false;CUR=i;r.scrollIntoView({block:'center'});const inp=r.querySelector('input.tx');if(inp&&!inp.disabled)inp.focus();markCur()}
+$('nextflag').onclick=()=>focusRow(nextIndex(CUR<0?-1:CUR,l=>l.status==='unreviewed'&&l.conf<FLAG));
+$('nextun').onclick=()=>focusRow(nextIndex(CUR<0?-1:CUR,l=>l.status==='unreviewed'));
+$('appall').onclick=()=>{if(STATE)approveAll()};
+$('onlyun').onchange=refresh;
+$('discard').onclick=()=>{if(!STATE)return;try{localStorage.removeItem(skey())}catch(e){}STATE=null;extract(true)};
+// ---- OCR ----
+async function getWorker(lang){
+ if(workers[lang])return workers[lang];
+ const base=new URL('../assets/ocr/',location.href).href;
+ const w=await Tesseract.createWorker(lang,Tesseract.OEM.LSTM_ONLY,{
+  workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+ workers[lang]=w;return w;
+}
+async function extract(force){
+ if(!IMG||busy)return;
+ busy=true;$('go').disabled=true;$('result').innerHTML='';hideOut();CUR=-1;
+ const lang=$('lang').value;
+ try{
+  KEY=hashImage(IMG);
+  const saved=force===true?null:loadSaved(lang);
+  if(saved&&saved.lines.length){
+   const ed=saved.lines.filter(l=>l.status!=='unreviewed').length;
+   STATE={key:KEY,lang,w:W,h:H,lines:saved.lines,restored:ed+' of '+saved.lines.length+' lines already reviewed'};
+  }else{
+   $('busy').textContent='reading page...';
+   const wk=await getWorker(lang);
+   const pre=prepare(IMG,false,$('enh').checked),S=pre.scale;
+   const res=await wk.recognize(pre.canvas,{},{blocks:true,text:true,hocr:false,tsv:false});
+   const words=(res.data.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox).map(w=>({text:w.text,conf:w.confidence,bbox:{x:w.bbox.x0/S,y:w.bbox.y0/S,w:(w.bbox.x1-w.bbox.x0)/S,h:(w.bbox.y1-w.bbox.y0)/S}}));
+   STATE={key:KEY,lang,w:W,h:H,lines:buildLines(words),restored:null};
+  }
+  if(!STATE.lines.length){
+   $('result').innerHTML='<p class="wn">No text was found on this page, so there is nothing to review or export.</p>';
+   window.__rev={done:true,empty:true};STATE=null;
+  }else{
+   LAST=true;buildRows();$('outcard').hidden=false;persist();
+   window.__rev={done:true,lines:STATE.lines.length,restored:!!STATE.restored};
+  }
+ }catch(e){
+  $('result').innerHTML='<p class="er">Reading failed: '+esc(e.message||'engine error')+'</p>';
+  window.__rev={error:'ocr-failed'};
+ }
+ $('busy').textContent='';busy=false;$('go').disabled=false;
+}
+$('go').onclick=()=>extract(false);
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('dltxt').onclick=()=>{if(canExport())save(new Blob([finalText()],{type:'text/plain;charset=utf-8'}),'reviewed.txt')};
+$('dljson').onclick=()=>{if(canExport())save(new Blob([JSON.stringify(buildExport(),null,2)],{type:'application/json'}),'reviewed.json')};
+window.__revCtl={extract:()=>extract(false),setLang:l=>{$('lang').value=l},build:buildLines,lev,stats:()=>STATE?stats():null,lines:()=>STATE?STATE.lines.map(l=>({...l})):null,canExport:()=>canExport(),key:()=>KEY,exp:()=>canExport()?buildExport():null};
+window.__rev=null;window.__ready=true;
+// ---- input preparation: ruling-line removal and upscaling of small scans ----
+function stripRules(src){
+ const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(src,0,0);
+ const im=x.getImageData(0,0,w,h),d=im.data,dark=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++)dark[i]=(d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11)<170?1:0;
+ const kill=new Uint8Array(w*h),LH=Math.max(40,Math.round(w*0.12)),LV=Math.max(40,Math.round(h*0.12));
+ let n=0;
+ for(let y=0;y<h;y++){let x0=-1;for(let xx=0;xx<=w;xx++){const v=xx<w&&dark[y*w+xx];if(v&&x0<0)x0=xx;if(!v&&x0>=0){if(xx-x0>=LH){for(let k=x0;k<xx;k++)kill[y*w+k]=1;n++}x0=-1}}}
+ for(let xx=0;xx<w;xx++){let y0=-1;for(let y=0;y<=h;y++){const v=y<h&&dark[y*w+xx];if(v&&y0<0)y0=y;if(!v&&y0>=0){if(y-y0>=LV){for(let k=y0;k<y;k++)kill[k*w+xx]=1;n++}y0=-1}}}
+ if(!n)return{canvas:src,removed:0};
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){
+  let k=kill[y*w+xx];
+  if(!k){ // grow by one pixel so anti-aliased edges of a line go too
+   if(xx>0&&kill[y*w+xx-1]&&dark[y*w+xx]||xx<w-1&&kill[y*w+xx+1]&&dark[y*w+xx]||y>0&&kill[(y-1)*w+xx]&&dark[y*w+xx]||y<h-1&&kill[(y+1)*w+xx]&&dark[y*w+xx])k=1;
+  }
+  if(k){const o=(y*w+xx)*4;d[o]=d[o+1]=d[o+2]=255}
+ }
+ x.putImageData(im,0,0);return{canvas:c,removed:n};
+}
+function enhance(src){
+ const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data,lut=new Uint8Array(256);
+ for(let i=0;i<256;i++)lut[i]=Math.round(Math.pow(i/255,3)*255);
+ for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
+ x.putImageData(im,0,0);return c;
+}
+function prepare(src,rules,enh){
+ let r={canvas:src,removed:0};
+ if(enh)r.canvas=enhance(r.canvas);
+ if(rules)r=stripRules(src);
+ let sc=1;const m=Math.max(src.width,src.height);
+ if(m<1600){sc=Math.min(2,3000/m)}
+ if(sc>1){const c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(r.canvas,0,0,c.width,c.height);r.canvas=c}
+ r.scale=sc;return r;
+}
+
+</script></body></html>
