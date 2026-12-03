@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Markdown to PDF | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:#8b91a1}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}
+select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px;max-width:100%}label{display:flex;gap:6px;align-items:center}
+textarea{width:100%;min-height:240px;font:14px/1.5 ui-monospace,monospace;color:var(--tx);background:#10131a;border:1px solid #2a2f3b;border-radius:10px;padding:10px;resize:vertical}
+input[type=number]{width:70px}#title{flex:1;min-width:160px}
+@media(max-width:560px){main{padding:12px}button,input,select{min-height:40px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Markdown to PDF</h1>
+<p class="mu">Turn Markdown into a typeset PDF: headings, bold, italic, code, lists, quotes, rules and links, all laid out with real font metrics. Runs in your browser; your text never leaves your device.</p>
+<div class="card"><textarea id="src" placeholder="# Your document&#10;&#10;Write **Markdown** here, or open a .md file." spellcheck="false"></textarea>
+<div class="row"><button id="open">Open .md file</button><input id="file" type="file" accept=".md,.markdown,.txt,text/plain" hidden><span class="mu" id="count">0 words &middot; 0 characters &middot; 0 lines</span></div></div>
+<div class="row"><label>Page <select id="size"><option value="a4" selected>A4</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="a5">A5</option></select></label>
+<label>Orientation <select id="ori"><option value="p" selected>Portrait</option><option value="l">Landscape</option></select></label>
+<label>Body size <input id="fs" type="number" min="8" max="20" value="11"></label>
+<label>Spacing <select id="lh"><option value="1.15">1.15</option><option value="1.3" selected>1.3</option><option value="1.5">1.5</option><option value="2">2.0</option></select></label>
+<label>Margins <input id="mg" type="number" min="5" max="60" value="20"> mm</label>
+<label>Body align <select id="al"><option value="l" selected>Left</option><option value="j">Justify</option></select></label></div>
+<div class="row"><label>Title <input id="title" type="text" maxlength="120" placeholder="Untitled document"></label></div>
+<div class="row"><button id="go" class="p">Download PDF</button><span id="msg" role="status"></span></div>
+<div id="uwarn" class="row warn" hidden></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const SIZES={a4:[595.28,841.89],letter:[612,792],legal:[612,1008],a5:[419.53,595.28]};
+const FIX=new Map([['\u2018',"'"],['\u2019',"'"],['\u201a',"'"],['\u201b',"'"],['\u201c','"'],['\u201d','"'],['\u201e','"'],['\u2013','-'],['\u2014','--'],['\u2026','...'],['\u00a0',' '],['\u2011','-'],['\u2032',"'"],['\u2033','"'],['\u20ac','EUR'],['\u00ab','<<'],['\u00bb','>>'],['\u2039','<'],['\u203a','>']]);
+const src=$('#src');
+function count(){const t=src.value;const w=(t.match(/\S+/g)||[]).length;$('#count').textContent=w+' word'+(w===1?'':'s')+' \u00b7 '+t.length+' characters \u00b7 '+(t?t.split('\n').length:0)+' lines'}
+src.addEventListener('input',count);
+$('#open').onclick=()=>$('#file').click();
+$('#file').onchange=async()=>{const f=$('#file').files[0];if(!f)return;src.value=await f.text();count();if(!$('#title').value)$('#title').value=f.name.replace(/\.(md|markdown|txt)$/i,'')};
+function parseMD(src){const lines=src.split('\n');const blocks=[];let code=null;
+ for(const ln of lines){
+  if(code){if(ln.trim().startsWith('```')){blocks.push(code);code=null}else code.lines.push(ln);continue}
+  if(ln.trim().startsWith('```')){code={type:'code',lines:[]};continue}
+  const t=ln.replace(/\s+$/,'');let m;
+  if(!t.trim())continue;
+  if(m=/^(#{1,4})\s+(.*)$/.exec(t))blocks.push({type:'h'+m[1].length,text:m[2].trim()});
+  else if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(t))blocks.push({type:'hr'});
+  else if(m=/^>\s?(.*)$/.exec(t)){const q=blocks[blocks.length-1];if(q&&q.type==='quote')q.text+=' '+m[1].trim();else blocks.push({type:'quote',text:m[1].trim()})}
+  else if(m=/^(\s*)[-*+]\s+(.*)$/.exec(ln))blocks.push({type:'li',level:Math.min(4,Math.floor(m[1].length/2)),text:m[2].trim(),ord:null});
+  else if(m=/^(\s*)(\d+)[.)]\s+(.*)$/.exec(ln))blocks.push({type:'li',level:Math.min(4,Math.floor(m[1].length/2)),text:m[3].trim(),ord:m[2]});
+  else{const q=blocks[blocks.length-1];if(q&&q.type==='p')q.text+=' '+t.trim();else blocks.push({type:'p',text:t.trim()})}}
+ if(code)blocks.push(code);return blocks}
+function inline(t,F,base){const segs=[];let i=0,cur='';const st={b:0,i:0,m:0};
+ const push=()=>{if(cur)segs.push({t:cur,f:st.m?F.m:st.b?F.b:st.i?F.i:F.r,s:st.m?base*0.92:base});cur=''};
+ while(i<t.length){
+  if(t.startsWith('**',i)){if(st.b||t.indexOf('**',i+2)>i+1){push();st.b^=1}else cur+='**';i+=2}
+  else if(t[i]==='*'){if(st.i||t.indexOf('*',i+1)>i){push();st.i^=1}else cur+='*';i++}
+  else if(t[i]==='`'){if(st.m||t.indexOf('`',i+1)>i){push();st.m^=1}else cur+='`';i++}
+  else if(t[i]==='['){const m=/^\[([^\]]+)\]\(([^)\s]+)\)/.exec(t.slice(i));if(m){push();segs.push({t:m[1],f:st.b?F.b:F.r,s:base,link:1});i+=m[0].length}else{cur+=t[i];i++}}
+  else{cur+=t[i];i++}}
+ push();return segs}
+function wrapSegs(segs,maxW){const tokens=[];
+ for(const s of segs){const parts=s.t.split(/( +)/);for(const p of parts){if(p)tokens.push({t:p,f:s.f,s:s.s,link:s.link})}}
+ const lines=[];let cur=[],curW=0;
+ for(const tk of tokens){const tw=tk.f.widthOfTextAtSize(tk.t,tk.s);
+  if(/^ +$/.test(tk.t)){if(cur.length&&curW+tw<=maxW){cur.push(tk);curW+=tw}continue}
+  if(curW+tw>maxW){if(cur.length){lines.push(cur);cur=[];curW=0}
+   if(tw>maxW){let part='';for(const ch of tk.t){if(part&&tk.f.widthOfTextAtSize(part+ch,tk.s)>maxW){lines.push([{t:part,f:tk.f,s:tk.s,link:tk.link}]);part=ch}else part+=ch}
+    if(part){cur=[{t:part,f:tk.f,s:tk.s,link:tk.link}];curW=tk.f.widthOfTextAtSize(part,tk.s)}}
+   else{cur=[tk];curW=tw}}
+  else{cur.push(tk);curW+=tw}}
+ if(cur.length)lines.push(cur);return lines}
+function segsWidth(line){return line.reduce((a,tk)=>a+tk.f.widthOfTextAtSize(tk.t,tk.s),0)}
+$('#go').onclick=async()=>{const msg=$('#msg');msg.className='';msg.textContent='';
+ const raw=src.value.replace(/\r\n?/g,'\n');if(!raw.trim()){msg.className='er';msg.textContent='Write or open some Markdown first.';return}
+ msg.textContent='Building PDF ...';
+ try{
+  const {PDFDocument,StandardFonts,rgb}=await AITV.pdfLib();const doc=await PDFDocument.create();
+  const F={r:await doc.embedFont(StandardFonts.Helvetica),b:await doc.embedFont(StandardFonts.HelveticaBold),i:await doc.embedFont(StandardFonts.HelveticaOblique),m:await doc.embedFont(StandardFonts.Courier)};
+  const base=Math.min(20,Math.max(8,+$('#fs').value||11));$('#fs').value=base;
+  const lhF=+$('#lh').value,mg=Math.min(60,Math.max(5,+$('#mg').value||20))*72/25.4;$('#mg').value=Math.round(mg*25.4/72);
+  const[pw0,ph0]=SIZES[$('#size').value];const land=$('#ori').value==='l';const PW=land?ph0:pw0,PH=land?pw0:ph0;
+  const maxW=PW-2*mg,al=$('#al').value,lineH=base*lhF;
+  // sanitize per font
+  let replaced=0;const allFonts=[F.r,F.b,F.i,F.m];
+  const san=t=>{let out='';for(const ch of t){if(FIX.has(ch)){out+=FIX.get(ch);replaced++;continue}
+   let ok=1;for(const f of allFonts){try{f.widthOfTextAtSize(ch,base)}catch(e){ok=0}}
+   if(!ok){out+='?';replaced++}else out+=ch}return out};
+  const blocks=parseMD(raw.replace(/\t/g,'    '));
+  const title=$('#title').value.trim();doc.setTitle(title||'Untitled document');doc.setCreator('AItools');doc.setProducer('AItools markdown-to-pdf');
+  let page,y;
+  const newPage=()=>{page=doc.addPage([PW,PH]);y=PH-mg};
+  const ensure=h=>{if(y-h<mg-0.01)newPage()};
+  newPage();
+  const ink=rgb(0.09,0.09,0.11),linkC=rgb(0.16,0.3,0.85),gray=rgb(0.45,0.47,0.52);
+  const drawSegLine=(line,x0,maxW2,justify)=>{
+   const words=line.filter(tk=>!/^ +$/.test(tk.t));
+   if(justify&&words.length>1){const ww=words.map(tk=>tk.f.widthOfTextAtSize(tk.t,tk.s));const gap=(maxW2-ww.reduce((a,b)=>a+b,0))/(words.length-1);
+    let x=x0;for(const tk of line){if(/^ +$/.test(tk.t)){x+=gap;continue}
+     page.drawText(tk.t,{x,y:y-tk.s,size:tk.s,font:tk.f,color:tk.link?linkC:ink});if(tk.link){page.drawLine({start:{x,y:y-tk.s-1.5},end:{x:x+tk.f.widthOfTextAtSize(tk.t,tk.s),y:y-tk.s-1.5},thickness:0.5,color:linkC})}
+     x+=tk.f.widthOfTextAtSize(tk.t,tk.s)}return}
+   let x=x0;for(const tk of line){if(/^ +$/.test(tk.t)){x+=tk.f.widthOfTextAtSize(tk.t,tk.s);continue}
+    page.drawText(tk.t,{x,y:y-tk.s,size:tk.s,font:tk.f,color:tk.link?linkC:ink});
+    if(tk.link){page.drawLine({start:{x,y:y-tk.s-1.5},end:{x:x+tk.f.widthOfTextAtSize(tk.t,tk.s),y:y-tk.s-1.5},thickness:0.5,color:linkC})}
+    x+=tk.f.widthOfTextAtSize(tk.t,tk.s)}};
+  const flowText=(text,size,font,indent,justify,gap)=>{
+   const lines=wrapSegs(inline(san(text),F,size),maxW-indent);
+   for(let k=0;k<lines.length;k++){ensure(size*lhF);drawSegLine(lines[k],mg+indent,maxW-indent,justify&&k<lines.length-1);y-=size*lhF}
+   if(gap)y-=gap};
+  for(const b of blocks){
+   if(b.type==='hr'){ensure(14);page.drawLine({start:{x:mg,y:y-7},end:{x:PW-mg,y:y-7},thickness:0.7,color:gray});y-=14;continue}
+   if(b.type==='code'){const cs=base*0.92,clh=cs*1.25,pad=5;
+    for(const ln of b.lines){const t=san(ln)||' ';
+     const parts=[];let part='';for(const ch of t){if(part&&F.m.widthOfTextAtSize(part+ch,cs)>maxW-2*pad){parts.push(part);part=ch}else part+=ch}if(part)parts.push(part);
+     for(const pl of parts){ensure(clh+2*pad);page.drawRectangle({x:mg,y:y-clh-pad,width:maxW,height:clh+2*pad,color:rgb(0.94,0.94,0.95)});page.drawText(pl,{x:mg+pad,y:y-cs-pad+2,size:cs,font:F.m,color:ink});y-=clh+2*pad}}
+    y-=4;continue}
+   if(b.type==='quote'){const lines=wrapSegs(inline(san(b.text),F,base),maxW-14);
+    for(const ln of lines){ensure(lineH);page.drawRectangle({x:mg,y:y-lineH,width:2.5,height:lineH,color:gray});drawSegLine(ln,mg+14,maxW-14,false);y-=lineH}
+    y-=4;continue}
+   if(b.type==='li'){const ind=14+b.level*14;const marker=b.ord?san(b.ord)+'.':'\u2022';
+    const lines=wrapSegs(inline(san(b.text),F,base),maxW-ind);
+    for(let k=0;k<lines.length;k++){ensure(lineH);
+     if(k===0)page.drawText(marker,{x:mg+b.level*14,y:y-base,size:base,font:F.r,color:ink});
+     drawSegLine(lines[k],mg+ind,maxW-ind,al==='j'&&k<lines.length-1);y-=lineH}
+    y-=2;continue}
+   if(b.type[0]==='h'){const lvl=+b.type[1];const size=base*[2,1.6,1.3,1.15][lvl-1];
+    ensure(size*lhF+lineH);if(y<PH-mg-0.01)y-=size*0.5;
+    const lines=wrapSegs([{t:san(b.text),f:F.b,s:size}],maxW);
+    for(const ln of lines){ensure(size*lhF);drawSegLine(ln,mg,maxW,false);y-=size*lhF}
+    y-=size*0.25;continue}
+   flowText(b.text,base,F.r,0,al==='j',lineH*0.35)}
+  const bytes=await doc.save();const pc=doc.getPageCount();window.__out={bytes,pages:pc,replaced,name:(title||'document').replace(/[^\w\- ]+/g,'').trim().replace(/ +/g,'-')||'document'};
+  const nm=window.__out.name+'.pdf';const a=document.createElement('a');a.download=nm;a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);
+  const uw=$('#uwarn');if(replaced){uw.hidden=false;uw.textContent=replaced+' character'+(replaced===1?'':'s')+' not in the PDF character set were replaced (quotes and dashes converted, others became ?).'}else uw.hidden=true;
+  msg.className='ok';msg.textContent='Saved '+nm+' ('+pc+' page'+(pc===1?'':'s')+', '+(bytes.length>1048576?(bytes.length/1048576).toFixed(1)+' MB':Math.ceil(bytes.length/1024)+' KB')+')'
+ }catch(e){msg.className='er';msg.textContent='Failed: '+e.message}};
+count();
+</script></main></body></html>
