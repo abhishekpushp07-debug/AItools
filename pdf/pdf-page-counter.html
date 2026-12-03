@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Page Counter | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #232733}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700}.blank{color:#fbbf24}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}table{font-size:13px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Page Counter</h1>
+<p class="mu">Count pages, words, characters, images and annotations in a PDF, and spot blank pages. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const nm=o=>o==null?'':String(o);
+async function load(file){$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  const {PDFDocument,PDFName,PDFDict,PDFArray,PDFRawStream,PDFRef}=await AITV.pdfLib();
+  let d;try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  const pj=await (await AITV.pdfjs()).getDocument({data:bytes.slice()}).promise;
+  const pages=[];let tWords=0,tChars=0,tImgs=0,tAnn=0;
+  for(let i=0;i<pj.numPages;i++){
+   const pg=await pj.getPage(i+1);const tc=await pg.getTextContent();
+   const text=tc.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();
+   const w=text?text.split(' ').length:0;
+   const node=d.getPage(i).node;
+   const res=node.get(PDFName.of('Resources'));let images=0;
+   const rd=res instanceof PDFRef?d.context.lookup(res):res;
+   if(rd instanceof PDFDict){const xo=rd.get(PDFName.of('XObject'));const xd=xo instanceof PDFRef?d.context.lookup(xo):xo;
+    if(xd instanceof PDFDict)for(const k of xd.keys()){const v=xd.get(k);const vo=v instanceof PDFRef?d.context.lookup(v):v;
+     if(vo instanceof PDFRawStream&&nm(vo.dict.get(PDFName.of('Subtype')))==='/Image')images++}}
+   const ann=node.get(PDFName.of('Annots'));const ad=ann instanceof PDFRef?d.context.lookup(ann):ann;
+   const nann=ad instanceof PDFArray?ad.asArray().length:0;
+   pages.push({i:i+1,words:w,chars:text.length,images,nann:nann,blank:!text.length&&!images});
+   tWords+=w;tChars+=text.length;tImgs+=images;tAnn+=nann}
+  const blanks=pages.filter(q=>q.blank).map(q=>q.i);
+  window.__pc={pages:pages.length,words:tWords,chars:tChars,images:tImgs,annots:tAnn,blanks,per:pages.map(q=>[q.words,q.images])};
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size);info.append(t);
+  let h='<div class="card"><div class="big">'+pages.length+' page'+(pages.length===1?'':'s')+'</div><div class="mu">'
+   +tWords+' words | '+tChars+' characters | '+tImgs+' images | '+tAnn+' annotations</div>'
+   +(blanks.length?'<div class="blank">Blank pages: '+blanks.join(', ')+'</div>':'<div class="mu">No blank pages.</div>')+'</div>';
+  h+='<div class="card"><table><tr><th>Page</th><th class="n">Words</th><th class="n">Chars</th><th class="n">Images</th><th class="n">Annots</th><th></th></tr>';
+  for(const q of pages)h+='<tr class="pgrow"><td>'+q.i+'</td><td class="n">'+q.words+'</td><td class="n">'+q.chars+'</td><td class="n">'+q.images+'</td><td class="n">'+q.nann+'</td><td>'+(q.blank?'<span class="blank">blank</span>':'')+'</td></tr>';
+  h+='</table></div>';$('#result').innerHTML=h
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
