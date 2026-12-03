@@ -1,0 +1,1348 @@
+text-shadow":"none|<shadow-t>#","text-size-adjust":"none|auto|<percentage>","text-spacing-trim":"space-all|normal|space-first|trim-start","text-transform":"none|[capitalize|uppercase|lowercase]||full-width||full-size-kana|math-auto","text-underline-offset":"auto|<length>|<percentage>","text-underline-position":"auto|from-font|[under||[left|right]]","text-wrap":"<'text-wrap-mode'>||<'text-wrap-style'>","text-wrap-mode":"wrap|nowrap","text-wrap-style":"auto|balance|stable|pretty","timeline-scope":"none|<dashed-ident>#","timeline-trigger":"none|[<'timeline-trigger-name'> <'timeline-trigger-source'> <'timeline-trigger-range'> ['/' <'timeline-trigger-exit-range'>]?]#","timeline-trigger-name":"none|<dashed-ident>#","timeline-trigger-exit-range":"[<'timeline-trigger-exit-range-start'> <'timeline-trigger-exit-range-end'>?]#","timeline-trigger-exit-range-end":"[auto|normal|<length-percentage>|<timeline-range-name> <length-percentage>?]#","timeline-trigger-exit-range-start":"[auto|normal|<length-percentage>|<timeline-range-name> <length-percentage>?]#","timeline-trigger-range":"[<'timeline-trigger-range-start'> <'timeline-trigger-range-end'>?]#","timeline-trigger-range-end":"[normal|<length-percentage>|<timeline-range-name> <length-percentage>?]#","timeline-trigger-range-start":"[normal|<length-percentage>|<timeline-range-name> <length-percentage>?]#","timeline-trigger-source":"<single-animation-timeline>#",top:"auto|<length-percentage>|<anchor()>|<anchor-size()>","touch-action":"auto|none|[[pan-x|pan-left|pan-right]||[pan-y|pan-up|pan-down]||pinch-zoom]|manipulation",transform:"none|<transform-list>","transform-box":"content-box|border-box|fill-box|stroke-box|view-box","transform-origin":"[<length-percentage>|left|center|right|top|bottom]|[[<length-percentage>|left|center|right]&&[<length-percentage>|top|center|bottom]] <length>?","transform-style":"flat|preserve-3d",transition:"<single-transition>#","transition-behavior":"<transition-behavior-value>#","transition-delay":"<time>#","transition-duration":"<time>#","transition-property":"none|<single-transition-property>#","transition-timing-function":"<easing-function>#",translate:"none|<length-percentage> [<length-percentage> <length>?]?","trigger-scope":"none|all|<dashed-ident>#","unicode-bidi":"normal|embed|isolate|bidi-override|isolate-override|plaintext|-moz-isolate|-moz-isolate-override|-moz-plaintext|-webkit-isolate|-webkit-isolate-override|-webkit-plaintext","user-select":"auto|text|none|all","vector-effect":"none|non-scaling-stroke|non-scaling-size|non-rotation|fixed-position","vertical-align":"baseline|sub|super|text-top|text-bottom|middle|top|bottom|<percentage>|<length>","view-timeline":"[<'view-timeline-name'> [<'view-timeline-axis'>||<'view-timeline-inset'>]?]#","view-timeline-axis":"[block|inline|x|y]#","view-timeline-inset":"[[auto|<length-percentage>]{1,2}]#","view-timeline-name":"[none|<dashed-ident>]#","view-transition-class":"none|<custom-ident>+","view-transition-name":"none|<custom-ident>|match-element",visibility:"visible|hidden|collapse","white-space":"normal|pre|pre-wrap|pre-line|<'white-space-collapse'>||<'text-wrap-mode'>","white-space-collapse":"collapse|preserve|preserve-breaks|preserve-spaces|break-spaces",widows:"<integer>",width:"auto|<length-percentage [0,∞]>|min-content|max-content|fit-content|fit-content( <length-percentage [0,∞]> )|<calc-size()>|<anchor-size()>|stretch|<-non-standard-size>","will-change":"auto|<animateable-feature>#","word-break":"normal|break-all|keep-all|break-word|auto-phrase","word-spacing":"normal|<length>","word-wrap":"normal|break-word","writing-mode":"horizontal-tb|vertical-rl|vertical-lr|sideways-rl|sideways-lr|<svg-writing-mode>",x:"<length>|<percentage>",y:"<length>|<percentage>","z-index":"auto|<integer>",zoom:"normal|reset|<number [0,∞]>||<percentage [0,∞]>","-moz-background-clip":"padding|border","-moz-border-radius-bottomleft":"<'border-bottom-left-radius'>","-moz-border-radius-bottomright":"<'border-bottom-right-radius'>","-moz-border-radius-topleft":"<'border-top-left-radius'>","-moz-border-radius-topright":"<'border-bottom-right-radius'>","-moz-control-character-visibility":"visible|hidden","-moz-osx-font-smoothing":"auto|grayscale","-moz-user-select":"none|text|all|-moz-none","-ms-flex-align":"start|end|center|baseline|stretch","-ms-flex-item-align":"auto|start|end|center|baseline|stretch","-ms-flex-line-pack":"start|end|center|justify|distribute|stretch","-ms-flex-negative":"<'flex-shrink'>","-ms-flex-pack":"start|end|center|justify|distribute","-ms-flex-order":"<integer>","-ms-flex-positive":"<'flex-grow'>","-ms-flex-preferred-size":"<'flex-basis'>","-ms-interpolation-mode":"nearest-neighbor|bicubic","-ms-grid-column-align":"start|end|center|stretch","-ms-grid-row-align":"start|end|center|stretch","-ms-hyphenate-limit-last":"none|always|column|page|spread","-webkit-background-clip":"[<visual-box>|border|padding|content|text]#","-webkit-column-break-after":"always|auto|avoid","-webkit-column-break-before":"always|auto|avoid","-webkit-column-break-inside":"always|auto|avoid","-webkit-font-smoothing":"auto|none|antialiased|subpixel-antialiased","-webkit-mask-box-image":"[<url>|<gradient>|none] [<length-percentage>{4} <-webkit-mask-box-repeat>{2}]?","-webkit-print-color-adjust":"economy|exact","-webkit-text-security":"none|circle|disc|square","-webkit-user-drag":"none|element|auto",behavior:"<url>+",cue:"<'cue-before'> <'cue-after'>?","cue-after":"<url> <decibel>?|none","cue-before":"<url> <decibel>?|none","glyph-orientation-horizontal":"<angle>","glyph-orientation-vertical":"<angle>",kerning:"auto|<svg-length>",pause:"<'pause-before'> <'pause-after'>?","pause-after":"<time>|none|x-weak|weak|medium|strong|x-strong","pause-before":"<time>|none|x-weak|weak|medium|strong|x-strong","position-try-options":"<'position-try-fallbacks'>",rest:"<'rest-before'> <'rest-after'>?","rest-after":"<time>|none|x-weak|weak|medium|strong|x-strong","rest-before":"<time>|none|x-weak|weak|medium|strong|x-strong",speak:"auto|never|always","voice-balance":"<number>|left|center|right|leftwards|rightwards","voice-duration":"auto|<time>","voice-family":"[[<family-name>|<generic-voice>] ,]* [<family-name>|<generic-voice>]|preserve","voice-pitch":"<frequency>&&absolute|[[x-low|low|medium|high|x-high]||[<frequency>|<semitones>|<percentage>]]","voice-range":"<frequency>&&absolute|[[x-low|low|medium|high|x-high]||[<frequency>|<semitones>|<percentage>]]","voice-rate":"[normal|x-slow|slow|medium|fast|x-fast]||<percentage>","voice-stress":"normal|strong|moderate|none|reduced","voice-volume":"silent|[[x-soft|soft|medium|loud|x-loud]||<decibel>]","white-space-trim":"none|discard-before||discard-after||discard-inner"},atrules:{charset:{prelude:"<string>",descriptors:null},"counter-style":{prelude:"<counter-style-name>",descriptors:{"additive-symbols":"[<integer [0,∞]>&&<symbol>]#",fallback:"<counter-style-name>",negative:"<symbol> <symbol>?",pad:"<integer [0,∞]>&&<symbol>",prefix:"<symbol>",range:"[[<integer>|infinite]{2}]#|auto","speak-as":"auto|bullets|numbers|words|spell-out|<counter-style-name>",suffix:"<symbol>",symbols:"<symbol>+",system:"cyclic|numeric|alphabetic|symbolic|additive|[fixed <integer>?]|[extends <counter-style-name>]"}},container:{prelude:"[<container-name>]? <container-condition>",descriptors:null},document:{prelude:"[<url>|url-prefix( <string> )|domain( <string> )|media-document( <string> )|regexp( <string> )]#",descriptors:null},"font-face":{prelude:null,descriptors:{"ascent-override":"normal|<percentage>","descent-override":"normal|<percentage>","font-display":"auto|block|swap|fallback|optional","font-family":"<family-name>","font-feature-settings":"normal|<feature-tag-value>#","font-stretch":"<font-stretch-absolute>{1,2}","font-style":"normal|italic|oblique <angle>{0,2}","font-variation-settings":"normal|[<string> <number>]#","font-weight":"<font-weight-absolute>{1,2}","line-gap-override":"normal|<percentage>","size-adjust":"<percentage>",src:"[<url> [format( <string># )]?|local( <family-name> )]#","unicode-range":"<urange>#"}},"font-feature-values":{prelude:"<family-name>#",descriptors:null},"font-palette-values":{prelude:"<dashed-ident>",descriptors:{"base-palette":"light|dark|<integer [0,∞]>","font-family":"<family-name>#","override-colors":"[<integer [0,∞]> <color>]#"}},import:{prelude:"[<string>|<url>] [layer|layer( <layer-name> )]? [supports( [<supports-condition>|<declaration>] )]? <media-query-list>?",descriptors:null},keyframes:{prelude:"<keyframes-name>",descriptors:null},layer:{prelude:"[<layer-name>#|<layer-name>?]",descriptors:null},media:{prelude:"<media-query-list>",descriptors:null},namespace:{prelude:"<namespace-prefix>? [<string>|<url>]",descriptors:null},page:{prelude:"<page-selector-list>",descriptors:{bleed:"auto|<length>",marks:"none|[crop||cross]","page-orientation":"upright|rotate-left|rotate-right",size:"<length [0,∞]>{1,2}|auto|[<page-size>||[portrait|landscape]]"}},"position-try":{prelude:"<dashed-ident>",descriptors:{top:"<'top'>",left:"<'left'>",bottom:"<'bottom'>",right:"<'right'>","inset-block-start":"<'inset-block-start'>","inset-block-end":"<'inset-block-end'>","inset-inline-start":"<'inset-inline-start'>","inset-inline-end":"<'inset-inline-end'>","inset-block":"<'inset-block'>","inset-inline":"<'inset-inline'>",inset:"<'inset'>","margin-top":"<'margin-top'>","margin-left":"<'margin-left'>","margin-bottom":"<'margin-bottom'>","margin-right":"<'margin-right'>","margin-block-start":"<'margin-block-start'>","margin-block-end":"<'margin-block-end'>","margin-inline-start":"<'margin-inline-start'>","margin-inline-end":"<'margin-inline-end'>",margin:"<'margin'>","margin-block":"<'margin-block'>","margin-inline":"<'margin-inline'>",width:"<'width'>",height:"<'height'>","min-width":"<'min-width'>","min-height":"<'min-height'>","max-width":"<'max-width'>","max-height":"<'max-height'>","block-size":"<'block-size'>","inline-size":"<'inline-size'>","min-block-size":"<'min-block-size'>","min-inline-size":"<'min-inline-size'>","max-block-size":"<'max-block-size'>","max-inline-size":"<'max-inline-size'>","align-self":"<'align-self'>|anchor-center","justify-self":"<'justify-self'>|anchor-center"}},property:{prelude:"<custom-property-name>",descriptors:{inherits:"true|false","initial-value":"<declaration-value>?",syntax:"<string>"}},scope:{prelude:"[( <scope-start> )]? [to ( <scope-end> )]?",descriptors:null},"starting-style":{prelude:null,descriptors:null},supports:{prelude:"<supports-condition>",descriptors:null},"view-transition":{prelude:null,descriptors:{navigation:"auto|none",types:"none|<custom-ident>+"}},"font-features-values":{prelude:"[<string>|<custom-ident>]+",descriptors:{"font-display":"auto|block|swap|fallback|optional"}}}}
+const PLUSSIGN$f=0x002B
+const HYPHENMINUS$9=0x002D
+const N$5=0x006E
+const DISALLOW_SIGN$2=true
+const ALLOW_SIGN$2=false
+function checkInteger$2(offset,disallowSign){let pos=this.tokenStart+offset
+const code=this.charCodeAt(pos)
+if(code===PLUSSIGN$f||code===HYPHENMINUS$9){disallowSign&&this.error("Number sign is not allowed")
+pos++}for(;pos<this.tokenEnd;pos++)isDigit$2(this.charCodeAt(pos))||this.error("Integer is expected",pos)}function checkTokenIsInteger$1(disallowSign){return checkInteger$2.call(this,0,disallowSign)}function expectCharCode$1(offset,code){if(!this.cmpChar(this.tokenStart+offset,code)){let msg=""
+switch(code){case N$5:msg="N is expected"
+break
+case HYPHENMINUS$9:msg="HyphenMinus is expected"
+break}this.error(msg,this.tokenStart+offset)}}function consumeB$2(){let offset=0
+let sign=0
+let type=this.tokenType
+while(type===WhiteSpace$3||type===Comment$3)type=this.lookupType(++offset)
+if(type!==Number$5){if(!this.isDelim(PLUSSIGN$f,offset)&&!this.isDelim(HYPHENMINUS$9,offset))return null
+sign=this.isDelim(PLUSSIGN$f,offset)?PLUSSIGN$f:HYPHENMINUS$9
+do{type=this.lookupType(++offset)}while(type===WhiteSpace$3||type===Comment$3)
+if(type!==Number$5){this.skip(offset)
+checkTokenIsInteger$1.call(this,DISALLOW_SIGN$2)}}offset>0&&this.skip(offset)
+if(sign===0){type=this.charCodeAt(this.tokenStart)
+type!==PLUSSIGN$f&&type!==HYPHENMINUS$9&&this.error("Number sign is expected")}checkTokenIsInteger$1.call(this,sign!==0)
+return sign===HYPHENMINUS$9?"-"+this.consume(Number$5):this.consume(Number$5)}const name$2a="AnPlusB"
+const structure$1o={a:[String,null],b:[String,null]}
+function parse$1t(){const start=this.tokenStart
+let a=null
+let b=null
+if(this.tokenType===Number$5){checkTokenIsInteger$1.call(this,ALLOW_SIGN$2)
+b=this.consume(Number$5)}else if(this.tokenType===Ident$1&&this.cmpChar(this.tokenStart,HYPHENMINUS$9)){a="-1"
+expectCharCode$1.call(this,1,N$5)
+switch(this.tokenEnd-this.tokenStart){case 2:this.next()
+b=consumeB$2.call(this)
+break
+case 3:expectCharCode$1.call(this,2,HYPHENMINUS$9)
+this.next()
+this.skipSC()
+checkTokenIsInteger$1.call(this,DISALLOW_SIGN$2)
+b="-"+this.consume(Number$5)
+break
+default:expectCharCode$1.call(this,2,HYPHENMINUS$9)
+checkInteger$2.call(this,3,DISALLOW_SIGN$2)
+this.next()
+b=this.substrToCursor(start+2)}}else if(this.tokenType===Ident$1||this.isDelim(PLUSSIGN$f)&&this.lookupType(1)===Ident$1){let sign=0
+a="1"
+if(this.isDelim(PLUSSIGN$f)){sign=1
+this.next()}expectCharCode$1.call(this,0,N$5)
+switch(this.tokenEnd-this.tokenStart){case 1:this.next()
+b=consumeB$2.call(this)
+break
+case 2:expectCharCode$1.call(this,1,HYPHENMINUS$9)
+this.next()
+this.skipSC()
+checkTokenIsInteger$1.call(this,DISALLOW_SIGN$2)
+b="-"+this.consume(Number$5)
+break
+default:expectCharCode$1.call(this,1,HYPHENMINUS$9)
+checkInteger$2.call(this,2,DISALLOW_SIGN$2)
+this.next()
+b=this.substrToCursor(start+sign+1)}}else if(this.tokenType===Dimension$3){const code=this.charCodeAt(this.tokenStart)
+const sign=code===PLUSSIGN$f||code===HYPHENMINUS$9
+let i=this.tokenStart+sign
+for(;i<this.tokenEnd;i++)if(!isDigit$2(this.charCodeAt(i)))break
+i===this.tokenStart+sign&&this.error("Integer is expected",this.tokenStart+sign)
+expectCharCode$1.call(this,i-this.tokenStart,N$5)
+a=this.substring(start,i)
+if(i+1===this.tokenEnd){this.next()
+b=consumeB$2.call(this)}else{expectCharCode$1.call(this,i-this.tokenStart+1,HYPHENMINUS$9)
+if(i+2===this.tokenEnd){this.next()
+this.skipSC()
+checkTokenIsInteger$1.call(this,DISALLOW_SIGN$2)
+b="-"+this.consume(Number$5)}else{checkInteger$2.call(this,i-this.tokenStart+2,DISALLOW_SIGN$2)
+this.next()
+b=this.substrToCursor(i+1)}}}else this.error()
+a!==null&&a.charCodeAt(0)===PLUSSIGN$f&&(a=a.substr(1))
+b!==null&&b.charCodeAt(0)===PLUSSIGN$f&&(b=b.substr(1))
+return{type:"AnPlusB",loc:this.getLocation(start,this.tokenStart),a:a,b:b}}function generate$1t(node){if(node.a){const a=(node.a==="+1"||node.a==="1"?"n":node.a==="-1"&&"-n")||node.a+"n"
+if(node.b){const b=node.b[0]==="-"||node.b[0]==="+"?node.b:"+"+node.b
+this.tokenize(a+b)}else this.tokenize(a)}else this.tokenize(node.b)}var AnPlusB$1=Object.freeze({__proto__:null,generate:generate$1t,name:name$2a,parse:parse$1t,structure:structure$1o})
+function consumeRaw$a(){return this.Raw(this.consumeUntilLeftCurlyBracketOrSemicolon,true)}function isDeclarationBlockAtrule$1(){for(let offset=1,type;type=this.lookupType(offset);offset++){if(type===RightCurlyBracket$1)return true
+if(type===LeftCurlyBracket$1||type===AtKeyword$1)return false}return false}const name$29="Atrule"
+const walkContext$j="atrule"
+const structure$1n={name:String,prelude:["AtrulePrelude","Raw",null],block:["Block",null]}
+function parse$1s(isDeclaration=false){const start=this.tokenStart
+let name
+let nameLowerCase
+let prelude=null
+let block=null
+this.eat(AtKeyword$1)
+name=this.substrToCursor(start+1)
+nameLowerCase=name.toLowerCase()
+this.skipSC()
+if(this.eof===false&&this.tokenType!==LeftCurlyBracket$1&&this.tokenType!==Semicolon$1){prelude=this.parseAtrulePrelude?this.parseWithFallback(this.AtrulePrelude.bind(this,name,isDeclaration),consumeRaw$a):consumeRaw$a.call(this,this.tokenIndex)
+this.skipSC()}switch(this.tokenType){case Semicolon$1:this.next()
+break
+case LeftCurlyBracket$1:block=hasOwnProperty.call(this.atrule,nameLowerCase)&&typeof this.atrule[nameLowerCase].block==="function"?this.atrule[nameLowerCase].block.call(this,isDeclaration):this.Block(isDeclarationBlockAtrule$1.call(this))
+break}return{type:"Atrule",loc:this.getLocation(start,this.tokenStart),name:name,prelude:prelude,block:block}}function generate$1s(node){this.token(AtKeyword$1,"@"+node.name)
+node.prelude!==null&&this.node(node.prelude)
+node.block?this.node(node.block):this.token(Semicolon$1,";")}var Atrule$2=Object.freeze({__proto__:null,generate:generate$1s,name:name$29,parse:parse$1s,structure:structure$1n,walkContext:walkContext$j})
+const name$28="AtrulePrelude"
+const walkContext$i="atrulePrelude"
+const structure$1m={children:[[]]}
+function parse$1r(name){let children=null
+name!==null&&(name=name.toLowerCase())
+this.skipSC()
+children=hasOwnProperty.call(this.atrule,name)&&typeof this.atrule[name].prelude==="function"?this.atrule[name].prelude.call(this):this.readSequence(this.scope.AtrulePrelude)
+this.skipSC()
+this.eof!==true&&this.tokenType!==LeftCurlyBracket$1&&this.tokenType!==Semicolon$1&&this.error("Semicolon or block is expected")
+return{type:"AtrulePrelude",loc:this.getLocationFromList(children),children:children}}function generate$1r(node){this.children(node)}var AtrulePrelude$1=Object.freeze({__proto__:null,generate:generate$1r,name:name$28,parse:parse$1r,structure:structure$1m,walkContext:walkContext$i})
+const DOLLARSIGN$3=0x0024
+const ASTERISK$c=0x002A
+const EQUALSSIGN$2=0x003D
+const CIRCUMFLEXACCENT$1=0x005E
+const VERTICALLINE$6=0x007C
+const TILDE$5=0x007E
+function getAttributeName$1(){this.eof&&this.error("Unexpected end of input")
+const start=this.tokenStart
+let expectIdent=false
+if(this.isDelim(ASTERISK$c)){expectIdent=true
+this.next()}else this.isDelim(VERTICALLINE$6)||this.eat(Ident$1)
+if(this.isDelim(VERTICALLINE$6))if(this.charCodeAt(this.tokenStart+1)!==EQUALSSIGN$2){this.next()
+this.eat(Ident$1)}else expectIdent&&this.error("Identifier is expected",this.tokenEnd)
+else expectIdent&&this.error("Vertical line is expected")
+return{type:"Identifier",loc:this.getLocation(start,this.tokenStart),name:this.substrToCursor(start)}}function getOperator$1(){const start=this.tokenStart
+const code=this.charCodeAt(start)
+code!==EQUALSSIGN$2&&code!==TILDE$5&&code!==CIRCUMFLEXACCENT$1&&code!==DOLLARSIGN$3&&code!==ASTERISK$c&&code!==VERTICALLINE$6&&this.error("Attribute selector (=, ~=, ^=, $=, *=, |=) is expected")
+this.next()
+if(code!==EQUALSSIGN$2){this.isDelim(EQUALSSIGN$2)||this.error("Equal sign is expected")
+this.next()}return this.substrToCursor(start)}const name$27="AttributeSelector"
+const structure$1l={name:"Identifier",matcher:[String,null],value:["String","Identifier",null],flags:[String,null]}
+function parse$1q(){const start=this.tokenStart
+let name
+let matcher=null
+let value=null
+let flags=null
+this.eat(LeftSquareBracket$1)
+this.skipSC()
+name=getAttributeName$1.call(this)
+this.skipSC()
+if(this.tokenType!==RightSquareBracket$1){if(this.tokenType!==Ident$1){matcher=getOperator$1.call(this)
+this.skipSC()
+value=this.tokenType===String$4?this.String():this.Identifier()
+this.skipSC()}if(this.tokenType===Ident$1){flags=this.consume(Ident$1)
+this.skipSC()}}this.eat(RightSquareBracket$1)
+return{type:"AttributeSelector",loc:this.getLocation(start,this.tokenStart),name:name,matcher:matcher,value:value,flags:flags}}function generate$1q(node){this.token(Delim$1,"[")
+this.node(node.name)
+if(node.matcher!==null){this.tokenize(node.matcher)
+this.node(node.value)}node.flags!==null&&this.token(Ident$1,node.flags)
+this.token(Delim$1,"]")}var AttributeSelector$2=Object.freeze({__proto__:null,generate:generate$1q,name:name$27,parse:parse$1q,structure:structure$1l})
+const AMPERSAND$6=0x0026
+function consumeRaw$9(){return this.Raw(null,true)}function consumeRule$1(){return this.parseWithFallback(this.Rule,consumeRaw$9)}function consumeRawDeclaration$1(){return this.Raw(this.consumeUntilSemicolonIncluded,true)}function consumeDeclaration$1(){if(this.tokenType===Semicolon$1)return consumeRawDeclaration$1.call(this,this.tokenIndex)
+const node=this.parseWithFallback(this.Declaration,consumeRawDeclaration$1)
+this.tokenType===Semicolon$1&&this.next()
+return node}const name$26="Block"
+const walkContext$h="block"
+const structure$1k={children:[["Atrule","Rule","Declaration"]]}
+function parse$1p(isStyleBlock){const consumer=isStyleBlock?consumeDeclaration$1:consumeRule$1
+const start=this.tokenStart
+let children=this.createList()
+this.eat(LeftCurlyBracket$1)
+scan:while(!this.eof)switch(this.tokenType){case RightCurlyBracket$1:break scan
+case WhiteSpace$3:case Comment$3:this.next()
+break
+case AtKeyword$1:children.push(this.parseWithFallback(this.Atrule.bind(this,isStyleBlock),consumeRaw$9))
+break
+default:isStyleBlock&&this.isDelim(AMPERSAND$6)?children.push(consumeRule$1.call(this)):children.push(consumer.call(this))}this.eof||this.eat(RightCurlyBracket$1)
+return{type:"Block",loc:this.getLocation(start,this.tokenStart),children:children}}function generate$1p(node){this.token(LeftCurlyBracket$1,"{")
+this.children(node,prev=>{prev.type==="Declaration"&&this.token(Semicolon$1,";")})
+this.token(RightCurlyBracket$1,"}")}var Block$1=Object.freeze({__proto__:null,generate:generate$1p,name:name$26,parse:parse$1p,structure:structure$1k,walkContext:walkContext$h})
+const name$25="Brackets"
+const structure$1j={children:[[]]}
+function parse$1o(readSequence,recognizer){const start=this.tokenStart
+let children=null
+this.eat(LeftSquareBracket$1)
+children=readSequence.call(this,recognizer)
+this.eof||this.eat(RightSquareBracket$1)
+return{type:"Brackets",loc:this.getLocation(start,this.tokenStart),children:children}}function generate$1o(node){this.token(Delim$1,"[")
+this.children(node)
+this.token(Delim$1,"]")}var Brackets$1=Object.freeze({__proto__:null,generate:generate$1o,name:name$25,parse:parse$1o,structure:structure$1j})
+const name$24="CDC"
+const structure$1i=[]
+function parse$1n(){const start=this.tokenStart
+this.eat(CDC$3)
+return{type:"CDC",loc:this.getLocation(start,this.tokenStart)}}function generate$1n(){this.token(CDC$3,"--\x3e")}var CDC$2=Object.freeze({__proto__:null,generate:generate$1n,name:name$24,parse:parse$1n,structure:structure$1i})
+const name$23="CDO"
+const structure$1h=[]
+function parse$1m(){const start=this.tokenStart
+this.eat(CDO$3)
+return{type:"CDO",loc:this.getLocation(start,this.tokenStart)}}function generate$1m(){this.token(CDO$3,"\x3c!--")}var CDO$2=Object.freeze({__proto__:null,generate:generate$1m,name:name$23,parse:parse$1m,structure:structure$1h})
+const FULLSTOP$5=0x002E
+const name$22="ClassSelector"
+const structure$1g={name:String}
+function parse$1l(){this.eatDelim(FULLSTOP$5)
+return{type:"ClassSelector",loc:this.getLocation(this.tokenStart-1,this.tokenEnd),name:this.consume(Ident$1)}}function generate$1l(node){this.token(Delim$1,".")
+this.token(Ident$1,node.name)}var ClassSelector$1=Object.freeze({__proto__:null,generate:generate$1l,name:name$22,parse:parse$1l,structure:structure$1g})
+const PLUSSIGN$e=0x002B
+const SOLIDUS$d=0x002F
+const GREATERTHANSIGN$5=0x003E
+const TILDE$4=0x007E
+const name$21="Combinator"
+const structure$1f={name:String}
+function parse$1k(){const start=this.tokenStart
+let name
+switch(this.tokenType){case WhiteSpace$3:name=" "
+break
+case Delim$1:switch(this.charCodeAt(this.tokenStart)){case GREATERTHANSIGN$5:case PLUSSIGN$e:case TILDE$4:this.next()
+break
+case SOLIDUS$d:this.next()
+this.eatIdent("deep")
+this.eatDelim(SOLIDUS$d)
+break
+default:this.error("Combinator is expected")}name=this.substrToCursor(start)
+break}return{type:"Combinator",loc:this.getLocation(start,this.tokenStart),name:name}}function generate$1k(node){this.tokenize(node.name)}var Combinator$1=Object.freeze({__proto__:null,generate:generate$1k,name:name$21,parse:parse$1k,structure:structure$1f})
+const ASTERISK$b=0x002A
+const SOLIDUS$c=0x002F
+const name$20="Comment"
+const structure$1e={value:String}
+function parse$1j(){const start=this.tokenStart
+let end=this.tokenEnd
+this.eat(Comment$3)
+end-start+2>=2&&this.charCodeAt(end-2)===ASTERISK$b&&this.charCodeAt(end-1)===SOLIDUS$c&&(end-=2)
+return{type:"Comment",loc:this.getLocation(start,this.tokenStart),value:this.substring(start+2,end)}}function generate$1j(node){this.token(Comment$3,"/*"+node.value+"*/")}var Comment$2=Object.freeze({__proto__:null,generate:generate$1j,name:name$20,parse:parse$1j,structure:structure$1e})
+const likelyFeatureToken=new Set([Colon$1,RightParenthesis$1,EOF$3])
+const name$1$="Condition"
+const structure$1d={kind:String,children:[["Identifier","Feature","FeatureFunction","FeatureRange","SupportsDeclaration"]]}
+function featureOrRange(kind){if(this.lookupTypeNonSC(1)===Ident$1&&likelyFeatureToken.has(this.lookupTypeNonSC(2)))return this.Feature(kind)
+return this.FeatureRange(kind)}const parentheses$1={media:featureOrRange,container:featureOrRange,supports(){return this.SupportsDeclaration()}}
+function parse$1i(kind="media"){const children=this.createList()
+scan:while(!this.eof)switch(this.tokenType){case Comment$3:case WhiteSpace$3:this.next()
+continue
+case Ident$1:children.push(this.Identifier())
+break
+case LeftParenthesis$1:{let term=this.parseWithFallback(()=>parentheses$1[kind].call(this,kind),()=>null)
+term||(term=this.parseWithFallback(()=>{this.eat(LeftParenthesis$1)
+const res=this.Condition(kind)
+this.eat(RightParenthesis$1)
+return res},()=>this.GeneralEnclosed(kind)))
+children.push(term)
+break}case Function$3:{let term=this.parseWithFallback(()=>this.FeatureFunction(kind),()=>null)
+term||(term=this.GeneralEnclosed(kind))
+children.push(term)
+break}default:break scan}children.isEmpty&&this.error("Condition is expected")
+return{type:"Condition",loc:this.getLocationFromList(children),kind:kind,children:children}}function generate$1i(node){node.children.forEach(child=>{if(child.type==="Condition"){this.token(LeftParenthesis$1,"(")
+this.node(child)
+this.token(RightParenthesis$1,")")}else this.node(child)})}var Condition=Object.freeze({__proto__:null,generate:generate$1i,name:name$1$,parse:parse$1i,structure:structure$1d})
+const EXCLAMATIONMARK$5=0x0021
+const NUMBERSIGN$7=0x0023
+const DOLLARSIGN$2=0x0024
+const AMPERSAND$5=0x0026
+const ASTERISK$a=0x002A
+const PLUSSIGN$d=0x002B
+const SOLIDUS$b=0x002F
+function consumeValueRaw$1(){return this.Raw(this.consumeUntilExclamationMarkOrSemicolon,true)}function consumeCustomPropertyRaw$1(){return this.Raw(this.consumeUntilExclamationMarkOrSemicolon,false)}function consumeValue$1(){const startValueToken=this.tokenIndex
+const value=this.Value()
+value.type!=="Raw"&&this.eof===false&&this.tokenType!==Semicolon$1&&this.isDelim(EXCLAMATIONMARK$5)===false&&this.isBalanceEdge(startValueToken)===false&&this.error()
+return value}const name$1_="Declaration"
+const walkContext$g="declaration"
+const structure$1c={important:[Boolean,String],property:String,value:["Value","Raw"]}
+function parse$1h(){const start=this.tokenStart
+const startToken=this.tokenIndex
+const property=readProperty$2.call(this)
+const customProperty=isCustomProperty$1(property)
+const parseValue=customProperty?this.parseCustomProperty:this.parseValue
+const consumeRaw=customProperty?consumeCustomPropertyRaw$1:consumeValueRaw$1
+let important=false
+let value
+this.skipSC()
+this.eat(Colon$1)
+const valueStart=this.tokenIndex
+customProperty||this.skipSC()
+value=parseValue?this.parseWithFallback(consumeValue$1,consumeRaw):consumeRaw.call(this,this.tokenIndex)
+if(customProperty&&value.type==="Value"&&value.children.isEmpty)for(let offset=valueStart-this.tokenIndex;offset<=0;offset++)if(this.lookupType(offset)===WhiteSpace$3){value.children.appendData({type:"WhiteSpace",loc:null,value:" "})
+break}if(this.isDelim(EXCLAMATIONMARK$5)){important=getImportant$1.call(this)
+this.skipSC()}this.eof===false&&this.tokenType!==Semicolon$1&&this.isBalanceEdge(startToken)===false&&this.error()
+return{type:"Declaration",loc:this.getLocation(start,this.tokenStart),important:important,property:property,value:value}}function generate$1h(node){this.token(Ident$1,node.property)
+this.token(Colon$1,":")
+this.node(node.value)
+if(node.important){this.token(Delim$1,"!")
+this.token(Ident$1,node.important===true?"important":node.important)}}function readProperty$2(){const start=this.tokenStart
+if(this.tokenType===Delim$1)switch(this.charCodeAt(this.tokenStart)){case ASTERISK$a:case DOLLARSIGN$2:case PLUSSIGN$d:case NUMBERSIGN$7:case AMPERSAND$5:this.next()
+break
+case SOLIDUS$b:this.next()
+this.isDelim(SOLIDUS$b)&&this.next()
+break}this.tokenType===Hash$3?this.eat(Hash$3):this.eat(Ident$1)
+return this.substrToCursor(start)}function getImportant$1(){this.eat(Delim$1)
+this.skipSC()
+const important=this.consume(Ident$1)
+return important==="important"||important}var Declaration$1=Object.freeze({__proto__:null,generate:generate$1h,name:name$1_,parse:parse$1h,structure:structure$1c,walkContext:walkContext$g})
+const AMPERSAND$4=0x0026
+function consumeRaw$8(){return this.Raw(this.consumeUntilSemicolonIncluded,true)}const name$1Z="DeclarationList"
+const structure$1b={children:[["Declaration","Atrule","Rule"]]}
+function parse$1g(){const children=this.createList()
+while(!this.eof)switch(this.tokenType){case WhiteSpace$3:case Comment$3:case Semicolon$1:this.next()
+break
+case AtKeyword$1:children.push(this.parseWithFallback(this.Atrule.bind(this,true),consumeRaw$8))
+break
+default:this.isDelim(AMPERSAND$4)?children.push(this.parseWithFallback(this.Rule,consumeRaw$8)):children.push(this.parseWithFallback(this.Declaration,consumeRaw$8))}return{type:"DeclarationList",loc:this.getLocationFromList(children),children:children}}function generate$1g(node){this.children(node,prev=>{prev.type==="Declaration"&&this.token(Semicolon$1,";")})}var DeclarationList$1=Object.freeze({__proto__:null,generate:generate$1g,name:name$1Z,parse:parse$1g,structure:structure$1b})
+const name$1Y="Dimension"
+const structure$1a={value:String,unit:String}
+function parse$1f(){const start=this.tokenStart
+const value=this.consumeNumber(Dimension$3)
+return{type:"Dimension",loc:this.getLocation(start,this.tokenStart),value:value,unit:this.substring(start+value.length,this.tokenStart)}}function generate$1f(node){this.token(Dimension$3,node.value+node.unit)}var Dimension$2=Object.freeze({__proto__:null,generate:generate$1f,name:name$1Y,parse:parse$1f,structure:structure$1a})
+const SOLIDUS$a=0x002F
+const name$1X="Feature"
+const structure$19={kind:String,name:String,value:["Identifier","Number","Dimension","Ratio","Function",null]}
+function parse$1e(kind){const start=this.tokenStart
+let name
+let value=null
+this.eat(LeftParenthesis$1)
+this.skipSC()
+name=this.consume(Ident$1)
+this.skipSC()
+if(this.tokenType!==RightParenthesis$1){this.eat(Colon$1)
+this.skipSC()
+switch(this.tokenType){case Number$5:value=this.lookupNonWSType(1)===Delim$1?this.Ratio():this.Number()
+break
+case Dimension$3:value=this.Dimension()
+break
+case Ident$1:value=this.Identifier()
+break
+case Function$3:value=this.parseWithFallback(()=>{const res=this.Function(this.readSequence,this.scope.Value)
+this.skipSC()
+this.isDelim(SOLIDUS$a)&&this.error()
+return res},()=>this.Ratio())
+break
+default:this.error("Number, dimension, ratio or identifier is expected")}this.skipSC()}this.eof||this.eat(RightParenthesis$1)
+return{type:"Feature",loc:this.getLocation(start,this.tokenStart),kind:kind,name:name,value:value}}function generate$1e(node){this.token(LeftParenthesis$1,"(")
+this.token(Ident$1,node.name)
+if(node.value!==null){this.token(Colon$1,":")
+this.node(node.value)}this.token(RightParenthesis$1,")")}var Feature=Object.freeze({__proto__:null,generate:generate$1e,name:name$1X,parse:parse$1e,structure:structure$19})
+const name$1W="FeatureFunction"
+const structure$18={kind:String,feature:String,value:["Declaration","Selector"]}
+function getFeatureParser(kind,name){const featuresOfKind=this.features[kind]||{}
+const parser=featuresOfKind[name]
+typeof parser!=="function"&&this.error(`Unknown feature ${name}()`)
+return parser}function parse$1d(kind="unknown"){const start=this.tokenStart
+const functionName=this.consumeFunctionName()
+const valueParser=getFeatureParser.call(this,kind,functionName.toLowerCase())
+this.skipSC()
+const value=this.parseWithFallback(()=>{const startValueToken=this.tokenIndex
+const value=valueParser.call(this)
+this.eof===false&&this.isBalanceEdge(startValueToken)===false&&this.error()
+return value},()=>this.Raw(null,false))
+this.eof||this.eat(RightParenthesis$1)
+return{type:"FeatureFunction",loc:this.getLocation(start,this.tokenStart),kind:kind,feature:functionName,value:value}}function generate$1d(node){this.token(Function$3,node.feature+"(")
+this.node(node.value)
+this.token(RightParenthesis$1,")")}var FeatureFunction=Object.freeze({__proto__:null,generate:generate$1d,name:name$1W,parse:parse$1d,structure:structure$18})
+const SOLIDUS$9=0x002F
+const LESSTHANSIGN$1=0x003C
+const EQUALSSIGN$1=0x003D
+const GREATERTHANSIGN$4=0x003E
+const name$1V="FeatureRange"
+const structure$17={kind:String,left:["Identifier","Number","Dimension","Ratio","Function"],leftComparison:String,middle:["Identifier","Number","Dimension","Ratio","Function"],rightComparison:[String,null],right:["Identifier","Number","Dimension","Ratio","Function",null]}
+function readTerm(){this.skipSC()
+switch(this.tokenType){case Number$5:return this.isDelim(SOLIDUS$9,this.lookupOffsetNonSC(1))?this.Ratio():this.Number()
+case Dimension$3:return this.Dimension()
+case Ident$1:return this.Identifier()
+case Function$3:return this.parseWithFallback(()=>{const res=this.Function(this.readSequence,this.scope.Value)
+this.skipSC()
+this.isDelim(SOLIDUS$9)&&this.error()
+return res},()=>this.Ratio())
+default:this.error("Number, dimension, ratio or identifier is expected")}}function readComparison(expectColon){this.skipSC()
+if(this.isDelim(LESSTHANSIGN$1)||this.isDelim(GREATERTHANSIGN$4)){const value=this.source[this.tokenStart]
+this.next()
+if(this.isDelim(EQUALSSIGN$1)){this.next()
+return value+"="}return value}if(this.isDelim(EQUALSSIGN$1))return"="
+this.error(`Expected ${expectColon?'":", ':""}"<", ">", "=" or ")"`)}function parse$1c(kind="unknown"){const start=this.tokenStart
+this.skipSC()
+this.eat(LeftParenthesis$1)
+const left=readTerm.call(this)
+const leftComparison=readComparison.call(this,left.type==="Identifier")
+const middle=readTerm.call(this)
+let rightComparison=null
+let right=null
+if(this.lookupNonWSType(0)!==RightParenthesis$1){rightComparison=readComparison.call(this)
+right=readTerm.call(this)}this.skipSC()
+this.eat(RightParenthesis$1)
+return{type:"FeatureRange",loc:this.getLocation(start,this.tokenStart),kind:kind,left:left,leftComparison:leftComparison,middle:middle,rightComparison:rightComparison,right:right}}function generate$1c(node){this.token(LeftParenthesis$1,"(")
+this.node(node.left)
+this.tokenize(node.leftComparison)
+this.node(node.middle)
+if(node.right){this.tokenize(node.rightComparison)
+this.node(node.right)}this.token(RightParenthesis$1,")")}var FeatureRange=Object.freeze({__proto__:null,generate:generate$1c,name:name$1V,parse:parse$1c,structure:structure$17})
+const name$1U="Function"
+const walkContext$f="function"
+const structure$16={name:String,children:[[]]}
+function parse$1b(readSequence,recognizer){const start=this.tokenStart
+const name=this.consumeFunctionName()
+const nameLowerCase=name.toLowerCase()
+let children
+children=recognizer.hasOwnProperty(nameLowerCase)?recognizer[nameLowerCase].call(this,recognizer):readSequence.call(this,recognizer)
+this.eof||this.eat(RightParenthesis$1)
+return{type:"Function",loc:this.getLocation(start,this.tokenStart),name:name,children:children}}function generate$1b(node){this.token(Function$3,node.name+"(")
+this.children(node)
+this.token(RightParenthesis$1,")")}var Function$2=Object.freeze({__proto__:null,generate:generate$1b,name:name$1U,parse:parse$1b,structure:structure$16,walkContext:walkContext$f})
+const name$1T="GeneralEnclosed"
+const structure$15={kind:String,function:[String,null],children:[[]]}
+function parse$1a(kind){const start=this.tokenStart
+let functionName=null
+this.tokenType===Function$3?functionName=this.consumeFunctionName():this.eat(LeftParenthesis$1)
+const children=this.parseWithFallback(()=>{const startValueToken=this.tokenIndex
+const children=this.readSequence(this.scope.Value)
+this.eof===false&&this.isBalanceEdge(startValueToken)===false&&this.error()
+return children},()=>this.createSingleNodeList(this.Raw(null,false)))
+this.eof||this.eat(RightParenthesis$1)
+return{type:"GeneralEnclosed",loc:this.getLocation(start,this.tokenStart),kind:kind,function:functionName,children:children}}function generate$1a(node){node.function?this.token(Function$3,node.function+"("):this.token(LeftParenthesis$1,"(")
+this.children(node)
+this.token(RightParenthesis$1,")")}var GeneralEnclosed=Object.freeze({__proto__:null,generate:generate$1a,name:name$1T,parse:parse$1a,structure:structure$15})
+const xxx$1="XXX"
+const name$1S="Hash"
+const structure$14={value:String}
+function parse$19(){const start=this.tokenStart
+this.eat(Hash$3)
+return{type:"Hash",loc:this.getLocation(start,this.tokenStart),value:this.substrToCursor(start+1)}}function generate$19(node){this.token(Hash$3,"#"+node.value)}var Hash$2=Object.freeze({__proto__:null,generate:generate$19,name:name$1S,parse:parse$19,structure:structure$14,xxx:xxx$1})
+const name$1R="Identifier"
+const structure$13={name:String}
+function parse$18(){return{type:"Identifier",loc:this.getLocation(this.tokenStart,this.tokenEnd),name:this.consume(Ident$1)}}function generate$18(node){this.token(Ident$1,node.name)}var Identifier$1=Object.freeze({__proto__:null,generate:generate$18,name:name$1R,parse:parse$18,structure:structure$13})
+const name$1Q="IdSelector"
+const structure$12={name:String}
+function parse$17(){const start=this.tokenStart
+this.eat(Hash$3)
+return{type:"IdSelector",loc:this.getLocation(start,this.tokenStart),name:this.substrToCursor(start+1)}}function generate$17(node){this.token(Delim$1,"#"+node.name)}var IdSelector$1=Object.freeze({__proto__:null,generate:generate$17,name:name$1Q,parse:parse$17,structure:structure$12})
+const FULLSTOP$4=0x002E
+const name$1P="Layer"
+const structure$11={name:String}
+function parse$16(){let tokenStart=this.tokenStart
+let name=this.consume(Ident$1)
+while(this.isDelim(FULLSTOP$4)){this.eat(Delim$1)
+name+="."+this.consume(Ident$1)}return{type:"Layer",loc:this.getLocation(tokenStart,this.tokenStart),name:name}}function generate$16(node){this.tokenize(node.name)}var Layer=Object.freeze({__proto__:null,generate:generate$16,name:name$1P,parse:parse$16,structure:structure$11})
+const name$1O="LayerList"
+const structure$10={children:[["Layer"]]}
+function parse$15(){const children=this.createList()
+this.skipSC()
+while(!this.eof){children.push(this.Layer())
+if(this.lookupTypeNonSC(0)!==Comma$1)break
+this.skipSC()
+this.next()
+this.skipSC()}return{type:"LayerList",loc:this.getLocationFromList(children),children:children}}function generate$15(node){this.children(node,()=>this.token(Comma$1,","))}var LayerList=Object.freeze({__proto__:null,generate:generate$15,name:name$1O,parse:parse$15,structure:structure$10})
+const name$1N="MediaQuery"
+const structure$$={modifier:[String,null],mediaType:[String,null],condition:["Condition",null]}
+function parse$14(){const start=this.tokenStart
+let modifier=null
+let mediaType=null
+let condition=null
+this.skipSC()
+if(this.tokenType===Ident$1&&this.lookupTypeNonSC(1)!==LeftParenthesis$1){const ident=this.consume(Ident$1)
+const identLowerCase=ident.toLowerCase()
+if(identLowerCase==="not"||identLowerCase==="only"){this.skipSC()
+modifier=identLowerCase
+mediaType=this.consume(Ident$1)}else mediaType=ident
+switch(this.lookupTypeNonSC(0)){case Ident$1:this.skipSC()
+this.eatIdent("and")
+condition=this.Condition("media")
+break
+case LeftCurlyBracket$1:case Semicolon$1:case Comma$1:case EOF$3:break
+default:this.error("Identifier or parenthesis is expected")}}else switch(this.tokenType){case Ident$1:case LeftParenthesis$1:case Function$3:condition=this.Condition("media")
+break
+case LeftCurlyBracket$1:case Semicolon$1:case EOF$3:break
+default:this.error("Identifier or parenthesis is expected")}return{type:"MediaQuery",loc:this.getLocation(start,this.tokenStart),modifier:modifier,mediaType:mediaType,condition:condition}}function generate$14(node){if(node.mediaType){node.modifier&&this.token(Ident$1,node.modifier)
+this.token(Ident$1,node.mediaType)
+if(node.condition){this.token(Ident$1,"and")
+this.node(node.condition)}}else node.condition&&this.node(node.condition)}var MediaQuery$1=Object.freeze({__proto__:null,generate:generate$14,name:name$1N,parse:parse$14,structure:structure$$})
+const name$1M="MediaQueryList"
+const structure$_={children:[["MediaQuery"]]}
+function parse$13(){const children=this.createList()
+this.skipSC()
+while(!this.eof){children.push(this.MediaQuery())
+if(this.tokenType!==Comma$1)break
+this.next()}return{type:"MediaQueryList",loc:this.getLocationFromList(children),children:children}}function generate$13(node){this.children(node,()=>this.token(Comma$1,","))}var MediaQueryList$1=Object.freeze({__proto__:null,generate:generate$13,name:name$1M,parse:parse$13,structure:structure$_})
+const AMPERSAND$3=0x0026
+const name$1L="NestingSelector"
+const structure$Z={}
+function parse$12(){const start=this.tokenStart
+this.eatDelim(AMPERSAND$3)
+return{type:"NestingSelector",loc:this.getLocation(start,this.tokenStart)}}function generate$12(){this.token(Delim$1,"&")}var NestingSelector=Object.freeze({__proto__:null,generate:generate$12,name:name$1L,parse:parse$12,structure:structure$Z})
+const name$1K="Nth"
+const structure$Y={nth:["AnPlusB","Identifier"],selector:["SelectorList",null]}
+function parse$11(){this.skipSC()
+const start=this.tokenStart
+let end=start
+let selector=null
+let nth
+nth=this.lookupValue(0,"odd")||this.lookupValue(0,"even")?this.Identifier():this.AnPlusB()
+end=this.tokenStart
+this.skipSC()
+if(this.lookupValue(0,"of")){this.next()
+selector=this.SelectorList()
+end=this.tokenStart}return{type:"Nth",loc:this.getLocation(start,end),nth:nth,selector:selector}}function generate$11(node){this.node(node.nth)
+if(node.selector!==null){this.token(Ident$1,"of")
+this.node(node.selector)}}var Nth$1=Object.freeze({__proto__:null,generate:generate$11,name:name$1K,parse:parse$11,structure:structure$Y})
+const name$1J="Number"
+const structure$X={value:String}
+function parse$10(){return{type:"Number",loc:this.getLocation(this.tokenStart,this.tokenEnd),value:this.consume(Number$5)}}function generate$10(node){this.token(Number$5,node.value)}var Number$4=Object.freeze({__proto__:null,generate:generate$10,name:name$1J,parse:parse$10,structure:structure$X})
+const name$1I="Operator"
+const structure$W={value:String}
+function parse$$(){const start=this.tokenStart
+this.next()
+return{type:"Operator",loc:this.getLocation(start,this.tokenStart),value:this.substrToCursor(start)}}function generate$$(node){this.tokenize(node.value)}var Operator$1=Object.freeze({__proto__:null,generate:generate$$,name:name$1I,parse:parse$$,structure:structure$W})
+const name$1H="Parentheses"
+const structure$V={children:[[]]}
+function parse$_(readSequence,recognizer){const start=this.tokenStart
+let children=null
+this.eat(LeftParenthesis$1)
+children=readSequence.call(this,recognizer)
+this.eof||this.eat(RightParenthesis$1)
+return{type:"Parentheses",loc:this.getLocation(start,this.tokenStart),children:children}}function generate$_(node){this.token(LeftParenthesis$1,"(")
+this.children(node)
+this.token(RightParenthesis$1,")")}var Parentheses$1=Object.freeze({__proto__:null,generate:generate$_,name:name$1H,parse:parse$_,structure:structure$V})
+const name$1G="Percentage"
+const structure$U={value:String}
+function parse$Z(){return{type:"Percentage",loc:this.getLocation(this.tokenStart,this.tokenEnd),value:this.consumeNumber(Percentage$3)}}function generate$Z(node){this.token(Percentage$3,node.value+"%")}var Percentage$2=Object.freeze({__proto__:null,generate:generate$Z,name:name$1G,parse:parse$Z,structure:structure$U})
+const name$1F="PseudoClassSelector"
+const walkContext$e="function"
+const structure$T={name:String,children:[["Raw"],null]}
+function parse$Y(){const start=this.tokenStart
+let children=null
+let name
+let nameLowerCase
+this.eat(Colon$1)
+if(this.tokenType===Function$3){name=this.consumeFunctionName()
+nameLowerCase=name.toLowerCase()
+if(this.lookupNonWSType(0)==RightParenthesis$1)children=this.createList()
+else if(hasOwnProperty.call(this.pseudo,nameLowerCase)){this.skipSC()
+children=this.pseudo[nameLowerCase].call(this)
+this.skipSC()}else{children=this.createList()
+children.push(this.Raw(null,false))}this.eat(RightParenthesis$1)}else name=this.consume(Ident$1)
+return{type:"PseudoClassSelector",loc:this.getLocation(start,this.tokenStart),name:name,children:children}}function generate$Y(node){this.token(Colon$1,":")
+if(node.children===null)this.token(Ident$1,node.name)
+else{this.token(Function$3,node.name+"(")
+this.children(node)
+this.token(RightParenthesis$1,")")}}var PseudoClassSelector$1=Object.freeze({__proto__:null,generate:generate$Y,name:name$1F,parse:parse$Y,structure:structure$T,walkContext:walkContext$e})
+const name$1E="PseudoElementSelector"
+const walkContext$d="function"
+const structure$S={name:String,children:[["Raw"],null]}
+function parse$X(){const start=this.tokenStart
+let children=null
+let name
+let nameLowerCase
+this.eat(Colon$1)
+this.eat(Colon$1)
+if(this.tokenType===Function$3){name=this.consumeFunctionName()
+nameLowerCase=name.toLowerCase()
+if(this.lookupNonWSType(0)==RightParenthesis$1)children=this.createList()
+else if(hasOwnProperty.call(this.pseudo,nameLowerCase)){this.skipSC()
+children=this.pseudo[nameLowerCase].call(this)
+this.skipSC()}else{children=this.createList()
+children.push(this.Raw(null,false))}this.eat(RightParenthesis$1)}else name=this.consume(Ident$1)
+return{type:"PseudoElementSelector",loc:this.getLocation(start,this.tokenStart),name:name,children:children}}function generate$X(node){this.token(Colon$1,":")
+this.token(Colon$1,":")
+if(node.children===null)this.token(Ident$1,node.name)
+else{this.token(Function$3,node.name+"(")
+this.children(node)
+this.token(RightParenthesis$1,")")}}var PseudoElementSelector$1=Object.freeze({__proto__:null,generate:generate$X,name:name$1E,parse:parse$X,structure:structure$S,walkContext:walkContext$d})
+const SOLIDUS$8=0x002F
+function consumeTerm(){this.skipSC()
+switch(this.tokenType){case Number$5:return this.Number()
+case Function$3:return this.Function(this.readSequence,this.scope.Value)
+default:this.error("Number of function is expected")}}const name$1D="Ratio"
+const structure$R={left:["Number","Function"],right:["Number","Function",null]}
+function parse$W(){const start=this.tokenStart
+const left=consumeTerm.call(this)
+let right=null
+this.skipSC()
+if(this.isDelim(SOLIDUS$8)){this.eatDelim(SOLIDUS$8)
+right=consumeTerm.call(this)}return{type:"Ratio",loc:this.getLocation(start,this.tokenStart),left:left,right:right}}function generate$W(node){this.node(node.left)
+this.token(Delim$1,"/")
+node.right?this.node(node.right):this.node(Number$5,1)}var Ratio$1=Object.freeze({__proto__:null,generate:generate$W,name:name$1D,parse:parse$W,structure:structure$R})
+function getOffsetExcludeWS$1(){if(this.tokenIndex>0&&this.lookupType(-1)===WhiteSpace$3)return this.tokenIndex>1?this.getTokenStart(this.tokenIndex-1):this.firstCharOffset
+return this.tokenStart}const name$1C="Raw"
+const structure$Q={value:String}
+function parse$V(consumeUntil,excludeWhiteSpace){const startOffset=this.getTokenStart(this.tokenIndex)
+let endOffset
+this.skipUntilBalanced(this.tokenIndex,consumeUntil||this.consumeUntilBalanceEnd)
+endOffset=excludeWhiteSpace&&this.tokenStart>startOffset?getOffsetExcludeWS$1.call(this):this.tokenStart
+return{type:"Raw",loc:this.getLocation(startOffset,endOffset),value:this.substring(startOffset,endOffset)}}function generate$V(node){this.tokenize(node.value)}var Raw$1=Object.freeze({__proto__:null,generate:generate$V,name:name$1C,parse:parse$V,structure:structure$Q})
+function consumeRaw$7(){return this.Raw(this.consumeUntilLeftCurlyBracket,true)}function consumePrelude$1(){const prelude=this.SelectorList()
+prelude.type!=="Raw"&&this.eof===false&&this.tokenType!==LeftCurlyBracket$1&&this.error()
+return prelude}const name$1B="Rule"
+const walkContext$c="rule"
+const structure$P={prelude:["SelectorList","Raw"],block:["Block"]}
+function parse$U(){const startToken=this.tokenIndex
+const startOffset=this.tokenStart
+let prelude
+let block
+prelude=this.parseRulePrelude?this.parseWithFallback(consumePrelude$1,consumeRaw$7):consumeRaw$7.call(this,startToken)
+block=this.Block(true)
+return{type:"Rule",loc:this.getLocation(startOffset,this.tokenStart),prelude:prelude,block:block}}function generate$U(node){this.node(node.prelude)
+this.node(node.block)}var Rule$1=Object.freeze({__proto__:null,generate:generate$U,name:name$1B,parse:parse$U,structure:structure$P,walkContext:walkContext$c})
+const name$1A="Scope"
+const structure$O={root:["SelectorList","Raw",null],limit:["SelectorList","Raw",null]}
+function parse$T(){let root=null
+let limit=null
+this.skipSC()
+const startOffset=this.tokenStart
+if(this.tokenType===LeftParenthesis$1){this.next()
+this.skipSC()
+root=this.parseWithFallback(this.SelectorList,()=>this.Raw(false,true))
+this.skipSC()
+this.eat(RightParenthesis$1)}if(this.lookupNonWSType(0)===Ident$1){this.skipSC()
+this.eatIdent("to")
+this.skipSC()
+this.eat(LeftParenthesis$1)
+this.skipSC()
+limit=this.parseWithFallback(this.SelectorList,()=>this.Raw(false,true))
+this.skipSC()
+this.eat(RightParenthesis$1)}return{type:"Scope",loc:this.getLocation(startOffset,this.tokenStart),root:root,limit:limit}}function generate$T(node){if(node.root){this.token(LeftParenthesis$1,"(")
+this.node(node.root)
+this.token(RightParenthesis$1,")")}if(node.limit){this.token(Ident$1,"to")
+this.token(LeftParenthesis$1,"(")
+this.node(node.limit)
+this.token(RightParenthesis$1,")")}}var Scope=Object.freeze({__proto__:null,generate:generate$T,name:name$1A,parse:parse$T,structure:structure$O})
+const name$1z="Selector"
+const structure$N={children:[["TypeSelector","IdSelector","ClassSelector","AttributeSelector","PseudoClassSelector","PseudoElementSelector","Combinator"]]}
+function parse$S(){const children=this.readSequence(this.scope.Selector)
+this.getFirstListNode(children)===null&&this.error("Selector is expected")
+return{type:"Selector",loc:this.getLocationFromList(children),children:children}}function generate$S(node){this.children(node)}var Selector$1=Object.freeze({__proto__:null,generate:generate$S,name:name$1z,parse:parse$S,structure:structure$N})
+const name$1y="SelectorList"
+const walkContext$b="selector"
+const structure$M={children:[["Selector","Raw"]]}
+function parse$R(){const children=this.createList()
+while(!this.eof){children.push(this.Selector())
+if(this.tokenType===Comma$1){this.next()
+continue}break}return{type:"SelectorList",loc:this.getLocationFromList(children),children:children}}function generate$R(node){this.children(node,()=>this.token(Comma$1,","))}var SelectorList$1=Object.freeze({__proto__:null,generate:generate$R,name:name$1y,parse:parse$R,structure:structure$M,walkContext:walkContext$b})
+const REVERSE_SOLIDUS$3=0x005c
+const QUOTATION_MARK$3=0x0022
+const APOSTROPHE$4=0x0027
+function decode$3(str){const len=str.length
+const firstChar=str.charCodeAt(0)
+const start=firstChar===QUOTATION_MARK$3||firstChar===APOSTROPHE$4?1:0
+const end=start===1&&len>1&&str.charCodeAt(len-1)===firstChar?len-2:len-1
+let decoded=""
+for(let i=start;i<=end;i++){let code=str.charCodeAt(i)
+if(code===REVERSE_SOLIDUS$3){if(i===end){i!==len-1&&(decoded=str.substr(i+1))
+break}code=str.charCodeAt(++i)
+if(isValidEscape$1(REVERSE_SOLIDUS$3,code)){const escapeStart=i-1
+const escapeEnd=consumeEscaped$1(str,escapeStart)
+i=escapeEnd-1
+decoded+=decodeEscaped$1(str.substring(escapeStart+1,escapeEnd))}else code===0x000d&&str.charCodeAt(i+1)===0x000a&&i++}else decoded+=str[i]}return decoded}function encode$3(str,apostrophe){const quote='"'
+const quoteCode=QUOTATION_MARK$3
+let encoded=""
+let wsBeforeHexIsNeeded=false
+for(let i=0;i<str.length;i++){const code=str.charCodeAt(i)
+if(code===0x0000){encoded+="�"
+continue}if(code<=0x001f||code===0x007F){encoded+="\\"+code.toString(16)
+wsBeforeHexIsNeeded=true
+continue}if(code===quoteCode||code===REVERSE_SOLIDUS$3){encoded+="\\"+str.charAt(i)
+wsBeforeHexIsNeeded=false}else{wsBeforeHexIsNeeded&&(isHexDigit$1(code)||isWhiteSpace$2(code))&&(encoded+=" ")
+encoded+=str.charAt(i)
+wsBeforeHexIsNeeded=false}}return quote+encoded+quote}const name$1x="String"
+const structure$L={value:String}
+function parse$Q(){return{type:"String",loc:this.getLocation(this.tokenStart,this.tokenEnd),value:decode$3(this.consume(String$4))}}function generate$Q(node){this.token(String$4,encode$3(node.value))}var String$3=Object.freeze({__proto__:null,generate:generate$Q,name:name$1x,parse:parse$Q,structure:structure$L})
+const EXCLAMATIONMARK$4=0x0021
+function consumeRaw$6(){return this.Raw(null,false)}const name$1w="StyleSheet"
+const walkContext$a="stylesheet"
+const structure$K={children:[["Comment","CDO","CDC","Atrule","Rule","Raw"]]}
+function parse$P(){const start=this.tokenStart
+const children=this.createList()
+let child
+while(!this.eof){switch(this.tokenType){case WhiteSpace$3:this.next()
+continue
+case Comment$3:if(this.charCodeAt(this.tokenStart+2)!==EXCLAMATIONMARK$4){this.next()
+continue}child=this.Comment()
+break
+case CDO$3:child=this.CDO()
+break
+case CDC$3:child=this.CDC()
+break
+case AtKeyword$1:child=this.parseWithFallback(this.Atrule,consumeRaw$6)
+break
+default:child=this.parseWithFallback(this.Rule,consumeRaw$6)}children.push(child)}return{type:"StyleSheet",loc:this.getLocation(start,this.tokenStart),children:children}}function generate$P(node){this.children(node)}var StyleSheet$1=Object.freeze({__proto__:null,generate:generate$P,name:name$1w,parse:parse$P,structure:structure$K,walkContext:walkContext$a})
+const name$1v="SupportsDeclaration"
+const structure$J={declaration:"Declaration"}
+function parse$O(){const start=this.tokenStart
+this.eat(LeftParenthesis$1)
+this.skipSC()
+const declaration=this.Declaration()
+this.eof||this.eat(RightParenthesis$1)
+return{type:"SupportsDeclaration",loc:this.getLocation(start,this.tokenStart),declaration:declaration}}function generate$O(node){this.token(LeftParenthesis$1,"(")
+this.node(node.declaration)
+this.token(RightParenthesis$1,")")}var SupportsDeclaration=Object.freeze({__proto__:null,generate:generate$O,name:name$1v,parse:parse$O,structure:structure$J})
+const ASTERISK$9=0x002A
+const VERTICALLINE$5=0x007C
+function eatIdentifierOrAsterisk$1(){this.tokenType!==Ident$1&&this.isDelim(ASTERISK$9)===false&&this.error("Identifier or asterisk is expected")
+this.next()}const name$1u="TypeSelector"
+const structure$I={name:String}
+function parse$N(){const start=this.tokenStart
+if(this.isDelim(VERTICALLINE$5)){this.next()
+eatIdentifierOrAsterisk$1.call(this)}else{eatIdentifierOrAsterisk$1.call(this)
+if(this.isDelim(VERTICALLINE$5)){this.next()
+eatIdentifierOrAsterisk$1.call(this)}}return{type:"TypeSelector",loc:this.getLocation(start,this.tokenStart),name:this.substrToCursor(start)}}function generate$N(node){this.tokenize(node.name)}var TypeSelector$1=Object.freeze({__proto__:null,generate:generate$N,name:name$1u,parse:parse$N,structure:structure$I})
+const PLUSSIGN$c=0x002B
+const HYPHENMINUS$8=0x002D
+const QUESTIONMARK$3=0x003F
+function eatHexSequence$1(offset,allowDash){let len=0
+for(let pos=this.tokenStart+offset;pos<this.tokenEnd;pos++){const code=this.charCodeAt(pos)
+if(code===HYPHENMINUS$8&&allowDash&&len!==0){eatHexSequence$1.call(this,offset+len+1,false)
+return-1}isHexDigit$1(code)||this.error(allowDash&&len!==0?"Hyphen minus"+(len<6?" or hex digit":"")+" is expected":len<6?"Hex digit is expected":"Unexpected input",pos);++len>6&&this.error("Too many hex digits",pos)}this.next()
+return len}function eatQuestionMarkSequence$1(max){let count=0
+while(this.isDelim(QUESTIONMARK$3)){++count>max&&this.error("Too many question marks")
+this.next()}}function startsWith$2(code){this.charCodeAt(this.tokenStart)!==code&&this.error((code===PLUSSIGN$c?"Plus sign":"Hyphen minus")+" is expected")}function scanUnicodeRange$1(){let hexLength=0
+switch(this.tokenType){case Number$5:hexLength=eatHexSequence$1.call(this,1,true)
+if(this.isDelim(QUESTIONMARK$3)){eatQuestionMarkSequence$1.call(this,6-hexLength)
+break}if(this.tokenType===Dimension$3||this.tokenType===Number$5){startsWith$2.call(this,HYPHENMINUS$8)
+eatHexSequence$1.call(this,1,false)
+break}break
+case Dimension$3:hexLength=eatHexSequence$1.call(this,1,true)
+hexLength>0&&eatQuestionMarkSequence$1.call(this,6-hexLength)
+break
+default:this.eatDelim(PLUSSIGN$c)
+if(this.tokenType===Ident$1){hexLength=eatHexSequence$1.call(this,0,true)
+hexLength>0&&eatQuestionMarkSequence$1.call(this,6-hexLength)
+break}if(this.isDelim(QUESTIONMARK$3)){this.next()
+eatQuestionMarkSequence$1.call(this,5)
+break}this.error("Hex digit or question mark is expected")}}const name$1t="UnicodeRange"
+const structure$H={value:String}
+function parse$M(){const start=this.tokenStart
+this.eatIdent("u")
+scanUnicodeRange$1.call(this)
+return{type:"UnicodeRange",loc:this.getLocation(start,this.tokenStart),value:this.substrToCursor(start)}}function generate$M(node){this.tokenize(node.value)}var UnicodeRange$1=Object.freeze({__proto__:null,generate:generate$M,name:name$1t,parse:parse$M,structure:structure$H})
+const SPACE$5=0x0020
+const REVERSE_SOLIDUS$2=0x005c
+const QUOTATION_MARK$2=0x0022
+const APOSTROPHE$3=0x0027
+const LEFTPARENTHESIS$3=0x0028
+const RIGHTPARENTHESIS$3=0x0029
+function decode$2(str){const len=str.length
+let start=4
+let end=str.charCodeAt(len-1)===RIGHTPARENTHESIS$3?len-2:len-1
+let decoded=""
+while(start<end&&isWhiteSpace$2(str.charCodeAt(start)))start++
+while(start<end&&isWhiteSpace$2(str.charCodeAt(end)))end--
+for(let i=start;i<=end;i++){let code=str.charCodeAt(i)
+if(code===REVERSE_SOLIDUS$2){if(i===end){i!==len-1&&(decoded=str.substr(i+1))
+break}code=str.charCodeAt(++i)
+if(isValidEscape$1(REVERSE_SOLIDUS$2,code)){const escapeStart=i-1
+const escapeEnd=consumeEscaped$1(str,escapeStart)
+i=escapeEnd-1
+decoded+=decodeEscaped$1(str.substring(escapeStart+1,escapeEnd))}else code===0x000d&&str.charCodeAt(i+1)===0x000a&&i++}else decoded+=str[i]}return decoded}function encode$2(str){let encoded=""
+let wsBeforeHexIsNeeded=false
+for(let i=0;i<str.length;i++){const code=str.charCodeAt(i)
+if(code===0x0000){encoded+="�"
+continue}if(code<=0x001f||code===0x007F){encoded+="\\"+code.toString(16)
+wsBeforeHexIsNeeded=true
+continue}if(code===SPACE$5||code===REVERSE_SOLIDUS$2||code===QUOTATION_MARK$2||code===APOSTROPHE$3||code===LEFTPARENTHESIS$3||code===RIGHTPARENTHESIS$3){encoded+="\\"+str.charAt(i)
+wsBeforeHexIsNeeded=false}else{wsBeforeHexIsNeeded&&isHexDigit$1(code)&&(encoded+=" ")
+encoded+=str.charAt(i)
+wsBeforeHexIsNeeded=false}}return"url("+encoded+")"}const name$1s="Url"
+const structure$G={value:String}
+function parse$L(){const start=this.tokenStart
+let value
+switch(this.tokenType){case Url$4:value=decode$2(this.consume(Url$4))
+break
+case Function$3:this.cmpStr(this.tokenStart,this.tokenEnd,"url(")||this.error("Function name must be `url`")
+this.eat(Function$3)
+this.skipSC()
+value=decode$3(this.consume(String$4))
+this.skipSC()
+this.eof||this.eat(RightParenthesis$1)
+break
+default:this.error("Url or Function is expected")}return{type:"Url",loc:this.getLocation(start,this.tokenStart),value:value}}function generate$L(node){this.token(Url$4,encode$2(node.value))}var Url$3=Object.freeze({__proto__:null,generate:generate$L,name:name$1s,parse:parse$L,structure:structure$G})
+const name$1r="Value"
+const structure$F={children:[[]]}
+function parse$K(){const start=this.tokenStart
+const children=this.readSequence(this.scope.Value)
+return{type:"Value",loc:this.getLocation(start,this.tokenStart),children:children}}function generate$K(node){this.children(node)}var Value$1=Object.freeze({__proto__:null,generate:generate$K,name:name$1r,parse:parse$K,structure:structure$F})
+const SPACE$4=Object.freeze({type:"WhiteSpace",loc:null,value:" "})
+const name$1q="WhiteSpace"
+const structure$E={value:String}
+function parse$J(){this.eat(WhiteSpace$3)
+return SPACE$4}function generate$J(node){this.token(WhiteSpace$3,node.value)}var WhiteSpace$2=Object.freeze({__proto__:null,generate:generate$J,name:name$1q,parse:parse$J,structure:structure$E})
+var node$3=Object.freeze({__proto__:null,AnPlusB:AnPlusB$1,Atrule:Atrule$2,AtrulePrelude:AtrulePrelude$1,AttributeSelector:AttributeSelector$2,Block:Block$1,Brackets:Brackets$1,CDC:CDC$2,CDO:CDO$2,ClassSelector:ClassSelector$1,Combinator:Combinator$1,Comment:Comment$2,Condition:Condition,Declaration:Declaration$1,DeclarationList:DeclarationList$1,Dimension:Dimension$2,Feature:Feature,FeatureFunction:FeatureFunction,FeatureRange:FeatureRange,Function:Function$2,GeneralEnclosed:GeneralEnclosed,Hash:Hash$2,IdSelector:IdSelector$1,Identifier:Identifier$1,Layer:Layer,LayerList:LayerList,MediaQuery:MediaQuery$1,MediaQueryList:MediaQueryList$1,NestingSelector:NestingSelector,Nth:Nth$1,Number:Number$4,Operator:Operator$1,Parentheses:Parentheses$1,Percentage:Percentage$2,PseudoClassSelector:PseudoClassSelector$1,PseudoElementSelector:PseudoElementSelector$1,Ratio:Ratio$1,Raw:Raw$1,Rule:Rule$1,Scope:Scope,Selector:Selector$1,SelectorList:SelectorList$1,String:String$3,StyleSheet:StyleSheet$1,SupportsDeclaration:SupportsDeclaration,TypeSelector:TypeSelector$1,UnicodeRange:UnicodeRange$1,Url:Url$3,Value:Value$1,WhiteSpace:WhiteSpace$2})
+var lexerConfig$1={generic:true,cssWideKeywords:cssWideKeywords$1,...definitions$1,node:node$3}
+const NUMBERSIGN$6=0x0023
+const ASTERISK$8=0x002A
+const PLUSSIGN$b=0x002B
+const HYPHENMINUS$7=0x002D
+const SOLIDUS$7=0x002F
+const U$2=0x0075
+function defaultRecognizer$1(context){switch(this.tokenType){case Hash$3:return this.Hash()
+case Comma$1:return this.Operator()
+case LeftParenthesis$1:return this.Parentheses(this.readSequence,context.recognizer)
+case LeftSquareBracket$1:return this.Brackets(this.readSequence,context.recognizer)
+case String$4:return this.String()
+case Dimension$3:return this.Dimension()
+case Percentage$3:return this.Percentage()
+case Number$5:return this.Number()
+case Function$3:return this.cmpStr(this.tokenStart,this.tokenEnd,"url(")?this.Url():this.Function(this.readSequence,context.recognizer)
+case Url$4:return this.Url()
+case Ident$1:return this.cmpChar(this.tokenStart,U$2)&&this.cmpChar(this.tokenStart+1,PLUSSIGN$b)?this.UnicodeRange():this.Identifier()
+case Delim$1:{const code=this.charCodeAt(this.tokenStart)
+if(code===SOLIDUS$7||code===ASTERISK$8||code===PLUSSIGN$b||code===HYPHENMINUS$7)return this.Operator()
+code===NUMBERSIGN$6&&this.error("Hex or identifier is expected",this.tokenStart+1)
+break}}}var atrulePrelude$1={getNode:defaultRecognizer$1}
+const NUMBERSIGN$5=0x0023
+const AMPERSAND$2=0x0026
+const ASTERISK$7=0x002A
+const PLUSSIGN$a=0x002B
+const SOLIDUS$6=0x002F
+const FULLSTOP$3=0x002E
+const GREATERTHANSIGN$3=0x003E
+const VERTICALLINE$4=0x007C
+const TILDE$3=0x007E
+function onWhiteSpace$1(next,children){children.last!==null&&children.last.type!=="Combinator"&&next!==null&&next.type!=="Combinator"&&children.push({type:"Combinator",loc:null,name:" "})}function getNode$1(){switch(this.tokenType){case LeftSquareBracket$1:return this.AttributeSelector()
+case Hash$3:return this.IdSelector()
+case Colon$1:return this.lookupType(1)===Colon$1?this.PseudoElementSelector():this.PseudoClassSelector()
+case Ident$1:return this.TypeSelector()
+case Number$5:case Percentage$3:return this.Percentage()
+case Dimension$3:this.charCodeAt(this.tokenStart)===FULLSTOP$3&&this.error("Identifier is expected",this.tokenStart+1)
+break
+case Delim$1:{const code=this.charCodeAt(this.tokenStart)
+switch(code){case PLUSSIGN$a:case GREATERTHANSIGN$3:case TILDE$3:case SOLIDUS$6:return this.Combinator()
+case FULLSTOP$3:return this.ClassSelector()
+case ASTERISK$7:case VERTICALLINE$4:return this.TypeSelector()
+case NUMBERSIGN$5:return this.IdSelector()
+case AMPERSAND$2:return this.NestingSelector()}break}}}var selector$3={onWhiteSpace:onWhiteSpace$1,getNode:getNode$1}
+function expressionFn$1(){return this.createSingleNodeList(this.Raw(null,false))}function varFn$1(){const children=this.createList()
+this.skipSC()
+children.push(this.Identifier())
+this.skipSC()
+if(this.tokenType===Comma$1){children.push(this.Operator())
+const startIndex=this.tokenIndex
+const value=this.parseCustomProperty?this.Value(null):this.Raw(this.consumeUntilExclamationMarkOrSemicolon,false)
+if(value.type==="Value"&&value.children.isEmpty)for(let offset=startIndex-this.tokenIndex;offset<=0;offset++)if(this.lookupType(offset)===WhiteSpace$3){value.children.appendData({type:"WhiteSpace",loc:null,value:" "})
+break}children.push(value)}return children}function isPlusMinusOperator$1(node){return node!==null&&node.type==="Operator"&&(node.value[node.value.length-1]==="-"||node.value[node.value.length-1]==="+")}var value$1={getNode:defaultRecognizer$1,onWhiteSpace(next,children){isPlusMinusOperator$1(next)&&(next.value=" "+next.value)
+isPlusMinusOperator$1(children.last)&&(children.last.value+=" ")},expression:expressionFn$1,var:varFn$1}
+var scope$2=Object.freeze({__proto__:null,AtrulePrelude:atrulePrelude$1,Selector:selector$3,Value:value$1})
+const nonContainerNameKeywords=new Set(["none","and","not","or"])
+var container={parse:{prelude(){const children=this.createList()
+if(this.tokenType===Ident$1){const name=this.substring(this.tokenStart,this.tokenEnd)
+nonContainerNameKeywords.has(name.toLowerCase())||children.push(this.Identifier())}children.push(this.Condition("container"))
+return children},block(nested=false){return this.Block(nested)}}}
+var fontFace$1={parse:{prelude:null,block(){return this.Block(true)}}}
+function parseWithFallback(parse,fallback){return this.parseWithFallback(()=>{try{return parse.call(this)}finally{this.skipSC()
+this.lookupNonWSType(0)!==RightParenthesis$1&&this.error()}},fallback||(()=>this.Raw(null,true)))}const parseFunctions={layer(){this.skipSC()
+const children=this.createList()
+const node=parseWithFallback.call(this,this.Layer)
+node.type==="Raw"&&node.value===""||children.push(node)
+return children},supports(){this.skipSC()
+const children=this.createList()
+const node=parseWithFallback.call(this,this.Declaration,()=>parseWithFallback.call(this,()=>this.Condition("supports")))
+node.type==="Raw"&&node.value===""||children.push(node)
+return children}}
+var importAtrule$1={parse:{prelude(){const children=this.createList()
+switch(this.tokenType){case String$4:children.push(this.String())
+break
+case Url$4:case Function$3:children.push(this.Url())
+break
+default:this.error("String or url() is expected")}this.skipSC()
+this.tokenType===Ident$1&&this.cmpStr(this.tokenStart,this.tokenEnd,"layer")?children.push(this.Identifier()):this.tokenType===Function$3&&this.cmpStr(this.tokenStart,this.tokenEnd,"layer(")&&children.push(this.Function(null,parseFunctions))
+this.skipSC()
+this.tokenType===Function$3&&this.cmpStr(this.tokenStart,this.tokenEnd,"supports(")&&children.push(this.Function(null,parseFunctions))
+this.lookupNonWSType(0)!==Ident$1&&this.lookupNonWSType(0)!==LeftParenthesis$1||children.push(this.MediaQueryList())
+return children},block:null}}
+var layer={parse:{prelude(){return this.createSingleNodeList(this.LayerList())},block(){return this.Block(false)}}}
+var media$1={parse:{prelude(){return this.createSingleNodeList(this.MediaQueryList())},block(nested=false){return this.Block(nested)}}}
+var nest={parse:{prelude(){return this.createSingleNodeList(this.SelectorList())},block(){return this.Block(true)}}}
+var page$1={parse:{prelude(){return this.createSingleNodeList(this.SelectorList())},block(){return this.Block(true)}}}
+var scope$1={parse:{prelude(){return this.createSingleNodeList(this.Scope())},block(nested=false){return this.Block(nested)}}}
+var startingStyle={parse:{prelude:null,block(nested=false){return this.Block(nested)}}}
+var supports$1={parse:{prelude(){return this.createSingleNodeList(this.Condition("supports"))},block(nested=false){return this.Block(nested)}}}
+var atrule$1={container:container,"font-face":fontFace$1,import:importAtrule$1,layer:layer,media:media$1,nest:nest,page:page$1,scope:scope$1,"starting-style":startingStyle,supports:supports$1}
+function parseLanguageRangeList(){const children=this.createList()
+this.skipSC()
+loop:while(!this.eof){switch(this.tokenType){case Ident$1:children.push(this.Identifier())
+break
+case String$4:children.push(this.String())
+break
+case Comma$1:children.push(this.Operator())
+break
+case RightParenthesis$1:break loop
+default:this.error("Identifier, string or comma is expected")}this.skipSC()}return children}const selectorList$1={parse(){return this.createSingleNodeList(this.SelectorList())}}
+const selector$2={parse(){return this.createSingleNodeList(this.Selector())}}
+const identList$1={parse(){return this.createSingleNodeList(this.Identifier())}}
+const langList={parse:parseLanguageRangeList}
+const nth$1={parse(){return this.createSingleNodeList(this.Nth())}}
+var pseudo$1={dir:identList$1,has:selectorList$1,lang:langList,matches:selectorList$1,is:selectorList$1,"-moz-any":selectorList$1,"-webkit-any":selectorList$1,where:selectorList$1,not:selectorList$1,"nth-child":nth$1,"nth-last-child":nth$1,"nth-last-of-type":nth$1,"nth-of-type":nth$1,slotted:selector$2,host:selector$2,"host-context":selector$2}
+var node$2=Object.freeze({__proto__:null,AnPlusB:parse$1t,Atrule:parse$1s,AtrulePrelude:parse$1r,AttributeSelector:parse$1q,Block:parse$1p,Brackets:parse$1o,CDC:parse$1n,CDO:parse$1m,ClassSelector:parse$1l,Combinator:parse$1k,Comment:parse$1j,Condition:parse$1i,Declaration:parse$1h,DeclarationList:parse$1g,Dimension:parse$1f,Feature:parse$1e,FeatureFunction:parse$1d,FeatureRange:parse$1c,Function:parse$1b,GeneralEnclosed:parse$1a,Hash:parse$19,IdSelector:parse$17,Identifier:parse$18,Layer:parse$16,LayerList:parse$15,MediaQuery:parse$14,MediaQueryList:parse$13,NestingSelector:parse$12,Nth:parse$11,Number:parse$10,Operator:parse$$,Parentheses:parse$_,Percentage:parse$Z,PseudoClassSelector:parse$Y,PseudoElementSelector:parse$X,Ratio:parse$W,Raw:parse$V,Rule:parse$U,Scope:parse$T,Selector:parse$S,SelectorList:parse$R,String:parse$Q,StyleSheet:parse$P,SupportsDeclaration:parse$O,TypeSelector:parse$N,UnicodeRange:parse$M,Url:parse$L,Value:parse$K,WhiteSpace:parse$J})
+var parserConfig$1={parseContext:{default:"StyleSheet",stylesheet:"StyleSheet",atrule:"Atrule",atrulePrelude(options){return this.AtrulePrelude(options.atrule?String(options.atrule):null)},mediaQueryList:"MediaQueryList",mediaQuery:"MediaQuery",condition(options){return this.Condition(options.kind)},rule:"Rule",selectorList:"SelectorList",selector:"Selector",block(){return this.Block(true)},declarationList:"DeclarationList",declaration:"Declaration",value:"Value"},features:{supports:{selector(){return this.Selector()}},container:{style(){return this.Declaration()}}},scope:scope$2,atrule:atrule$1,pseudo:pseudo$1,node:node$2}
+var walkerConfig$1={node:node$3}
+var syntax$2=createSyntax$3({...lexerConfig$1,...parserConfig$1,...walkerConfig$1})
+function clone$1(node){const result={}
+for(const key of Object.keys(node)){let value=node[key]
+value&&(Array.isArray(value)||value instanceof List$1?value=value.map(clone$1):value.constructor===Object&&(value=clone$1(value)))
+result[key]=value}return result}const{tokenize:tokenize$3,parse:parse$I,generate:generate$I,lexer:lexer$2,createLexer:createLexer$1,walk:walk$3,find:find$2,findLast:findLast$2,findAll:findAll$2,toPlainObject:toPlainObject$2,fromPlainObject:fromPlainObject$2,fork:fork$1}=syntax$2
+const EOF$1=0
+const Ident=1
+const Function$1=2
+const AtKeyword=3
+const Hash$1=4
+const String$2=5
+const BadString=6
+const Url$2=7
+const BadUrl=8
+const Delim=9
+const Number$3=10
+const Percentage$1=11
+const Dimension$1=12
+const WhiteSpace$1=13
+const CDO$1=14
+const CDC$1=15
+const Colon=16
+const Semicolon=17
+const Comma=18
+const LeftSquareBracket=19
+const RightSquareBracket=20
+const LeftParenthesis=21
+const RightParenthesis=22
+const LeftCurlyBracket=23
+const RightCurlyBracket=24
+const Comment$1=25
+const EOF=0
+function isDigit$1(code){return code>=0x0030&&code<=0x0039}function isHexDigit(code){return isDigit$1(code)||code>=0x0041&&code<=0x0046||code>=0x0061&&code<=0x0066}function isUppercaseLetter(code){return code>=0x0041&&code<=0x005A}function isLowercaseLetter(code){return code>=0x0061&&code<=0x007A}function isLetter(code){return isUppercaseLetter(code)||isLowercaseLetter(code)}function isNonAscii(code){return code>=0x0080}function isNameStart(code){return isLetter(code)||isNonAscii(code)||code===0x005F}function isName(code){return isNameStart(code)||isDigit$1(code)||code===0x002D}function isNonPrintable(code){return code>=0x0000&&code<=0x0008||code===0x000B||code>=0x000E&&code<=0x001F||code===0x007F}function isNewline(code){return code===0x000A||code===0x000D||code===0x000C}function isWhiteSpace$1(code){return isNewline(code)||code===0x0020||code===0x0009}function isValidEscape(first,second){if(first!==0x005C)return false
+if(isNewline(second)||second===EOF)return false
+return true}function isIdentifierStart(first,second,third){if(first===0x002D)return isNameStart(second)||second===0x002D||isValidEscape(second,third)
+if(isNameStart(first))return true
+if(first===0x005C)return isValidEscape(first,second)
+return false}function isNumberStart(first,second,third){if(first===0x002B||first===0x002D){if(isDigit$1(second))return 2
+return second===0x002E&&isDigit$1(third)?3:0}if(first===0x002E)return isDigit$1(second)?2:0
+if(isDigit$1(first))return 1
+return 0}function isBOM(code){if(code===0xFEFF)return 1
+if(code===0xFFFE)return 1
+return 0}const CATEGORY=new Array(0x80)
+const EofCategory=0x80
+const WhiteSpaceCategory=0x82
+const DigitCategory=0x83
+const NameStartCategory=0x84
+const NonPrintableCategory=0x85
+for(let i=0;i<CATEGORY.length;i++)CATEGORY[i]=isWhiteSpace$1(i)&&WhiteSpaceCategory||isDigit$1(i)&&DigitCategory||isNameStart(i)&&NameStartCategory||isNonPrintable(i)&&NonPrintableCategory||i||EofCategory
+function charCodeCategory(code){return code<0x80?CATEGORY[code]:NameStartCategory}function getCharCode(source,offset){return offset<source.length?source.charCodeAt(offset):0}function getNewlineLength(source,offset,code){if(code===13&&getCharCode(source,offset+1)===10)return 2
+return 1}function cmpChar(testStr,offset,referenceCode){let code=testStr.charCodeAt(offset)
+isUppercaseLetter(code)&&(code|=32)
+return code===referenceCode}function cmpStr(testStr,start,end,referenceStr){if(end-start!==referenceStr.length)return false
+if(start<0||end>testStr.length)return false
+for(let i=start;i<end;i++){const referenceCode=referenceStr.charCodeAt(i-start)
+let testCode=testStr.charCodeAt(i)
+isUppercaseLetter(testCode)&&(testCode|=32)
+if(testCode!==referenceCode)return false}return true}function findWhiteSpaceStart(source,offset){for(;offset>=0;offset--)if(!isWhiteSpace$1(source.charCodeAt(offset)))break
+return offset+1}function findWhiteSpaceEnd(source,offset){for(;offset<source.length;offset++)if(!isWhiteSpace$1(source.charCodeAt(offset)))break
+return offset}function findDecimalNumberEnd(source,offset){for(;offset<source.length;offset++)if(!isDigit$1(source.charCodeAt(offset)))break
+return offset}function consumeEscaped(source,offset){offset+=2
+if(isHexDigit(getCharCode(source,offset-1))){for(const maxOffset=Math.min(source.length,offset+5);offset<maxOffset;offset++)if(!isHexDigit(getCharCode(source,offset)))break
+const code=getCharCode(source,offset)
+isWhiteSpace$1(code)&&(offset+=getNewlineLength(source,offset,code))}return offset}function consumeName(source,offset){for(;offset<source.length;offset++){const code=source.charCodeAt(offset)
+if(isName(code))continue
+if(isValidEscape(code,getCharCode(source,offset+1))){offset=consumeEscaped(source,offset)-1
+continue}break}return offset}function consumeNumber$1(source,offset){let code=source.charCodeAt(offset)
+code!==0x002B&&code!==0x002D||(code=source.charCodeAt(offset+=1))
+if(isDigit$1(code)){offset=findDecimalNumberEnd(source,offset+1)
+code=source.charCodeAt(offset)}if(code===0x002E&&isDigit$1(source.charCodeAt(offset+1))){offset+=2
+offset=findDecimalNumberEnd(source,offset)}if(cmpChar(source,offset,101)){let sign=0
+code=source.charCodeAt(offset+1)
+if(code===0x002D||code===0x002B){sign=1
+code=source.charCodeAt(offset+2)}isDigit$1(code)&&(offset=findDecimalNumberEnd(source,offset+1+sign+1))}return offset}function consumeBadUrlRemnants(source,offset){for(;offset<source.length;offset++){const code=source.charCodeAt(offset)
+if(code===0x0029){offset++
+break}isValidEscape(code,getCharCode(source,offset+1))&&(offset=consumeEscaped(source,offset))}return offset}function decodeEscaped(escaped){if(escaped.length===1&&!isHexDigit(escaped.charCodeAt(0)))return escaped[0]
+let code=parseInt(escaped,16);(code===0||code>=0xD800&&code<=0xDFFF||code>0x10FFFF)&&(code=0xFFFD)
+return String.fromCodePoint(code)}var tokenNames=["EOF-token","ident-token","function-token","at-keyword-token","hash-token","string-token","bad-string-token","url-token","bad-url-token","delim-token","number-token","percentage-token","dimension-token","whitespace-token","CDO-token","CDC-token","colon-token","semicolon-token","comma-token","[-token","]-token","(-token",")-token","{-token","}-token"]
+const MIN_SIZE=16384
+function adoptBuffer(buffer=null,size){if(buffer===null||buffer.length<size)return new Uint32Array(Math.max(size+1024,MIN_SIZE))
+return buffer}const N$4=10
+const F$2=12
+const R$2=13
+function computeLinesAndColumns(host){const source=host.source
+const sourceLength=source.length
+const startOffset=source.length>0?isBOM(source.charCodeAt(0)):0
+const lines=adoptBuffer(host.lines,sourceLength)
+const columns=adoptBuffer(host.columns,sourceLength)
+let line=host.startLine
+let column=host.startColumn
+for(let i=startOffset;i<sourceLength;i++){const code=source.charCodeAt(i)
+lines[i]=line
+columns[i]=column++
+if(code===N$4||code===R$2||code===F$2){if(code===R$2&&i+1<sourceLength&&source.charCodeAt(i+1)===N$4){i++
+lines[i]=line
+columns[i]=column}line++
+column=1}}lines[sourceLength]=line
+columns[sourceLength]=column
+host.lines=lines
+host.columns=columns
+host.computed=true}class OffsetToLocation{constructor(){this.lines=null
+this.columns=null
+this.computed=false}setSource(source,startOffset=0,startLine=1,startColumn=1){this.source=source
+this.startOffset=startOffset
+this.startLine=startLine
+this.startColumn=startColumn
+this.computed=false}getLocation(offset,filename){this.computed||computeLinesAndColumns(this)
+return{source:filename,offset:this.startOffset+offset,line:this.lines[offset],column:this.columns[offset]}}getLocationRange(start,end,filename){this.computed||computeLinesAndColumns(this)
+return{source:filename,start:{offset:this.startOffset+start,line:this.lines[start],column:this.columns[start]},end:{offset:this.startOffset+end,line:this.lines[end],column:this.columns[end]}}}}const OFFSET_MASK=0x00FFFFFF
+const TYPE_SHIFT=24
+const balancePair$1=new Map([[Function$1,RightParenthesis],[LeftParenthesis,RightParenthesis],[LeftSquareBracket,RightSquareBracket],[LeftCurlyBracket,RightCurlyBracket]])
+class TokenStream{constructor(source,tokenize){this.setSource(source,tokenize)}reset(){this.eof=false
+this.tokenIndex=-1
+this.tokenType=0
+this.tokenStart=this.firstCharOffset
+this.tokenEnd=this.firstCharOffset}setSource(source="",tokenize=()=>{}){source=String(source||"")
+const sourceLength=source.length
+const offsetAndType=adoptBuffer(this.offsetAndType,source.length+1)
+const balance=adoptBuffer(this.balance,source.length+1)
+let tokenCount=0
+let balanceCloseType=0
+let balanceStart=0
+let firstCharOffset=-1
+this.offsetAndType=null
+this.balance=null
+tokenize(source,(type,start,end)=>{switch(type){default:balance[tokenCount]=sourceLength
+break
+case balanceCloseType:{let balancePrev=balanceStart&OFFSET_MASK
+balanceStart=balance[balancePrev]
+balanceCloseType=balanceStart>>TYPE_SHIFT
+balance[tokenCount]=balancePrev
+balance[balancePrev++]=tokenCount
+for(;balancePrev<tokenCount;balancePrev++)balance[balancePrev]===sourceLength&&(balance[balancePrev]=tokenCount)
+break}case LeftParenthesis:case Function$1:case LeftSquareBracket:case LeftCurlyBracket:balance[tokenCount]=balanceStart
+balanceCloseType=balancePair$1.get(type)
+balanceStart=balanceCloseType<<TYPE_SHIFT|tokenCount
+break}offsetAndType[tokenCount++]=type<<TYPE_SHIFT|end
+firstCharOffset===-1&&(firstCharOffset=start)})
+offsetAndType[tokenCount]=EOF$1<<TYPE_SHIFT|sourceLength
+balance[tokenCount]=sourceLength
+balance[sourceLength]=sourceLength
+while(balanceStart!==0){const balancePrev=balanceStart&OFFSET_MASK
+balanceStart=balance[balancePrev]
+balance[balancePrev]=sourceLength}this.source=source
+this.firstCharOffset=firstCharOffset===-1?0:firstCharOffset
+this.tokenCount=tokenCount
+this.offsetAndType=offsetAndType
+this.balance=balance
+this.reset()
+this.next()}lookupType(offset){offset+=this.tokenIndex
+if(offset<this.tokenCount)return this.offsetAndType[offset]>>TYPE_SHIFT
+return EOF$1}lookupOffset(offset){offset+=this.tokenIndex
+if(offset<this.tokenCount)return this.offsetAndType[offset-1]&OFFSET_MASK
+return this.source.length}lookupValue(offset,referenceStr){offset+=this.tokenIndex
+if(offset<this.tokenCount)return cmpStr(this.source,this.offsetAndType[offset-1]&OFFSET_MASK,this.offsetAndType[offset]&OFFSET_MASK,referenceStr)
+return false}getTokenStart(tokenIndex){if(tokenIndex===this.tokenIndex)return this.tokenStart
+if(tokenIndex>0)return tokenIndex<this.tokenCount?this.offsetAndType[tokenIndex-1]&OFFSET_MASK:this.offsetAndType[this.tokenCount]&OFFSET_MASK
+return this.firstCharOffset}substrToCursor(start){return this.source.substring(start,this.tokenStart)}isBalanceEdge(pos){return this.balance[this.tokenIndex]<pos}isDelim(code,offset){if(offset)return this.lookupType(offset)===Delim&&this.source.charCodeAt(this.lookupOffset(offset))===code
+return this.tokenType===Delim&&this.source.charCodeAt(this.tokenStart)===code}skip(tokenCount){let next=this.tokenIndex+tokenCount
+if(next<this.tokenCount){this.tokenIndex=next
+this.tokenStart=this.offsetAndType[next-1]&OFFSET_MASK
+next=this.offsetAndType[next]
+this.tokenType=next>>TYPE_SHIFT
+this.tokenEnd=next&OFFSET_MASK}else{this.tokenIndex=this.tokenCount
+this.next()}}next(){let next=this.tokenIndex+1
+if(next<this.tokenCount){this.tokenIndex=next
+this.tokenStart=this.tokenEnd
+next=this.offsetAndType[next]
+this.tokenType=next>>TYPE_SHIFT
+this.tokenEnd=next&OFFSET_MASK}else{this.eof=true
+this.tokenIndex=this.tokenCount
+this.tokenType=EOF$1
+this.tokenStart=this.tokenEnd=this.source.length}}skipSC(){while(this.tokenType===WhiteSpace$1||this.tokenType===Comment$1)this.next()}skipUntilBalanced(startToken,stopConsume){let cursor=startToken
+let balanceEnd
+let offset
+loop:for(;cursor<this.tokenCount;cursor++){balanceEnd=this.balance[cursor]
+if(balanceEnd<startToken)break loop
+offset=cursor>0?this.offsetAndType[cursor-1]&OFFSET_MASK:this.firstCharOffset
+switch(stopConsume(this.source.charCodeAt(offset))){case 1:break loop
+case 2:cursor++
+break loop
+default:this.balance[balanceEnd]===cursor&&(cursor=balanceEnd)}}this.skip(cursor-this.tokenIndex)}forEachToken(fn){for(let i=0,offset=this.firstCharOffset;i<this.tokenCount;i++){const start=offset
+const item=this.offsetAndType[i]
+const end=item&OFFSET_MASK
+const type=item>>TYPE_SHIFT
+offset=end
+fn(type,start,end,i)}}dump(){const tokens=new Array(this.tokenCount)
+this.forEachToken((type,start,end,index)=>{tokens[index]={idx:index,type:tokenNames[type],chunk:this.source.substring(start,end),balance:this.balance[index]}})
+return tokens}}function tokenize$2(source,onToken){function getCharCode(offset){return offset<sourceLength?source.charCodeAt(offset):0}function consumeNumericToken(){offset=consumeNumber$1(source,offset)
+if(isIdentifierStart(getCharCode(offset),getCharCode(offset+1),getCharCode(offset+2))){type=Dimension$1
+offset=consumeName(source,offset)
+return}if(getCharCode(offset)===0x0025){type=Percentage$1
+offset++
+return}type=Number$3}function consumeIdentLikeToken(){const nameStartOffset=offset
+offset=consumeName(source,offset)
+if(cmpStr(source,nameStartOffset,offset,"url")&&getCharCode(offset)===0x0028){offset=findWhiteSpaceEnd(source,offset+1)
+if(getCharCode(offset)===0x0022||getCharCode(offset)===0x0027){type=Function$1
+offset=nameStartOffset+4
+return}consumeUrlToken()
+return}if(getCharCode(offset)===0x0028){type=Function$1
+offset++
+return}type=Ident}function consumeStringToken(endingCodePoint){endingCodePoint||(endingCodePoint=getCharCode(offset++))
+type=String$2
+for(;offset<source.length;offset++){const code=source.charCodeAt(offset)
+switch(charCodeCategory(code)){case endingCodePoint:offset++
+return
+case WhiteSpaceCategory:if(isNewline(code)){offset+=getNewlineLength(source,offset,code)
+type=BadString
+return}break
+case 0x005C:if(offset===source.length-1)break
+const nextCode=getCharCode(offset+1)
+isNewline(nextCode)?offset+=getNewlineLength(source,offset+1,nextCode):isValidEscape(code,nextCode)&&(offset=consumeEscaped(source,offset)-1)
+break}}}function consumeUrlToken(){type=Url$2
+offset=findWhiteSpaceEnd(source,offset)
+for(;offset<source.length;offset++){const code=source.charCodeAt(offset)
+switch(charCodeCategory(code)){case 0x0029:offset++
+return
+case WhiteSpaceCategory:offset=findWhiteSpaceEnd(source,offset)
+if(getCharCode(offset)===0x0029||offset>=source.length){offset<source.length&&offset++
+return}offset=consumeBadUrlRemnants(source,offset)
+type=BadUrl
+return
+case 0x0022:case 0x0027:case 0x0028:case NonPrintableCategory:offset=consumeBadUrlRemnants(source,offset)
+type=BadUrl
+return
+case 0x005C:if(isValidEscape(code,getCharCode(offset+1))){offset=consumeEscaped(source,offset)-1
+break}offset=consumeBadUrlRemnants(source,offset)
+type=BadUrl
+return}}}source=String(source||"")
+const sourceLength=source.length
+let start=isBOM(getCharCode(0))
+let offset=start
+let type
+while(offset<sourceLength){const code=source.charCodeAt(offset)
+switch(charCodeCategory(code)){case WhiteSpaceCategory:type=WhiteSpace$1
+offset=findWhiteSpaceEnd(source,offset+1)
+break
+case 0x0022:consumeStringToken()
+break
+case 0x0023:if(isName(getCharCode(offset+1))||isValidEscape(getCharCode(offset+1),getCharCode(offset+2))){type=Hash$1
+offset=consumeName(source,offset+1)}else{type=Delim
+offset++}break
+case 0x0027:consumeStringToken()
+break
+case 0x0028:type=LeftParenthesis
+offset++
+break
+case 0x0029:type=RightParenthesis
+offset++
+break
+case 0x002B:if(isNumberStart(code,getCharCode(offset+1),getCharCode(offset+2)))consumeNumericToken()
+else{type=Delim
+offset++}break
+case 0x002C:type=Comma
+offset++
+break
+case 0x002D:if(isNumberStart(code,getCharCode(offset+1),getCharCode(offset+2)))consumeNumericToken()
+else if(getCharCode(offset+1)===0x002D&&getCharCode(offset+2)===0x003E){type=CDC$1
+offset+=3}else if(isIdentifierStart(code,getCharCode(offset+1),getCharCode(offset+2)))consumeIdentLikeToken()
+else{type=Delim
+offset++}break
+case 0x002E:if(isNumberStart(code,getCharCode(offset+1),getCharCode(offset+2)))consumeNumericToken()
+else{type=Delim
+offset++}break
+case 0x002F:if(getCharCode(offset+1)===0x002A){type=Comment$1
+offset=source.indexOf("*/",offset+2)
+offset=offset===-1?source.length:offset+2}else{type=Delim
+offset++}break
+case 0x003A:type=Colon
+offset++
+break
+case 0x003B:type=Semicolon
+offset++
+break
+case 0x003C:if(getCharCode(offset+1)===0x0021&&getCharCode(offset+2)===0x002D&&getCharCode(offset+3)===0x002D){type=CDO$1
+offset+=4}else{type=Delim
+offset++}break
+case 0x0040:if(isIdentifierStart(getCharCode(offset+1),getCharCode(offset+2),getCharCode(offset+3))){type=AtKeyword
+offset=consumeName(source,offset+1)}else{type=Delim
+offset++}break
+case 0x005B:type=LeftSquareBracket
+offset++
+break
+case 0x005C:if(isValidEscape(code,getCharCode(offset+1)))consumeIdentLikeToken()
+else{type=Delim
+offset++}break
+case 0x005D:type=RightSquareBracket
+offset++
+break
+case 0x007B:type=LeftCurlyBracket
+offset++
+break
+case 0x007D:type=RightCurlyBracket
+offset++
+break
+case DigitCategory:consumeNumericToken()
+break
+case NameStartCategory:consumeIdentLikeToken()
+break
+default:type=Delim
+offset++}onToken(type,start,start=offset)}}let releasedCursors=null
+class List{static createItem(data){return{prev:null,next:null,data:data}}constructor(){this.head=null
+this.tail=null
+this.cursor=null}createItem(data){return List.createItem(data)}allocateCursor(prev,next){let cursor
+if(releasedCursors!==null){cursor=releasedCursors
+releasedCursors=releasedCursors.cursor
+cursor.prev=prev
+cursor.next=next
+cursor.cursor=this.cursor}else cursor={prev:prev,next:next,cursor:this.cursor}
+this.cursor=cursor
+return cursor}releaseCursor(){const{cursor:cursor}=this
+this.cursor=cursor.cursor
+cursor.prev=null
+cursor.next=null
+cursor.cursor=releasedCursors
+releasedCursors=cursor}updateCursors(prevOld,prevNew,nextOld,nextNew){let{cursor:cursor}=this
+while(cursor!==null){cursor.prev===prevOld&&(cursor.prev=prevNew)
+cursor.next===nextOld&&(cursor.next=nextNew)
+cursor=cursor.cursor}}*[Symbol.iterator](){for(let cursor=this.head;cursor!==null;cursor=cursor.next)yield cursor.data}get size(){let size=0
+for(let cursor=this.head;cursor!==null;cursor=cursor.next)size++
+return size}get isEmpty(){return this.head===null}get first(){return this.head&&this.head.data}get last(){return this.tail&&this.tail.data}fromArray(array){let cursor=null
+this.head=null
+for(let data of array){const item=List.createItem(data)
+cursor!==null?cursor.next=item:this.head=item
+item.prev=cursor
+cursor=item}this.tail=cursor
+return this}toArray(){return[...this]}toJSON(){return[...this]}forEach(fn,thisArg=this){const cursor=this.allocateCursor(null,this.head)
+while(cursor.next!==null){const item=cursor.next
+cursor.next=item.next
+fn.call(thisArg,item.data,item,this)}this.releaseCursor()}forEachRight(fn,thisArg=this){const cursor=this.allocateCursor(this.tail,null)
+while(cursor.prev!==null){const item=cursor.prev
+cursor.prev=item.prev
+fn.call(thisArg,item.data,item,this)}this.releaseCursor()}reduce(fn,initialValue,thisArg=this){let cursor=this.allocateCursor(null,this.head)
+let acc=initialValue
+let item
+while(cursor.next!==null){item=cursor.next
+cursor.next=item.next
+acc=fn.call(thisArg,acc,item.data,item,this)}this.releaseCursor()
+return acc}reduceRight(fn,initialValue,thisArg=this){let cursor=this.allocateCursor(this.tail,null)
+let acc=initialValue
+let item
+while(cursor.prev!==null){item=cursor.prev
+cursor.prev=item.prev
+acc=fn.call(thisArg,acc,item.data,item,this)}this.releaseCursor()
+return acc}some(fn,thisArg=this){for(let cursor=this.head;cursor!==null;cursor=cursor.next)if(fn.call(thisArg,cursor.data,cursor,this))return true
+return false}map(fn,thisArg=this){const result=new List
+for(let cursor=this.head;cursor!==null;cursor=cursor.next)result.appendData(fn.call(thisArg,cursor.data,cursor,this))
+return result}filter(fn,thisArg=this){const result=new List
+for(let cursor=this.head;cursor!==null;cursor=cursor.next)fn.call(thisArg,cursor.data,cursor,this)&&result.appendData(cursor.data)
+return result}nextUntil(start,fn,thisArg=this){if(start===null)return
+const cursor=this.allocateCursor(null,start)
+while(cursor.next!==null){const item=cursor.next
+cursor.next=item.next
+if(fn.call(thisArg,item.data,item,this))break}this.releaseCursor()}prevUntil(start,fn,thisArg=this){if(start===null)return
+const cursor=this.allocateCursor(start,null)
+while(cursor.prev!==null){const item=cursor.prev
+cursor.prev=item.prev
+if(fn.call(thisArg,item.data,item,this))break}this.releaseCursor()}clear(){this.head=null
+this.tail=null}copy(){const result=new List
+for(let data of this)result.appendData(data)
+return result}prepend(item){this.updateCursors(null,item,this.head,item)
+if(this.head!==null){this.head.prev=item
+item.next=this.head}else this.tail=item
+this.head=item
+return this}prependData(data){return this.prepend(List.createItem(data))}append(item){return this.insert(item)}appendData(data){return this.insert(List.createItem(data))}insert(item,before=null){if(before!==null){this.updateCursors(before.prev,item,before,item)
+if(before.prev===null){if(this.head!==before)throw new Error("before doesn't belong to list")
+this.head=item
+before.prev=item
+item.next=before
+this.updateCursors(null,item)}else{before.prev.next=item
+item.prev=before.prev
+before.prev=item
+item.next=before}}else{this.updateCursors(this.tail,item,null,item)
+if(this.tail!==null){this.tail.next=item
+item.prev=this.tail}else this.head=item
+this.tail=item}return this}insertData(data,before){return this.insert(List.createItem(data),before)}remove(item){this.updateCursors(item,item.prev,item,item.next)
+if(item.prev!==null)item.prev.next=item.next
+else{if(this.head!==item)throw new Error("item doesn't belong to list")
+this.head=item.next}if(item.next!==null)item.next.prev=item.prev
+else{if(this.tail!==item)throw new Error("item doesn't belong to list")
+this.tail=item.prev}item.prev=null
+item.next=null
+return item}push(data){this.insert(List.createItem(data))}pop(){return this.tail!==null?this.remove(this.tail):null}unshift(data){this.prepend(List.createItem(data))}shift(){return this.head!==null?this.remove(this.head):null}prependList(list){return this.insertList(list,this.head)}appendList(list){return this.insertList(list)}insertList(list,before){if(list.head===null)return this
+if(before!==void 0&&before!==null){this.updateCursors(before.prev,list.tail,before,list.head)
+if(before.prev!==null){before.prev.next=list.head
+list.head.prev=before.prev}else this.head=list.head
+before.prev=list.tail
+list.tail.next=before}else{this.updateCursors(this.tail,list.tail,null,list.head)
+if(this.tail!==null){this.tail.next=list.head
+list.head.prev=this.tail}else this.head=list.head
+this.tail=list.tail}list.head=null
+list.tail=null
+return this}replace(oldItem,newItemOrList){"head"in newItemOrList?this.insertList(newItemOrList,oldItem):this.insert(newItemOrList,oldItem)
+this.remove(oldItem)}}function createCustomError(name,message){const error=Object.create(SyntaxError.prototype)
+const errorStack=new Error
+return Object.assign(error,{name:name,message:message,get stack(){return(errorStack.stack||"").replace(/^(.+\n){1,3}/,`${name}: ${message}\n`)}})}const MAX_LINE_LENGTH=100
+const OFFSET_CORRECTION=60
+const TAB_REPLACEMENT="    "
+function sourceFragment({source:source,line:line,column:column},extraLines){function processLines(start,end){return lines.slice(start,end).map((line,idx)=>String(start+idx+1).padStart(maxNumLength)+" |"+line).join("\n")}const lines=source.split(/\r\n?|\n|\f/)
+const startLine=Math.max(1,line-extraLines)-1
+const endLine=Math.min(line+extraLines,lines.length+1)
+const maxNumLength=Math.max(4,String(endLine).length)+1
+let cutLeft=0
+column+=(TAB_REPLACEMENT.length-1)*(lines[line-1].substr(0,column-1).match(/\t/g)||[]).length
+if(column>MAX_LINE_LENGTH){cutLeft=column-OFFSET_CORRECTION+3
+column=OFFSET_CORRECTION-2}for(let i=startLine;i<=endLine;i++)if(i>=0&&i<lines.length){lines[i]=lines[i].replace(/\t/g,TAB_REPLACEMENT)
+lines[i]=(cutLeft>0&&lines[i].length>cutLeft?"…":"")+lines[i].substr(cutLeft,MAX_LINE_LENGTH-2)+(lines[i].length>cutLeft+MAX_LINE_LENGTH-1?"…":"")}return[processLines(startLine,line),new Array(column+maxNumLength+2).join("-")+"^",processLines(line,endLine)].filter(Boolean).join("\n")}function SyntaxError$2(message,source,offset,line,column){const error=Object.assign(createCustomError("SyntaxError",message),{source:source,offset:offset,line:line,column:column,sourceFragment:extraLines=>sourceFragment({source:source,line:line,column:column},isNaN(extraLines)?0:extraLines),get formattedMessage(){return`Parse error: ${message}\n`+sourceFragment({source:source,line:line,column:column},2)}})
+return error}function readSequence$1(recognizer){const children=this.createList()
+let space=false
+const context={recognizer:recognizer}
+while(!this.eof){switch(this.tokenType){case Comment$1:this.next()
+continue
+case WhiteSpace$1:space=true
+this.next()
+continue}let child=recognizer.getNode.call(this,context)
+if(child===void 0)break
+if(space){recognizer.onWhiteSpace&&recognizer.onWhiteSpace.call(this,child,children,context)
+space=false}children.push(child)}space&&recognizer.onWhiteSpace&&recognizer.onWhiteSpace.call(this,null,children,context)
+return children}const NOOP=()=>{}
+const EXCLAMATIONMARK$3=0x0021
+const NUMBERSIGN$4=0x0023
+const SEMICOLON=0x003B
+const LEFTCURLYBRACKET$1=0x007B
+const NULL=0
+function createParseContext(name){return function(){return this[name]()}}function fetchParseValues(dict){const result=Object.create(null)
+for(const name in dict){const item=dict[name]
+const fn=item.parse||item
+fn&&(result[name]=fn)}return result}function processConfig(config){const parseConfig={context:Object.create(null),scope:Object.assign(Object.create(null),config.scope),atrule:fetchParseValues(config.atrule),pseudo:fetchParseValues(config.pseudo),node:fetchParseValues(config.node)}
+for(const name in config.parseContext)switch(typeof config.parseContext[name]){case"function":parseConfig.context[name]=config.parseContext[name]
+break
+case"string":parseConfig.context[name]=createParseContext(config.parseContext[name])
+break}return{config:parseConfig,...parseConfig,...parseConfig.node}}function createParser(config){let source=""
+let filename="<unknown>"
+let needPositions=false
+let onParseError=NOOP
+let onParseErrorThrow=false
+const locationMap=new OffsetToLocation
+const parser=Object.assign(new TokenStream,processConfig(config||{}),{parseAtrulePrelude:true,parseRulePrelude:true,parseValue:true,parseCustomProperty:false,readSequence:readSequence$1,consumeUntilBalanceEnd:()=>0,consumeUntilLeftCurlyBracket:code=>code===LEFTCURLYBRACKET$1?1:0,consumeUntilLeftCurlyBracketOrSemicolon:code=>code===LEFTCURLYBRACKET$1||code===SEMICOLON?1:0,consumeUntilExclamationMarkOrSemicolon:code=>code===EXCLAMATIONMARK$3||code===SEMICOLON?1:0,consumeUntilSemicolonIncluded:code=>code===SEMICOLON?2:0,createList:()=>new List,createSingleNodeList:node=>(new List).appendData(node),getFirstListNode:list=>list&&list.first,getLastListNode:list=>list&&list.last,parseWithFallback(consumer,fallback){const startToken=this.tokenIndex
+try{return consumer.call(this)}catch(e){if(onParseErrorThrow)throw e
+const fallbackNode=fallback.call(this,startToken)
+onParseErrorThrow=true
+onParseError(e,fallbackNode)
+onParseErrorThrow=false
+return fallbackNode}},lookupNonWSType(offset){let type
+do{type=this.lookupType(offset++)
+if(type!==WhiteSpace$1)return type}while(type!==NULL)
+return NULL},charCodeAt:offset=>offset>=0&&offset<source.length?source.charCodeAt(offset):0,substring:(offsetStart,offsetEnd)=>source.substring(offsetStart,offsetEnd),substrToCursor(start){return this.source.substring(start,this.tokenStart)},cmpChar:(offset,charCode)=>cmpChar(source,offset,charCode),cmpStr:(offsetStart,offsetEnd,str)=>cmpStr(source,offsetStart,offsetEnd,str),consume(tokenType){const start=this.tokenStart
+this.eat(tokenType)
+return this.substrToCursor(start)},consumeFunctionName(){const name=source.substring(this.tokenStart,this.tokenEnd-1)
+this.eat(Function$1)
+return name},consumeNumber(type){const number=source.substring(this.tokenStart,consumeNumber$1(source,this.tokenStart))
+this.eat(type)
+return number},eat(tokenType){if(this.tokenType!==tokenType){const tokenName=tokenNames[tokenType].slice(0,-6).replace(/-/g," ").replace(/^./,m=>m.toUpperCase())
+let message=`${/[[\](){}]/.test(tokenName)?`"${tokenName}"`:tokenName} is expected`
+let offset=this.tokenStart
+switch(tokenType){case Ident:if(this.tokenType===Function$1||this.tokenType===Url$2){offset=this.tokenEnd-1
+message="Identifier is expected but function found"}else message="Identifier is expected"
+break
+case Hash$1:if(this.isDelim(NUMBERSIGN$4)){this.next()
+offset++
+message="Name is expected"}break
+case Percentage$1:if(this.tokenType===Number$3){offset=this.tokenEnd
+message="Percent sign is expected"}break}this.error(message,offset)}this.next()},eatIdent(name){this.tokenType===Ident&&this.lookupValue(0,name)!==false||this.error(`Identifier "${name}" is expected`)
+this.next()},eatDelim(code){this.isDelim(code)||this.error(`Delim "${String.fromCharCode(code)}" is expected`)
+this.next()},getLocation(start,end){if(needPositions)return locationMap.getLocationRange(start,end,filename)
+return null},getLocationFromList(list){if(needPositions){const head=this.getFirstListNode(list)
+const tail=this.getLastListNode(list)
+return locationMap.getLocationRange(head!==null?head.loc.start.offset-locationMap.startOffset:this.tokenStart,tail!==null?tail.loc.end.offset-locationMap.startOffset:this.tokenStart,filename)}return null},error(message,offset){const location=typeof offset!=="undefined"&&offset<source.length?locationMap.getLocation(offset):this.eof?locationMap.getLocation(findWhiteSpaceStart(source,source.length-1)):locationMap.getLocation(this.
