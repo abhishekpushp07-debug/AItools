@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Recover - Salvage Entries from Damaged Archives | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
+#wrap{overflow-x:auto}.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.c-ok{background:#123522;color:var(--ok)}.c-un{background:#3a2a10;color:var(--wn)}.c-pt{background:#3a2a10;color:#fdba74}.c-fl{background:#3a1020;color:#fda4af}.c-sk{background:#232733;color:var(--mu)}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Recover</h1>
+<p class="mu">Bounded recovery for damaged ZIP archives. If the central directory is intact it is used; if it is missing or unreadable, the file is scanned for local entry headers instead. Every recovered entry is decompressed and independently verified against its recorded size and CRC-32, and each is labeled: <b>verified</b> (checksum proven), <b>unverified</b> (full size but checksum mismatch - bytes may be wrong), <b>partial</b> (only a prefix survived), or <b>failed</b>. Encrypted entries are skipped and named. Recovery stops at 10,000 entries or 256 MB of output and says so. Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose damaged archive">Drop a damaged .zip here or click to choose<input id="file" type="file" hidden></div>
+<div id="summary" class="card" hidden></div>
+<div id="wrap" hidden><table><thead><tr><th>Entry</th><th>Status</th><th>Detail</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div style="margin:10px 0"><button class="go" id="go" hidden>Download recovered.zip (verified + unverified + partial entries)</button></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0]){take(inp.files[0]);inp.value=''}};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])take(e.dataTransfer.files[0])};
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+function canon(p){p=p.replace(/\\/g,'/').replace(/^[A-Za-z]:/,'');const out=[];
+ for(const seg of p.split('/')){if(seg===''||seg==='.')continue;if(seg==='..'){out.pop();continue}out.push(seg)}
+ return out.join('/')}
+const MAXE=10000,MAXOUT=256*1048576;
+let REC=[];
+async function take(f){window.__zr=null;window.__zrDone=null;$('#result').textContent='';$('#summary').hidden=true;$('#wrap').hidden=true;$('#go').hidden=true;
+ try{
+  const u8=new Uint8Array(await f.arrayBuffer());const dv=new DataView(u8.buffer);
+  let eocd=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  let ent=[],cdIntact=false;
+  if(eocd>=0){let count=dv.getUint16(eocd+10,true),cdOff=dv.getUint32(eocd+16,true);
+   if(count===0xFFFF||cdOff===0xFFFFFFFF){try{const z64=Number(dv.getBigUint64(eocd-20+8,true));count=Number(dv.getBigUint64(z64+32,true));cdOff=Number(dv.getBigUint64(z64+48,true))}catch(x){count=0}}
+   let p=cdOff,ok=true;
+   for(let n=0;n<count;n++){if(p+46>u8.length||dv.getUint32(p,true)!==0x02014b50){ok=false;break}
+    const madeBy=dv.getUint8(p+5),flags=dv.getUint16(p+8,true),method=dv.getUint16(p+10,true);
+    const crc=dv.getUint32(p+16,true);let csize=dv.getUint32(p+20,true),usize=dv.getUint32(p+24,true);
+    const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    const ext=dv.getUint32(p+38,true);let lho=dv.getUint32(p+42,true);
+    if(usize===0xFFFFFFFF){let q=p+46+nl;const end=q+el;
+     while(q+4<=end){if(dv.getUint16(q,true)===1){let r=q+4;if(usize===0xFFFFFFFF){usize=Number(dv.getBigUint64(r,true));r+=8}
+      if(csize===0xFFFFFFFF){csize=Number(dv.getBigUint64(r,true));r+=8}
+      if(lho===0xFFFFFFFF)lho=Number(dv.getBigUint64(r,true));break}q+=4+dv.getUint16(q+2,true)}}
+    const name=new TextDecoder('utf-8').decode(u8.subarray(p+46,p+46+nl));
+    ent.push({name,flags,method,crc,csize,usize,lho,crcKnown:true,sym:(madeBy===3&&((ext>>>16)&0xF000)===0xA000),enc:(flags&1)!==0,dir:/\/$/.test(name)});
+    p+=46+nl+el+cl}
+   cdIntact=ok&&ent.length>0}
+  if(!cdIntact){ent=[];let i=0;
+   while(ent.length<MAXE){i=u8.findIndex((v,k)=>k>=i&&v===0x50&&u8[k+1]===0x4B&&u8[k+2]===0x03&&u8[k+3]===0x04);if(i<0||i+30>u8.length)break;
+    const flags=dv.getUint16(i+6,true),method=dv.getUint16(i+8,true);
+    let crc=dv.getUint32(i+14,true),csize=dv.getUint32(i+18,true),usize=dv.getUint32(i+22,true);
+    const nl=dv.getUint16(i+26,true),el=dv.getUint16(i+28,true);
+    const name=new TextDecoder('utf-8').decode(u8.subarray(i+30,i+30+nl));
+    let crcKnown=true;const dataStart=i+30+nl+el;
+    if(flags&8){let nxt=-1;for(const sig of [[0x50,0x4B,0x03,0x04],[0x50,0x4B,0x01,0x02],[0x50,0x4B,0x05,0x06]]){
+      for(let k=dataStart;k+4<=u8.length;k++){if(u8[k]===sig[0]&&u8[k+1]===sig[1]&&u8[k+2]===sig[2]&&u8[k+3]===sig[3]){nxt=k;break}}
+      if(nxt>=0)break}
+     csize=nxt>=0?nxt-dataStart:u8.length-dataStart;usize=csize;crcKnown=false}
+    ent.push({name,flags,method,crc,csize,usize,lho:i,crcKnown,sym:false,enc:(flags&1)!==0,dir:/\/$/.test(name)});
+    i=dataStart+Math.max(csize,0)}}
+  if(!ent.length){$('#result').innerHTML='<p class="er">Nothing recoverable: no central directory and no local entry headers found. This does not look like a ZIP archive.</p>';window.__zr={none:true};return}
+  const rows=[];REC=[];let nV=0,nU=0,nP=0,nF=0,nS=0,outBytes=0,capped=false;
+  for(const e of ent){if(capped)break;
+   if(e.enc){rows.push({p:e.name,st:'skip',d:'encrypted - skipped (no password support here)'});nS++;continue}
+   if(e.dir){rows.push({p:e.name,st:'ok',d:'folder'});continue}
+   if(e.sym){rows.push({p:e.name,st:'skip',d:'symlink - skipped'});nS++;continue}
+   if(outBytes+e.usize>MAXOUT){capped=true;rows.push({p:e.name,st:'skip',d:'recovery cap reached (256 MB output) - stopped here'});nS++;continue}
+   const nl=dv.getUint16(e.lho+26,true),el=dv.getUint16(e.lho+28,true);
+   const ds=e.lho+30+nl+el;const avail=Math.max(0,Math.min(e.csize,u8.length-ds));
+   const comp=u8.subarray(ds,ds+avail);let data=new Uint8Array(0),streamErr=false;
+   if(e.method===0){data=new Uint8Array(comp)}
+   else if(e.method===8){try{const rd=new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).body.getReader();
+     const chunks=[];let gl=0;
+     for(;;){try{const {done,value}=await rd.read();if(done)break;chunks.push(value);gl+=value.length}
+      catch(x){streamErr=true;break}}
+     data=new Uint8Array(gl);let o=0;for(const c of chunks){data.set(c,o);o+=c.length}
+    }catch(x){streamErr=true}}
+   else{rows.push({p:e.name,st:'fail',d:'unsupported compression method '+e.method});nF++;continue}
+   let st,d;
+   if(streamErr&&data.length===0){st='fail';d='compressed stream unreadable from the first byte'}
+   else if(data.length===e.usize&&e.crcKnown&&crc32(data)===e.crc){st='ok';d=fmt(data.length)+' - size and CRC-32 verified'}
+   else if(data.length===e.usize&&e.crcKnown){st='un';d=fmt(data.length)+' - full size but CRC-32 mismatch: bytes may be wrong'}
+   else if(data.length===e.usize){st='un';d=fmt(data.length)+' - full size, no checksum recorded to verify against'}
+   else if(data.length>0){st='pt';d='partial: first '+fmt(data.length)+' of '+fmt(e.usize)+' recovered'+(streamErr?' - stream broke mid-entry':' - archive truncated')}
+   else{st='fail';d='no readable bytes (declared '+fmt(e.usize)+')'}
+   if(st==='ok')nV++;else if(st==='un')nU++;else if(st==='pt')nP++;else nF++;
+   if(st!=='fail'){REC.push({name:e.name,data});outBytes+=data.length}
+   rows.push({p:e.name,st,d})}
+  window.__zr={cdIntact,found:ent.length,verified:nV,unverified:nU,partial:nP,failed:nF,skipped:nS,capped,rows};
+  const full=nF===0&&nP===0&&nU===0;
+  const s=$('#summary');s.hidden=false;
+  s.innerHTML=(cdIntact?'Central directory intact: ':'<span class="wn">Central directory missing or unreadable - salvaged by scanning entry headers:</span> ')
+   +ent.length+' entr'+(ent.length>1?'ies':'y')+' found | <span class="ok">'+nV+' verified</span>'
+   +(nU?' | <span class="wn">'+nU+' unverified</span>':'')+(nP?' | <span class="wn">'+nP+' partial</span>':'')
+   +(nF?' | <span class="er">'+nF+' failed</span>':'')+(nS?' | '+nS+' skipped':'')
+   +' | coverage: '+(full?'<b class="ok">full</b>':'<b class="wn">partial</b>')+(capped?' <span class="er">(capped)</span>':'');
+  const tb=$('#rows');tb.innerHTML='';$('#wrap').hidden=false;
+  const chips={ok:['c-ok','verified'],un:['c-un','unverified'],pt:['c-pt','partial'],fail:['c-fl','failed'],skip:['c-sk','skipped']};
+  for(const r of rows){const tr=document.createElement('tr');const c=chips[r.st];
+   tr.innerHTML='<td class="path"></td><td><span class="chip '+c[0]+'">'+c[1]+'</span></td><td class="mu"></td>';
+   tr.children[0].textContent=r.p;tr.children[2].textContent=r.d;tb.append(tr)}
+  if(REC.length)$('#go').hidden=false;
+ }catch(err){$('#result').innerHTML='<p class="er">Recovery failed: '+err.message+'</p>'}}
+$('#go').onclick=async()=>{const go=$('#go');go.disabled=true;
+ try{const JSZip=await window.AITV.jszip();const z=new JSZip();const seen={};
+  for(const r of REC){let out=canon(r.name)||'recovered-entry';
+   if(seen[out]){const m=out.match(/^(.*?)(\.[^./]*)?$/);let k=seen[out]+1;seen[out]=k;out=(m[1]||out)+' ('+k+')'+(m[2]||'')}else seen[out]=1;
+   z.file(out,r.data,{createFolders:false})}
+  const blob=await z.generateAsync({type:'blob',compression:'STORE'});window.__lastBlob=blob;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='recovered.zip';a.click();
+  $('#result').innerHTML='<p class="ok">Wrote '+REC.length+' recovered entries to recovered.zip.</p>';
+  window.__zrDone={count:REC.length};
+ }catch(err){$('#result').innerHTML='<p class="er">Repack failed: '+err.message+'</p>'}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
