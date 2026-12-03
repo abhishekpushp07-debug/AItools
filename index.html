@@ -23,7 +23,7 @@ pre{background:#10131a;padding:10px;border-radius:8px;white-space:pre-wrap;word-
 .fav{float:right;cursor:pointer;font-size:18px;line-height:1;padding:2px 4px;color:var(--mu);user-select:none}.fav.on{color:#f5b301}
 #sc{margin:6px 0}#sc .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:13px}#sc .chips b{color:var(--mu);font-weight:600}#sc .chips a,#sc .chips button.chip{background:var(--card);color:var(--tx);border:1px solid #2a2f3b;border-radius:999px;padding:3px 10px;text-decoration:none;font-size:13px}
 [data-theme=light] #sc .chips a,[data-theme=light] #sc .chips button.chip{border-color:#c9cedb;color:var(--tx);background:#fff}
-#themebtn{position:absolute;top:12px;right:14px;background:var(--card);color:var(--tx);border:1px solid #2a2f3b;padding:6px 10px}
+#langsel{position:absolute;top:12px;left:14px;padding:6px 8px}#themebtn{position:absolute;top:12px;right:14px;background:var(--card);color:var(--tx);border:1px solid #2a2f3b;padding:6px 10px}
 #pal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:50}#pal.on{display:flex}
 #palbox{width:min(560px,92vw);background:var(--card);border-radius:12px;padding:10px;border:1px solid #2a2f3b}#palbox input{width:100%;padding:12px}
 #pall{list-style:none;margin:8px 0 0;padding:0;max-height:50vh;overflow:auto}#pall li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}#pall li small{color:var(--mu)}#pall li.sel{background:var(--ac);color:#fff}#pall li.sel small{color:#eee}
@@ -134,11 +134,12 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{const f=e.target.closest&&e.target.closest(".fav");if(f&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();toggleFav(f.dataset.fav);draw();const n=document.querySelector('.fav[data-fav="'+f.dataset.fav+'"]');if(n)n.focus()}},true);
 // palette
 let sel=0,shown=[];
-function rank(q){const w=q.toLowerCase().trim().split(/\s+/).filter(Boolean);const out=[];
-  tools.forEach((t,i)=>{const hay=(t.name+" "+t.desc+" "+t.cat).toLowerCase();if(!w.every(x=>hay.includes(x)))return;
-    const n=t.name.toLowerCase();const s=n.startsWith(w[0]||"")?0:n.includes(w[0]||"")?1:2;out.push([s,i,t])});
+const L10=()=>window.__l10||{alt:()=>"",name:t=>t.name,cat:c=>c,ui:()=>"No match"};
+function rank(q){const w=q.toLowerCase().trim().split(/\s+/).filter(Boolean);const out=[];const l=L10();
+  tools.forEach((t,i)=>{const alt=l.alt(t);const hay=(t.name+" "+alt+" "+t.desc+" "+t.cat).toLowerCase();if(!w.every(x=>hay.includes(x)))return;
+    const n=t.name.toLowerCase(),na=alt.toLowerCase();const f=w[0]||"";const s=(n.startsWith(f)||na.startsWith(f))?0:(n.includes(f)||na.includes(f))?1:2;out.push([s,i,t])});
   out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return out.slice(0,8).map(x=>x[2])}
-function paint(){const L=$("#pall");L.innerHTML=shown.map((t,i)=>'<li role="option" data-i="'+i+'" class="'+(i===sel?"sel":"")+'" aria-selected="'+(i===sel)+'"><span>'+esc(t.name)+'</span><small>'+esc(t.cat)+'</small></li>').join("")||'<li><small>No match</small></li>'}
+function paint(){const L=$("#pall");L.innerHTML=shown.map((t,i)=>'<li role="option" data-i="'+i+'" class="'+(i===sel?"sel":"")+'" aria-selected="'+(i===sel)+'"><span>'+esc(L10().name(t))+'</span><small>'+esc(L10().cat(t.cat))+'</small></li>').join("")||'<li><small>'+esc(L10().ui("nomatch"))+'</small></li>'}
 function popen(){$("#pal").classList.add("on");$("#pali").value="";shown=rank("");sel=0;paint();$("#pali").focus()}
 function pclose(){$("#pal").classList.remove("on")}
 function go(t){if(!t)return;pclose();pushRecent(t.id);if(t.href)location.href=t.href;else open(t.id)}
@@ -151,7 +152,52 @@ $("#pali").addEventListener("keydown",e=>{
 $("#pall").addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)go(shown[+li.dataset.i])});
 $("#pal").addEventListener("click",e=>{if(e.target.id==="pal")pclose()});
 addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#pal").classList.contains("on")?pclose():popen()}});
-window.__ix={rank:q=>rank(q).map(t=>t.id),getFav:()=>fav.slice(),getRecent:()=>rec.slice()};
+window.__ix={repaint:()=>{if($("#pal").classList.contains("on")){shown=rank($("#pali").value);sel=0;paint()}},rank:q=>rank(q).map(t=>t.id),getFav:()=>fav.slice(),getRecent:()=>rec.slice()};
+draw();
+})();
+</script>
+<script src="lib/i18n.js"></script>
+<script id="i18n-ui">
+(function(){
+"use strict";
+const I=window.I18N;if(!I)return;
+const SUP=I.langs.map(x=>x[0]);
+let lang=(function(){try{const v=JSON.parse(localStorage.getItem("aitools.lang"));if(SUP.includes(v))return v}catch(e){}
+  const n=(navigator.languages&&navigator.languages[0]||navigator.language||"en").slice(0,2).toLowerCase();return SUP.includes(n)?n:"en"})();
+const U=k=>(I.ui[lang]||I.ui.en)[k]||I.ui.en[k];
+const trName=t=>lang==="en"?t.en:((I.names[lang]||{})[t.en]||t.en);
+const trCat=c=>c==="All"?U("all"):(lang==="en"?c:((I.cats[lang]||{})[c]||c));
+tools.forEach(t=>{t.en=t.name});
+window.__l10={alt:t=>lang==="en"?"":trName(t),name:t=>trName(t),cat:c=>trCat(c),ui:k=>U(k)};
+const sel=document.createElement("select");sel.id="langsel";sel.setAttribute("aria-label","Language");
+sel.innerHTML=I.langs.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("");sel.value=lang;
+document.querySelector("header").prepend(sel);
+const prevDraw=draw;
+draw=function(){
+  if(lang!=="en")tools.forEach(t=>{t.name=t.en+" "+trName(t)});
+  try{prevDraw()}finally{tools.forEach(t=>{t.name=t.en})}
+  localize()};
+const favWords=SUP.map(l=>I.ui[l].fav);
+function localize(){
+  document.documentElement.lang=lang;document.documentElement.dir=I.rtl.includes(lang)?"rtl":"ltr";
+  const p=document.querySelector("header p.s");if(p)p.textContent=U("sub");
+  $("#q").placeholder=U("ph");$("#pali").placeholder=U("palph");
+  sel.setAttribute("aria-label",U("lang"));
+  const tb=$("#themebtn");const lt=document.documentElement.getAttribute("data-theme")==="light";tb.textContent=lt?U("dark"):U("light");tb.setAttribute("aria-label",U("themearia"));
+  $("#pal").setAttribute("aria-label",U("palaria"));
+  document.querySelectorAll("#cats button[data-c]").forEach(b=>{b.firstChild.nodeValue=trCat(b.dataset.c)+" "});
+  const m=/^(\d+) of (\d+) tools$/.exec($("#count").textContent);if(m)$("#count").textContent=U("count").replace("{n}",m[1]).replace("{m}",m[2]);
+  document.querySelectorAll("#grid .card").forEach(c=>{const t=tools.find(x=>x.id===c.dataset.id);if(!t)return;
+    const b=c.querySelector("b");if(b)b.textContent=trName(t);const sm=c.querySelectorAll("small");if(sm[0])sm[0].textContent=trCat(t.cat);
+    const f=c.querySelector(".fav");if(f)f.setAttribute("aria-label",(f.classList.contains("on")?U("favrem"):U("favadd"))+trName(t))});
+  const em=document.querySelector("#grid p.s");if(em)em.textContent=U("none");
+  document.querySelectorAll("#sc .chips").forEach(ch=>{const lb=ch.querySelector("b");if(lb)lb.textContent=(lb.dataset.k||(lb.dataset.k=(lb.textContent==="Favorites"?"fav":"rec")))==="fav"?U("fav"):U("rec");
+    ch.querySelectorAll("[data-chip]").forEach(a=>{const t=tools.find(x=>x.id===a.dataset.chip);if(t)a.textContent=trName(t)})});
+  if(window.__ix&&window.__ix.repaint)window.__ix.repaint()}
+$("#q").oninput=draw;
+sel.addEventListener("change",()=>{lang=sel.value;try{localStorage.setItem("aitools.lang",JSON.stringify(lang))}catch(e){}draw()});
+$("#themebtn").addEventListener("click",()=>setTimeout(localize,0));
+window.__i18n={lang:()=>lang};
 draw();
 })();
 </script>
