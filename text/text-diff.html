@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Text Diff - Compare Two Texts Line by Line | AItools</title>
+<meta name="description" content="Compare two texts or files line by line. Added, removed and unchanged lines, highlighted changes inside a line, ignore case or whitespace, copy a unified diff. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/text-diff.html"><meta property="og:title" content="Text Diff | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/text-diff.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Text Diff","description":"Compare two texts line by line in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/text-diff.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}textarea{width:100%;min-height:180px;font:13px ui-monospace,monospace;resize:vertical;white-space:pre;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
+#res{overflow-x:auto;background:var(--card);border-radius:12px;padding:6px 0}
+.ln{display:flex;font:13px ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}.ln i{flex:none;width:44px;text-align:right;padding-right:8px;color:var(--mu);font-style:normal;user-select:none}.ln b{flex:none;width:18px;font-weight:400;user-select:none}.ln span{flex:1;padding-right:8px}
+.add{background:#12301d}.del{background:#3a1a1f}.add mark{background:#1f6b3a;color:inherit}.del mark{background:#8a2a36;color:inherit}
+.tag{display:inline-block;background:#232733;border-radius:4px;padding:1px 6px;margin-right:6px;font-size:12px}.ok{color:var(--ok)}
+@media(max-width:700px){main{padding:12px}.two{grid-template-columns:1fr}.ln i{width:34px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Text Diff</h1>
+<p class="mu">Compare two texts line by line. Runs in your browser; your text never leaves your device.</p>
+<div class="two"><div><label for="a"><b>Original</b></label><textarea id="a" spellcheck="false"></textarea><input type="file" id="fa" aria-label="Load original from file"></div>
+<div><label for="b"><b>Changed</b></label><textarea id="b" spellcheck="false"></textarea><input type="file" id="fb" aria-label="Load changed from file"></div></div>
+<div class="row"><label><input type="checkbox" id="ic"> Ignore case</label><label><input type="checkbox" id="iw"> Ignore whitespace</label><label><input type="checkbox" id="ctx" checked> Collapse unchanged lines</label>
+<button id="sw">Swap</button><button id="cu">Copy unified diff</button></div>
+<div id="stats" class="card" role="status" aria-live="polite">Paste two texts to compare.</div>
+<div id="res" aria-label="Diff result"></div>
+<footer class="mu"><p>Related: <a href="../dev/json-studio.html">JSON Studio</a> &middot; <a href="../pdf/pdf-compare.html">Compare PDFs</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const CAP=40e6;
+function split(t){if(t==="")return [];const l=t.split(/\r\n|\r|\n/);if(l.length&&l[l.length-1]==="")l.pop();return l}
+function norm(s,o){if(o.iw)s=s.replace(/\s+/g,"");if(o.ic)s=s.toLowerCase();return s}
+// Returns ops [{t:'=',i,j}|{t:'-',i}|{t:'+',j}] or null if too large
+function diff(A,B,o){
+  o=o||{};const a=A.map(s=>norm(s,o)),b=B.map(s=>norm(s,o));
+  let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+  let s=0;while(s<a.length-p&&s<b.length-p&&a[a.length-1-s]===b[b.length-1-s])s++;
+  const n=a.length-p-s,m=b.length-p-s;
+  if((n+1)*(m+1)>CAP)return null;
+  const ops=[];for(let k=0;k<p;k++)ops.push({t:"=",i:k,j:k});
+  const W=m+1,L=new Uint32Array((n+1)*W);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    L[i*W+j]=a[p+i]===b[p+j]?L[(i+1)*W+j+1]+1:Math.max(L[(i+1)*W+j],L[i*W+j+1]);
+  let i=0,j=0;
+  while(i<n&&j<m){
+    if(a[p+i]===b[p+j]){ops.push({t:"=",i:p+i,j:p+j});i++;j++}
+    else if(L[(i+1)*W+j]>=L[i*W+j+1]){ops.push({t:"-",i:p+i});i++}
+    else{ops.push({t:"+",j:p+j});j++}
+  }
+  while(i<n){ops.push({t:"-",i:p+i});i++}
+  while(j<m){ops.push({t:"+",j:p+j});j++}
+  for(let k=0;k<s;k++)ops.push({t:"=",i:a.length-s+k,j:b.length-s+k});
+  return ops;
+}
+function unified(A,B,ops,ctx){
+  ctx=ctx===undefined?3:ctx;const out=["--- original","+++ changed"];
+  const idx=[];ops.forEach((x,k)=>{if(x.t!=="=")idx.push(k)});
+  if(!idx.length)return out.join("\n")+"\n";
+  // group hunks
+  const hunks=[];let st=Math.max(0,idx[0]-ctx),en=Math.min(ops.length-1,idx[0]+ctx);
+  for(let q=1;q<idx.length;q++){const s2=Math.max(0,idx[q]-ctx),e2=Math.min(ops.length-1,idx[q]+ctx);
+    if(s2<=en+1)en=e2;else{hunks.push([st,en]);st=s2;en=e2}}
+  hunks.push([st,en]);
+  for(const [h0,h1] of hunks){
+    let ai=null,bj=null,ac=0,bc=0;const body=[];
+    for(let k=h0;k<=h1;k++){const x=ops[k];
+      if(x.t!=="+"){if(ai===null)ai=x.i;ac++}
+      if(x.t!=="-"){if(bj===null)bj=x.j;bc++}
+      body.push((x.t==="="?" ":x.t)+(x.t==="+"?B[x.j]:A[x.i]));}
+    // start positions for empty sides: use previous position
+    if(ai===null)ai=(ops.slice(0,h0).filter(x=>x.t!=="+").length);else ai=ai;
+    if(bj===null)bj=(ops.slice(0,h0).filter(x=>x.t!=="-").length);else bj=bj;
+    const as=ac===0?ai:ai+1,bs=bc===0?bj:bj+1;
+    out.push("@@ -"+as+","+ac+" +"+bs+","+bc+" @@");out.push(...body);
+  }
+  return out.join("\n")+"\n";
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function inner(x,y){ // highlight differing middle of two lines
+  let p=0;while(p<x.length&&p<y.length&&x[p]===y[p])p++;
+  let s=0;while(s<x.length-p&&s<y.length-p&&x[x.length-1-s]===y[y.length-1-s])s++;
+  const f=(t)=>esc(t.slice(0,p))+(t.length-p-s>0?"<mark>"+esc(t.slice(p,t.length-s))+"</mark>":"")+esc(t.slice(t.length-s));
+  return [f(x),f(y)]}
+let last=null;
+function render(){
+  const A=split($("a").value),B=split($("b").value);
+  const o={ic:$("ic").checked,iw:$("iw").checked};
+  const res=$("res");res.textContent="";last=null;
+  if(!A.length&&!B.length){$("stats").textContent="Paste two texts to compare.";return}
+  const ops=diff(A,B,o);
+  if(!ops){$("stats").textContent="These texts are too large to compare line by line here (limit about 6000 x 6000 changed lines).";return}
+  last={A,B,ops};
+  const ad=ops.filter(x=>x.t==="+").length,rm=ops.filter(x=>x.t==="-").length,eq=ops.length-ad-rm;
+  $("stats").innerHTML=(ad+rm===0?'<span class="ok">Identical'+(o.ic||o.iw?" under the selected options":"")+'.</span> ':"")+'<span class="tag" id="sa">+'+ad+' added</span><span class="tag" id="sr">-'+rm+' removed</span><span class="tag" id="se">'+eq+' unchanged</span>';
+  const frag=document.createDocumentFragment();
+  const keep=new Array(ops.length).fill(!$("ctx").checked);
+  if($("ctx").checked)ops.forEach((x,k)=>{if(x.t!=="="){for(let d=-3;d<=3;d++)if(k+d>=0&&k+d<ops.length)keep[k+d]=true}});
+  let k=0;
+  while(k<ops.length){
+    if(!keep[k]){let e=k;while(e<ops.length&&!keep[e])e++;
+      const d=document.createElement("div");d.className="ln mu";d.dataset.fold=e-k;d.innerHTML="<i></i><b></b><span>... "+(e-k)+" unchanged line"+(e-k>1?"s":"")+"</span>";frag.appendChild(d);k=e;continue}
+    const x=ops[k];
+    // pair a run of - followed by + for inline highlight
+    if(x.t==="-"){let e=k;while(e<ops.length&&ops[e].t==="-")e++;let f=e;while(f<ops.length&&ops[f].t==="+")f++;
+      const nd=e-k,na=f-e,pairs=Math.min(nd,na);
+      for(let q=0;q<nd;q++){let h=esc(A[ops[k+q].i]);if(q<pairs)h=inner(A[ops[k+q].i],B[ops[e+q].j])[0];frag.appendChild(line("del",ops[k+q].i+1,"","-",h))}
+      for(let q=0;q<na;q++){let h=esc(B[ops[e+q].j]);if(q<pairs)h=inner(A[ops[k+q].i],B[ops[e+q].j])[1];frag.appendChild(line("add","",ops[e+q].j+1,"+",h))}
+      k=f;continue}
+    if(x.t==="+"){frag.appendChild(line("add","",x.j+1,"+",esc(B[x.j])));k++;continue}
+    frag.appendChild(line("eq",x.i+1,x.j+1," ",esc(A[x.i])));k++;
+  }
+  res.appendChild(frag);
+}
+function line(c,a,b,m,h){const d=document.createElement("div");d.className="ln "+c;d.innerHTML="<i>"+(c==="add"?b:a)+"</i><b>"+m+"</b><span>"+(h===""?" ":h)+"</span>";return d}
+["a","b"].forEach(id=>$(id).addEventListener("input",render));["ic","iw","ctx"].forEach(id=>$(id).onchange=render);
+$("sw").onclick=()=>{const t=$("a").value;$("a").value=$("b").value;$("b").value=t;render()};
+$("cu").onclick=async()=>{if(!last)return;const u=unified(last.A,last.B,last.ops,3);try{await navigator.clipboard.writeText(u)}catch(e){}$("cu").textContent="Copied";setTimeout(()=>$("cu").textContent="Copy unified diff",1200)};
+function rd(f,t){const r=new FileReader();r.onload=()=>{$(t).value=String(r.result);render()};r.readAsText(f)}
+$("fa").onchange=e=>e.target.files[0]&&rd(e.target.files[0],"a");$("fb").onchange=e=>e.target.files[0]&&rd(e.target.files[0],"b");
+window.__textDiff={diff,unified,split};
+})();
+</script></body></html>
