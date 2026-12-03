@@ -1,0 +1,368 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DXF Measure 2D - Distances, Radii, Angles and Areas | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+#stage{background:#000;border-radius:12px;margin:8px 0;overflow:hidden;touch-action:none}
+#stage svg{display:block;width:100%;height:480px;cursor:crosshair}
+#bar{margin:8px 0}#bar button{margin:0 6px 6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}
+.kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>DXF Measure 2D</h1>
+<p class="mu">Measure a DXF drawing in its own declared units. Distances and angles are taken between snapped points (entity endpoints, vertices, segment midpoints, arc and circle centers, arc endpoints, ellipse axis endpoints, point entities and text anchors); radii from circles, arcs and bulge segments; areas from circles, full ellipses and closed polylines, including exact circular-segment corrections for bulged edges. All values are computed analytically from the geometry at full precision - not from pixels - and non-uniformly scaled block inserts are flagged when their curves had to be approximated. Angles are reported in degrees inside the smaller sweep between the two picked directions. Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose DXF drawing">Drop a .dxf file here or click to choose<input id="file" type="file" accept=".dxf" hidden></div>
+<div id="bar" hidden>
+<button data-m="dist">Distance</button><button data-m="radius">Radius</button><button data-m="angle">Angle</button><button data-m="area">Area</button><button id="clear">Clear</button>
+<span class="mu" id="hint"></span></div>
+<div id="info" class="card kv" hidden></div>
+<div id="stage" hidden></div>
+<div id="meas" class="card" hidden><b class="mu">Measurements</b><table><tbody id="mrows"></tbody></table></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector('#'+s);
+const ACI=[255,255,255,255,0,0,255,255,0,0,255,0,0,255,255,0,0,255,255,0,255,255,255,255,128,128,128,192,192,192,255,0,0,255,127,127,165,0,0,165,82,82,127,0,0,127,63,63,76,0,0,76,38,38,38,0,0,38,19,19,255,63,0,255,159,127,165,41,0,165,103,82,127,31,0,127,79,63,76,19,0,76,47,38,38,9,0,38,28,19,255,127,0,255,191,127,165,82,0,165,124,82,127,63,0,127,95,63,76,38,0,76,57,38,38,19,0,38,28,19,255,191,0,255,223,127,165,124,0,165,145,82,127,95,0,127,111,63,76,57,0,76,66,38,38,28,0,38,33,19,255,255,0,255,255,127,165,165,0,165,165,82,127,127,0,127,127,63,76,76,0,76,76,38,38,38,0,38,38,19,191,255,0,223,255,127,124,165,0,145,165,82,95,127,0,111,127,63,57,76,0,66,76,38,28,38,0,33,38,19,127,255,0,191,255,127,82,165,0,124,165,82,63,127,0,95,127,63,38,76,0,57,76,38,19,38,0,28,38,19,63,255,0,159,255,127,41,165,0,103,165,82,31,127,0,79,127,63,19,76,0,47,76,38,9,38,0,23,38,19,0,255,0,125,255,127,0,165,0,82,165,82,0,127,0,63,127,63,0,76,0,38,76,38,0,38,0,19,38,19,0,255,63,127,255,159,0,165,41,82,165,103,0,127,31,63,127,79,0,76,19,38,76,47,0,38,9,19,88,23,0,255,127,127,255,191,0,165,82,82,165,124,0,127,63,63,127,95,0,76,38,38,76,57,0,38,19,19,88,28,0,255,191,127,255,223,0,165,124,82,165,145,0,127,95,63,127,111,0,76,57,38,76,66,0,38,28,19,88,88,0,255,255,127,255,255,0,165,165,82,165,165,0,127,127,63,127,127,0,76,76,38,76,76,0,38,38,19,88,88,0,191,255,127,223,255,0,124,165,82,145,165,0,95,127,63,111,217,0,57,76,38,66,126,0,28,38,19,88,88,0,127,255,127,191,255,0,82,165,82,124,165,0,63,127,63,95,127,0,38,76,38,57,126,0,19,38,19,28,88,0,63,255,127,159,255,0,41,165,82,103,165,0,31,127,63,79,127,0,19,76,38,47,126,0,9,38,19,23,88,0,0,255,127,127,255,0,0,165,82,82,165,0,0,127,63,63,127,0,0,76,38,38,126,0,0,38,19,19,88,63,0,255,159,127,255,41,0,165,103,82,165,31,0,127,79,63,127,19,0,76,47,38,126,9,0,38,23,19,88,127,0,255,191,127,255,165,0,82,124,82,165,63,0,127,95,63,127,38,0,76,57,38,126,19,0,38,28,19,88,191,0,255,223,127,255,124,0,165,142,82,165,95,0,127,111,63,127,57,0,76,66,38,76,28,0,38,88,19,88,255,0,255,255,127,255,165,0,165,165,82,165,127,0,127,127,63,127,76,0,76,76,38,76,38,0,38,88,19,88,255,0,191,255,127,223,165,0,124,165,82,145,127,0,95,127,63,111,76,0,57,76,38,66,38,0,28,88,19,88,255,0,127,255,127,191,165,0,82,165,82,124,127,0,63,127,63,95,76,0,38,76,38,57,38,0,19,88,19,28,255,0,63,255,127,159,165,0,41,165,82,103,127,0,31,127,63,79,76,0,19,76,38,47,38,0,9,88,19,23,0,0,0,101,101,101,102,102,102,153,153,153,204,204,204,255,255,255];
+const aciRGB=i=>{i=Math.abs(i)|0;if(i<1||i>255)return[255,255,255];return[ACI[i*3],ACI[i*3+1],ACI[i*3+2]]};
+const css=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')';
+const UNITS={0:'unitless (not declared)',1:'inches',2:'feet',3:'miles',4:'millimeters',5:'centimeters',6:'meters',7:'kilometers',8:'microinches',9:'mils',10:'yards',11:'angstroms',12:'nanometers',13:'microns',14:'decimeters',15:'decameters',16:'hectometers',17:'gigameters',18:'astronomical units',19:'light years',20:'parsecs',21:'US survey feet',22:'US survey inches',23:'US survey yards',24:'US survey miles'};
+const ACADVER={AC1006:'R10',AC1009:'R11/R12',AC1012:'R13',AC1014:'R14',AC1015:'R2000',AC1018:'R2004',AC1021:'R2007',AC1024:'R2010',AC1027:'R2013',AC1032:'R2018'};
+// ---- core parser (same as DXF Preview/Inspect) ----
+function tokenize(text){const lines=text.split(/\r\n|\r|\n/);const tags=[];
+ for(let i=0;i+1<lines.length;i+=2){const code=parseInt(lines[i].trim(),10);if(!isNaN(code))tags.push([code,lines[i+1]])}
+ return tags}
+function sections(tags){const out={};let i=0;
+ while(i<tags.length){
+  if(tags[i][0]===0&&tags[i][1]==='SECTION'&&i+1<tags.length){const name=tags[i+1][1];i+=2;const body=[];
+   while(i<tags.length&&!(tags[i][0]===0&&tags[i][1]==='ENDSEC'))body.push(tags[i++]);
+   i++;out[name]=body}else i++}
+ return out}
+function splitEntities(tags){const out=[];let cur=null;
+ for(const t of tags){if(t[0]===0){if(cur)out.push(cur);cur=[t]}else if(cur)cur.push(t)}
+ if(cur)out.push(cur);return out}
+function attr(tags){const m={};for(const[c,v]of tags){(m[c]=m[c]||[]).push(v)}return m}
+const F=(m,c,d)=>m[c]!==undefined?parseFloat(m[c][0]):d;
+const S=(m,c,d)=>m[c]!==undefined?m[c][0]:d;
+const TIDENT=[1,0,0,1,0,0];
+function tmul(t,u){return[t[0]*u[0]+t[2]*u[1],t[1]*u[0]+t[3]*u[1],t[0]*u[2]+t[2]*u[3],t[1]*u[2]+t[3]*u[3],t[0]*u[4]+t[2]*u[5]+t[4],t[1]*u[4]+t[3]*u[5]+t[5]]}
+const tpt=(t,x,y)=>[t[0]*x+t[2]*y+t[4],t[1]*x+t[3]*y+t[5]];
+function arcPts(cx,cy,r,a1,a2,ccw=true){
+ let sweep=((a2-a1)%360+360)%360;if(sweep===0)sweep=360;
+ if(!ccw)sweep=sweep-360;
+ const n=Math.max(8,Math.ceil(Math.abs(sweep)/4));const pts=[];
+ for(let i=0;i<=n;i++){const a=(a1+sweep*i/n)*Math.PI/180;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
+ return pts}
+function arcBBox(cx,cy,r,a1,a2,bb,ccw=true){
+ let sweep=((a2-a1)%360+360)%360;if(sweep===0)sweep=360;if(!ccw)sweep-=360;
+ bb(cx+r*Math.cos(a1*Math.PI/180),cy+r*Math.sin(a1*Math.PI/180));
+ bb(cx+r*Math.cos(a2*Math.PI/180),cy+r*Math.sin(a2*Math.PI/180));
+ for(const g of[0,90,180,270]){let d=((g-a1)%360+360)%360;if(sweep>0&&d<=sweep||sweep<0&&d-360>=sweep)bb(cx+r*Math.cos(g*Math.PI/180),cy+r*Math.sin(g*Math.PI/180))}}
+function bulgeArc(p1,p2,b){
+ const dx=p2[0]-p1[0],dy=p2[1]-p1[1],d=Math.hypot(dx,dy);
+ if(d===0)return null;
+ const theta=4*Math.atan(Math.abs(b));
+ const r=(d/2)/Math.sin(theta/2);
+ const apo=(d/2)/Math.tan(theta/2);
+ const ux=dx/d,uy=dy/d,mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+ let cx,cy,ccw;
+ if(b>0){cx=mx-uy*apo;cy=my+ux*apo;ccw=true}else{cx=mx+uy*apo;cy=my-ux*apo;ccw=false}
+ const a1=Math.atan2(p1[1]-cy,p1[0]-cx)*180/Math.PI,a2=Math.atan2(p2[1]-cy,p2[0]-cx)*180/Math.PI;
+ return{cx,cy,r,a1,a2,ccw,theta:theta*180/Math.PI}}
+// ---- geometry build: entity-level shapes ----
+function parseHeader(tags){const h={};for(let i=0;i<tags.length;i++){
+ if(tags[i][0]===9){const name=tags[i][1];const vals=[];let j=i+1;
+  while(j<tags.length&&tags[j][0]!==9){vals.push(tags[j]);j++}
+  h[name]=vals;i=j-1}}
+ return h}
+const hval=(h,n)=>h[n]&&h[n].length?h[n][0][1]:undefined;
+function parseLayers(tables){const layers={};if(!tables)return layers;
+ const tabs=splitEntities(tables);let inL=false;
+ for(const tab of tabs){
+  if(tab[0][1]==='TABLE'){inL=S(attr(tab),2,'')==='LAYER';continue}
+  if(tab[0][1]==='ENDTAB'){inL=false;continue}
+  if(inL&&tab[0][1]==='LAYER'){const m=attr(tab);const name=S(m,2,'');if(name)layers[name]={name,aci:F(m,62,7)}}}
+ return layers}
+function parseBlocks(tags){const blocks={};if(!tags)return blocks;
+ const ents=splitEntities(tags);let i=0;
+ while(i<ents.length){const e=ents[i],m=attr(e);
+  if(e[0][1]==='BLOCK'){const name=S(m,2,''),bx=F(m,10,0),by=F(m,20,0);const body=[];
+   i++;while(i<ents.length&&ents[i][0][1]!=='ENDBLK'){body.push(ents[i]);i++}
+   if(name)blocks[name]={base:[bx,by],body}}
+  i++}
+ return blocks}
+function entityColor(m,ctx,inherited){
+ let aci=m[62]!==undefined?parseInt(m[62][0],10):256;
+ if(aci===0)return inherited||[255,255,255];
+ if(aci===256){const L=ctx.layers[S(m,8,'0')];return aciRGB(L?L.aci:7)}
+ return aciRGB(aci)}
+function processShapes(ents,ctx,t,inherited,depth,approx){
+ let i=0;
+ while(i<ents.length){const e=ents[i],type=e[0][1],m=attr(e);
+  const col=()=>entityColor(m,ctx,inherited);
+  if(type==='LINE')ctx.shapes.push({kind:'line',a:tpt(t,F(m,10,0),F(m,20,0)),b:tpt(t,F(m,11,0),F(m,21,0)),color:col()});
+  else if(type==='CIRCLE'){const c=tpt(t,F(m,10,0),F(m,20,0));const s=Math.sqrt(Math.abs(t[0]*t[3]-t[1]*t[2]))||1;
+   ctx.shapes.push({kind:'circle',c,r:F(m,40,0)*s,color:col()})}
+  else if(type==='ARC'){const c=tpt(t,F(m,10,0),F(m,20,0));const s1=Math.hypot(t[0],t[1]),s2=Math.hypot(t[2],t[3]);
+   if(Math.abs(s1-s2)>1e-6*s1){approx.flag=true;
+    ctx.shapes.push({kind:'poly',verts:arcPts(0,0,F(m,40,0),F(m,50,0),F(m,51,0)).map(p=>{const q=tpt(t,p[0]+F(m,10,0),p[1]+F(m,20,0));return[q[0],q[1],0]}),closed:false,color:col()})}
+   else{const rot=Math.atan2(t[1],t[0])*180/Math.PI;
+    ctx.shapes.push({kind:'arc',c,r:F(m,40,0)*s1,a1:F(m,50,0)+rot,a2:F(m,51,0)+rot,ccw:true,color:col()})}}
+  else if(type==='LWPOLYLINE'||type==='POLYLINE'){
+   let verts=[],closed=false;
+   if(type==='LWPOLYLINE'){closed=(F(m,70,0)&1)===1;
+    const xs=m[10]||[],ys=m[20]||[],bs=m[42]||[];
+    for(let k=0;k<xs.length;k++)verts.push([parseFloat(xs[k]),parseFloat(ys[k]!==undefined?ys[k]:0),bs[k]!==undefined?parseFloat(bs[k]):0])}
+   else{closed=(F(m,70,0)&1)===1;i++;
+    while(i<ents.length&&ents[i][0][1]==='VERTEX'){const vm=attr(ents[i]);verts.push([F(vm,10,0),F(vm,20,0),F(vm,42,0)]);i++}
+    if(i<ents.length&&ents[i][0][1]==='SEQEND')i++;i--}
+   // transform; bulge survives rotation+uniform scale; flip sign under mirror; sample under non-uniform
+   const s1=Math.hypot(t[0],t[1]),s2=Math.hypot(t[2],t[3]),det=t[0]*t[3]-t[1]*t[2];
+   if(Math.abs(s1-s2)>1e-6*s1&&verts.some(v=>Math.abs(v[2])>1e-12)){approx.flag=true;
+    // flatten bulged segments then transform
+    const flat=[];
+    for(let k=0;k<verts.length;k++){const v=verts[k];
+     if(k<verts.length-1&&Math.abs(v[2])>1e-12){const a=bulgeArc([v[0],v[1]],[verts[k+1][0],verts[k+1][1]],v[2]);
+      if(a){for(const p of arcPts(a.cx,a.cy,a.r,a.a1,a.a2,a.ccw))flat.push([p[0],p[1],0])}else flat.push([v[0],v[1],0])}
+     else if(k===verts.length-1&&flat.length)flat.push([v[0],v[1],0]);
+     else if(Math.abs(v[2])<=1e-12)flat.push([v[0],v[1],0])}
+    verts=flat.map(v=>{const q=tpt(t,v[0],v[1]);return[q[0],q[1],0]})}
+   else{verts=verts.map(v=>{const q=tpt(t,v[0],v[1]);return[q[0],q[1],det<0?-v[2]:v[2]]})}
+   ctx.shapes.push({kind:'poly',verts,closed,color:col()})}
+  else if(type==='ELLIPSE'){const c=tpt(t,F(m,10,0),F(m,20,0));
+   const U=[t[0]*F(m,11,0)+t[2]*F(m,21,0),t[1]*F(m,11,0)+t[3]*F(m,21,0)];const ratio=F(m,40,1);const V=[-U[1]*ratio,U[0]*ratio];
+   const a1=F(m,41,0),a2=F(m,42,Math.PI*2);
+   ctx.shapes.push({kind:'ellipse',c,U,V,full:Math.abs(a2-a1-Math.PI*2)<1e-6||Math.abs(a2-a1)<1e-9,a1,a2,color:col()})}
+  else if(type==='POINT')ctx.shapes.push({kind:'point',p:tpt(t,F(m,10,0),F(m,20,0)),color:col()});
+  else if(type==='TEXT'||type==='MTEXT')ctx.shapes.push({kind:'text',p:tpt(t,F(m,10,0),F(m,20,0)),h:F(m,40,2.5)||2.5,str:(m[1]||[]).join('').replace(/\\[A-Za-z][^;]*;/g,'').replace(/[{}]/g,''),color:col()});
+  else if(type==='SOLID'||type==='3DFACE'){const pts=[[10,20],[11,21],[12,22],[13,23]].map(([xc,yc])=>tpt(t,F(m,xc,0),F(m,yc,0)));
+   ctx.shapes.push({kind:'poly',verts:pts.map(p=>[p[0],p[1],0]),closed:true,color:col()})}
+  else if(type==='INSERT'){const name=S(m,2,'');const blk=ctx.blocks[name];
+   if(blk&&depth<8){const x=F(m,10,0),y=F(m,20,0),sx=F(m,41,1),sy=F(m,42,1),rot=F(m,50,0)*Math.PI/180;
+    const co=Math.cos(rot),si=Math.sin(rot);
+    const lt=[sx*co,sx*si,-sy*si,sy*co,x-blk.base[0]*(sx*co)+blk.base[1]*(sy*si),y-blk.base[0]*(sx*si)-blk.base[1]*(sy*co)];
+    processShapes(blk.body,ctx,tmul(t,lt),col(),depth+1,approx)}}
+  i++}}
+// ---- analytic measures ----
+function shapeSnapPoints(sh){const out=[];
+ const add=(x,y,kind)=>out.push([x,y,kind]);
+ for(const s of sh){
+  if(s.kind==='line'){add(s.a[0],s.a[1],'endpoint');add(s.b[0],s.b[1],'endpoint');add((s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2,'midpoint')}
+  else if(s.kind==='poly'){const n=s.verts.length;
+   for(let k=0;k<n;k++){const v=s.verts[k];add(v[0],v[1],'vertex');
+    if(k<n-1){const w=s.verts[k+1];
+     if(Math.abs(v[2])<1e-12)add((v[0]+w[0])/2,(v[1]+w[1])/2,'midpoint');
+     else{const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);if(a){add(a.cx,a.cy,'center')}}}
+    else if(s.closed&&Math.abs(v[2])>1e-12){const a=bulgeArc([v[0],v[1]],[s.verts[0][0],s.verts[0][1]],v[2]);if(a)add(a.cx,a.cy,'center')}}}
+  else if(s.kind==='circle'){add(s.c[0],s.c[1],'center');for(const g of[0,90,180,270])add(s.c[0]+s.r*Math.cos(g*Math.PI/180),s.c[1]+s.r*Math.sin(g*Math.PI/180),'quadrant')}
+  else if(s.kind==='arc'){add(s.c[0],s.c[1],'center');
+   add(s.c[0]+s.r*Math.cos(s.a1*Math.PI/180),s.c[1]+s.r*Math.sin(s.a1*Math.PI/180),'endpoint');
+   add(s.c[0]+s.r*Math.cos(s.a2*Math.PI/180),s.c[1]+s.r*Math.sin(s.a2*Math.PI/180),'endpoint')}
+  else if(s.kind==='ellipse'){add(s.c[0],s.c[1],'center');
+   add(s.c[0]+s.U[0],s.c[1]+s.U[1],'axis');add(s.c[0]-s.U[0],s.c[1]-s.U[1],'axis');
+   add(s.c[0]+s.V[0],s.c[1]+s.V[1],'axis');add(s.c[0]-s.V[0],s.c[1]-s.V[1],'axis')}
+  else if(s.kind==='point'||s.kind==='text')add(s.p[0],s.p[1],'point')}
+ return out}
+function distToShape(s,x,y){ // distance from point to curve/outline
+ if(s.kind==='line')return segDist(s.a,s.b,x,y);
+ if(s.kind==='poly'){let d=Infinity;const n=s.verts.length;
+  for(let k=0;k<n-1+(s.closed&&n>1?1:0);k++){const v=s.verts[k],w=s.verts[(k+1)%n];
+   if(Math.abs(v[2])<1e-12)d=Math.min(d,segDist(v,w,x,y));
+   else{const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);if(a)d=Math.min(d,arcDist(a,x,y))}}
+  return d}
+ if(s.kind==='circle')return Math.abs(Math.hypot(x-s.c[0],y-s.c[1])-s.r);
+ if(s.kind==='arc')return arcDist({cx:s.c[0],cy:s.c[1],r:s.r,a1:s.a1,a2:s.a2,ccw:s.ccw},x,y);
+ if(s.kind==='ellipse'){let d=Infinity;for(let k=0;k<64;k++){const a=k/64*2*Math.PI;const px=s.c[0]+s.U[0]*Math.cos(a)+s.V[0]*Math.sin(a),py=s.c[1]+s.U[1]*Math.cos(a)+s.V[1]*Math.sin(a);d=Math.min(d,Math.hypot(x-px,y-py))}return d}
+ if(s.kind==='point'||s.kind==='text')return Math.hypot(x-s.p[0],y-s.p[1]);
+ return Infinity}
+function segDist(a,b,x,y){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;
+ let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));
+ return Math.hypot(x-(a[0]+t*dx),y-(a[1]+t*dy))}
+function arcDist(a,x,y){let ang=Math.atan2(y-a.cy,x-a.cx)*180/Math.PI;
+ let sweep=((a.a2-a.a1)%360+360)%360;if(sweep===0)sweep=360;if(!a.ccw)sweep-=360;
+ let d=((ang-a.a1)%360+360)%360;
+ const on=sweep>0?d<=sweep:d-360>=sweep;
+ if(on)return Math.abs(Math.hypot(x-a.cx,y-a.cy)-a.r);
+ const p1=[a.cx+a.r*Math.cos(a.a1*Math.PI/180),a.cy+a.r*Math.sin(a.a1*Math.PI/180)];
+ const p2=[a.cx+a.r*Math.cos(a.a2*Math.PI/180),a.cy+a.r*Math.sin(a.a2*Math.PI/180)];
+ return Math.min(Math.hypot(x-p1[0],y-p1[1]),Math.hypot(x-p2[0],y-p2[1]))}
+function shapeRadius(s,x,y){ // radius value for radius-mode pick
+ if(s.kind==='circle'||s.kind==='arc')return s.r;
+ if(s.kind==='poly'){const n=s.verts.length;let best=null,bd=Infinity;
+  for(let k=0;k<n-1+(s.closed&&n>1?1:0);k++){const v=s.verts[k],w=s.verts[(k+1)%n];
+   if(Math.abs(v[2])>1e-12){const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);
+    if(a){const d=arcDist(a,x,y);if(d<bd){bd=d;best=a.r}}}}
+  return best}
+ if(s.kind==='ellipse')return{major:Math.hypot(s.U[0],s.U[1]),minor:Math.hypot(s.V[0],s.V[1])};
+ return null}
+function shapeArea(s){ // exact analytic area for closed shapes
+ if(s.kind==='circle')return Math.PI*s.r*s.r;
+ if(s.kind==='ellipse')return s.full?Math.PI*Math.hypot(s.U[0],s.U[1])*Math.hypot(s.V[0],s.V[1]):null;
+ if(s.kind==='poly'&&s.closed){const n=s.verts.length;let a=0;
+  for(let k=0;k<n;k++){const v=s.verts[k],w=s.verts[(k+1)%n];
+   a+=(v[0]*w[1]-w[0]*v[1])/2;
+   if(Math.abs(v[2])>1e-12){const ar=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);
+    if(ar){const th=ar.theta*Math.PI/180;a+=Math.sign(v[2])*(ar.r*ar.r/2)*(th-Math.sin(th))}}}
+  return a}
+ return null}
+function pointInShape(s,x,y){ // winding test on densely sampled outline
+ let pts=[];
+ if(s.kind==='poly'&&s.closed){const n=s.verts.length;
+  for(let k=0;k<n-1;k++){const v=s.verts[k],w=s.verts[k+1];
+   if(Math.abs(v[2])<1e-12)pts.push([v[0],v[1]]);
+   else{const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);if(a){const ap=arcPts(a.cx,a.cy,a.r,a.a1,a.a2,a.ccw);for(let q=0;q<ap.length-1;q++)pts.push(ap[q])}}}
+  pts.push(s.verts[n-1].slice(0,2))}
+ else if(s.kind==='circle'){pts=arcPts(s.c[0],s.c[1],s.r,0,360)}
+ else if(s.kind==='ellipse'&&s.full){for(let k=0;k<72;k++){const a=k/72*2*Math.PI;pts.push([s.c[0]+s.U[0]*Math.cos(a)+s.V[0]*Math.sin(a),s.c[1]+s.U[1]*Math.cos(a)+s.V[1]*Math.sin(a)])}}
+ else return false;
+ let inside=false;
+ for(let k=0,j=pts.length-1;k<pts.length;j=k++){
+  const xi=pts[k][0],yi=pts[k][1],xj=pts[j][0],yj=pts[j][1];
+  if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside}
+ return inside}
+// ---- driver ----
+const drop=$('drop'),inp=$('file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0]){take(inp.files[0]);inp.value=''}};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])take(e.dataTransfer.files[0])};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+let G=null; // {shapes,snaps,unitsLabel,ext,svg,mode,picks,meas[],approx}
+function extents(sh){let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
+ const bb=(x,y)=>{if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y};
+ for(const s of sh){
+  if(s.kind==='line'){bb(s.a[0],s.a[1]);bb(s.b[0],s.b[1])}
+  else if(s.kind==='poly'){for(let k=0;k<s.verts.length;k++){const v=s.verts[k];bb(v[0],v[1]);
+   const w=s.verts[(k+1)%s.verts.length];
+   if((k<s.verts.length-1||s.closed)&&Math.abs(v[2])>1e-12){const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);if(a)arcBBox(a.cx,a.cy,a.r,a.a1,a.a2,bb,a.ccw)}}}
+  else if(s.kind==='circle'){bb(s.c[0]-s.r,s.c[1]-s.r);bb(s.c[0]+s.r,s.c[1]+s.r)}
+  else if(s.kind==='arc')arcBBox(s.c[0],s.c[1],s.r,s.a1,s.a2,bb,s.ccw);
+  else if(s.kind==='ellipse'){const ex=Math.hypot(s.U[0],s.V[0]),ey=Math.hypot(s.U[1],s.V[1]);bb(s.c[0]-ex,s.c[1]-ey);bb(s.c[0]+ex,s.c[1]+ey)}
+  else if(s.kind==='point'||s.kind==='text')bb(s.p[0],s.p[1])}
+ return minx===Infinity?null:{minx,miny,maxx,maxy,w:maxx-minx,h:maxy-miny}}
+function render(){
+ const ext=G.ext,pad=Math.max(ext.w,ext.h)*0.05||1;
+ const vb=[ext.minx-pad,-(ext.maxy+pad),ext.w+2*pad,ext.h+2*pad];
+ let s='<svg id="msvg" viewBox="'+vb.join(' ')+'" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(1,0,0,-1,0,0)" fill="none" stroke-width="1">';
+ const texts=[];
+ for(const sh of G.shapes){const c=css(sh.color);
+  if(sh.kind==='line')s+='<line vector-effect="non-scaling-stroke" stroke="'+c+'" x1="'+sh.a[0]+'" y1="'+sh.a[1]+'" x2="'+sh.b[0]+'" y2="'+sh.b[1]+'"/>';
+  else if(sh.kind==='poly'){s+='<polyline vector-effect="non-scaling-stroke" stroke="'+c+'" points="'+polyPts(sh).map(q=>q[0]+','+q[1]).join(' ')+'"/>'}
+  else if(sh.kind==='circle')s+='<circle vector-effect="non-scaling-stroke" stroke="'+c+'" cx="'+sh.c[0]+'" cy="'+sh.c[1]+'" r="'+sh.r+'"/>';
+  else if(sh.kind==='arc'){const pts=arcPts(sh.c[0],sh.c[1],sh.r,sh.a1,sh.a2,sh.ccw);s+='<path vector-effect="non-scaling-stroke" stroke="'+c+'" d="M'+pts.map(q=>q[0]+' '+q[1]).join('L')+'"/>'}
+  else if(sh.kind==='ellipse'){if(sh.full){const rx=Math.hypot(sh.U[0],sh.U[1]),ry=Math.hypot(sh.V[0],sh.V[1]),ang=Math.atan2(sh.U[1],sh.U[0])*180/Math.PI;
+    s+='<ellipse vector-effect="non-scaling-stroke" stroke="'+c+'" cx="'+sh.c[0]+'" cy="'+sh.c[1]+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+(-ang)+' '+sh.c[0]+' '+sh.c[1]+')"/>'}
+   else{let d='';for(let k=0;k<=64;k++){const a=sh.a1+(sh.a2-sh.a1)*k/64;d+=(k?'L':'M')+(sh.c[0]+sh.U[0]*Math.cos(a)+sh.V[0]*Math.sin(a))+' '+(sh.c[1]+sh.U[1]*Math.cos(a)+sh.V[1]*Math.sin(a))}s+='<path vector-effect="non-scaling-stroke" stroke="'+c+'" d="'+d+'"/>'}}
+  else if(sh.kind==='point'){const r=(ext.w+ext.h)/400||0.5;s+='<circle fill="'+c+'" stroke="none" cx="'+sh.p[0]+'" cy="'+sh.p[1]+'" r="'+r+'"/>'}
+  else if(sh.kind==='text')texts.push(sh)}
+ s+='</g>';
+ for(const t of texts)s+='<text x="'+t.p[0]+'" y="'+(-t.p[1])+'" font-size="'+t.h+'" fill="'+css(t.color)+'">'+esc(t.str)+'</text>';
+ s+='<g id="overlay" transform="matrix(1,0,0,-1,0,0)"></g></svg>';
+ $('stage').innerHTML=s;
+ G.svg=$('msvg');
+ G.svg.addEventListener('pointermove',onMove);
+ G.svg.addEventListener('pointerdown',onPick)}
+function polyPts(sh){const out=[];
+ for(let k=0;k<sh.verts.length-1;k++){const v=sh.verts[k],w=sh.verts[k+1];
+  if(Math.abs(v[2])<1e-12){if(k===0)out.push([v[0],v[1]]);out.push([w[0],w[1]])}
+  else{const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);
+   if(a){const ap=arcPts(a.cx,a.cy,a.r,a.a1,a.a2,a.ccw);if(k===0)out.push(ap[0]);for(let q=1;q<ap.length;q++)out.push(ap[q])}
+   else{if(k===0)out.push([v[0],v[1]]);out.push([w[0],w[1]])}}}
+ if(sh.closed&&sh.verts.length>1){const v=sh.verts[sh.verts.length-1],w=sh.verts[0];
+  if(Math.abs(v[2])>1e-12){const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);if(a){const ap=arcPts(a.cx,a.cy,a.r,a.a1,a.a2,a.ccw);for(let q=1;q<ap.length;q++)out.push(ap[q])}}
+  else out.push([w[0],w[1]])}
+ return out}
+function svgPt(ev){const pt=G.svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+ const m=G.svg.getScreenCTM().inverse();const p=pt.matrixTransform(m);return[p.x,p.y]}
+function snap(x,y){const tol=Math.max(G.ext.w,G.ext.h)*0.03;
+ let best=null,bd=tol;
+ for(const sp of G.snaps){const d=Math.hypot(x-sp[0],y-sp[1]);if(d<bd){bd=d;best=sp}}
+ return best?[best[0],best[1],bd,best[2]]:null}
+function onMove(ev){const[x,y]=svgPt(ev);const s=snap(x,y);drawOverlay(s?[[s[0],s[1],'snap']]:[])}
+function drawOverlay(marks){const o=$('overlay');if(!o)return;let s='';
+ for(const m of marks){const r=Math.max(G.ext.w,G.ext.h)*0.012;
+  if(m[2]==='snap')s+='<circle cx="'+m[0]+'" cy="'+m[1]+'" r="'+r+'" fill="none" stroke="#4ade80" vector-effect="non-scaling-stroke" stroke-width="2"/>';
+  else s+='<circle cx="'+m[0]+'" cy="'+m[1]+'" r="'+r*0.7+'" fill="#7c5cff" stroke="none"/>'}
+ o.innerHTML=s}
+function onPick(ev){ev.preventDefault();const[x,y]=svgPt(ev);
+ if(!G.mode)return;
+ if(G.mode==='dist'||G.mode==='angle'){
+  const s=snap(x,y);const p=s?[s[0],s[1]]:[x,y];
+  G.picks.push(p);drawOverlay(G.picks.map(q=>[q[0],q[1],'pick']));
+  if(G.mode==='dist'&&G.picks.length===2){const d=Math.hypot(G.picks[0][0]-G.picks[1][0],G.picks[0][1]-G.picks[1][1]);
+   addMeas('Distance',d,G.unitsLabel,snapNote());G.picks=[]}
+  else if(G.mode==='angle'&&G.picks.length===3){
+   const a1=Math.atan2(G.picks[0][1]-G.picks[1][1],G.picks[0][0]-G.picks[1][0]);
+   const a2=Math.atan2(G.picks[2][1]-G.picks[1][1],G.picks[2][0]-G.picks[1][0]);
+   let d=Math.abs(a2-a1)*180/Math.PI;if(d>180)d=360-d;
+   addMeas('Angle',d,'deg',snapNote());G.picks=[]}
+  else{$('hint').textContent=G.mode==='dist'?'pick second point':'pick '+(G.picks.length===1?'vertex':'third point')}}
+ else if(G.mode==='radius'){
+  const bi=pickShape(x,y);if(bi===null){$('hint').textContent='no curve near pick';return}
+  const r=shapeRadius(G.shapes[bi],x,y);
+  if(r===null){$('hint').textContent='that entity has no radius';return}
+  if(typeof r==='object')addMeas('Ellipse axes',null,'', 'major '+fmt(r.major)+' '+G.unitsLabel+', minor '+fmt(r.minor)+' '+G.unitsLabel);
+  else addMeas('Radius',r,G.unitsLabel,'')}
+ else if(G.mode==='area'){
+  const bi=G.shapes.findIndex(s=>pointInShape(s,x,y));
+  if(bi<0){$('hint').textContent='no closed shape contains that point';return}
+  const a=shapeArea(G.shapes[bi]);
+  if(a===null){$('hint').textContent='area not supported for that entity';return}
+  addMeas('Area',Math.abs(a),'sq '+G.unitsLabel,a<0?'(clockwise winding, absolute shown)':'')}}
+function snapNote(){return''}
+function pickShape(x,y){const tol=Math.max(G.ext.w,G.ext.h)*0.03;
+ let best=null,bd=tol;
+ for(let k=0;k<G.shapes.length;k++){const d=distToShape(G.shapes[k],x,y);if(d<bd){bd=d;best=k}}
+ return best}
+const fmt=n=>{const a=Math.abs(n);const d=a>=1000?1:a>=100?2:a>=10?3:4;return n.toFixed(d)};
+function addMeas(type,val,unit,note){
+ G.meas.push({type,val,unit,note});
+ const tr=document.createElement('tr');
+ tr.innerHTML='<td>'+esc(type)+'</td><td><b>'+(val===null?'':fmt(val)+' ')+esc(unit)+'</b> '+esc(note)+'</td>';
+ $('mrows').appendChild(tr);$('meas').hidden=false;
+ $('hint').textContent=''}
+document.querySelectorAll('#bar button[data-m]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#bar button[data-m]').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');G.mode=b.dataset.m;G.picks=[];
+ $('hint').textContent={dist:'pick first point',radius:'click a circle, arc or bulge segment',angle:'pick first point',area:'click inside a closed shape'}[G.mode]});
+$('clear').onclick=()=>{G.meas=[];$('mrows').innerHTML='';$('meas').hidden=true;G.picks=[];drawOverlay([])};
+async function take(f){
+ window.__cm=null;window.__ready=false;$('result').textContent='';$('info').hidden=true;$('stage').hidden=true;$('bar').hidden=true;$('meas').hidden=true;$('mrows').innerHTML='';
+ try{
+  const u8=new Uint8Array(await f.arrayBuffer());
+  const head=new TextDecoder('latin1').decode(u8.subarray(0,Math.min(u8.length,64)));
+  if(head.indexOf('AutoCAD Binary DXF')===0){
+   $('result').innerHTML='<p class="er">This is a binary DXF file. This tool reads ASCII DXF only.</p>';
+   window.__cm={error:'binary-dxf'};window.__ready=true;return}
+  const text=new TextDecoder('utf-8').decode(u8);
+  const tags=tokenize(text);
+  if(!tags.length)throw new Error('no DXF group codes found - this does not look like a DXF file');
+  const secs=sections(tags);
+  if(!secs.ENTITIES)throw new Error('no ENTITIES section found');
+  const hdr=parseHeader(secs.HEADER||[]);
+  const insu=hval(hdr,'$INSUNITS')!==undefined?parseInt(hval(hdr,'$INSUNITS'),10):0;
+  const unitsLabel=UNITS[insu]||('code '+insu);
+  const ctx={layers:parseLayers(secs.TABLES||[]),blocks:parseBlocks(secs.BLOCKS||[]),shapes:[]};
+  const approx={flag:false};
+  processShapes(splitEntities(secs.ENTITIES),ctx,TIDENT,null,0,approx);
+  const ext=extents(ctx.shapes);
+  if(!ext)throw new Error('no measurable geometry found in this drawing');
+  G={shapes:ctx.shapes,snaps:shapeSnapPoints(ctx.shapes),unitsLabel,ext,mode:null,picks:[],meas:[],approx:approx.flag};
+  render();$('stage').hidden=false;$('bar').hidden=false;
+  $('info').innerHTML='<span><b>Version</b> '+esc(ACADVER[hval(hdr,'$ACADVER')]||hval(hdr,'$ACADVER')||'unknown')+'</span><span><b>Units</b> '+esc(unitsLabel)+'</span><span><b>Drawable entities</b> '+ctx.shapes.length+'</span><span><b>Snap points</b> '+G.snaps.length+'</span>'+(approx.flag?'<span class="wn">Some curves approximated under non-uniform block scaling</span>':'');
+  $('info').hidden=false;
+  $('result').innerHTML='<p class="ok">Ready. Choose a measurement mode above.</p>';
+  window.__cm={units:insu,unitsLabel,shapeCount:ctx.shapes.length,snapCount:G.snaps.length,approx:approx.flag,
+   snap:(x,y)=>snap(x,y),
+   distance:(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),
+   angle:(p1,v,p2)=>{let d=Math.abs(Math.atan2(p2[1]-v[1],p2[0]-v[0])-Math.atan2(p1[1]-v[1],p1[0]-v[0]))*180/Math.PI;return d>180?360-d:d},
+   radiusAt:(x,y)=>{const bi=pickShape(x,y);return bi===null?null:shapeRadius(G.shapes[bi],x,y)},
+   areaAt:(x,y)=>{const bi=G.shapes.findIndex(s=>pointInShape(s,x,y));return bi<0?null:shapeArea(G.shapes[bi])},
+   shapeAreas:()=>G.shapes.map(shapeArea),
+   shapeRadii:()=>G.shapes.map(s=>shapeRadius(s,NaN,NaN))};
+  window.__ready=true;
+ }catch(e){
+  $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
+  window.__cm={error:String(e.message||e)};window.__ready=true}}
+</script></main></body></html>
