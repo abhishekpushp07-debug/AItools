@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Studio | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+input[type=number]{width:64px}#txt{flex:1;min-width:130px}
+.sw{width:26px;height:26px;border-radius:6px;border:2px solid transparent;cursor:pointer;padding:0}.sw.on{border-color:var(--tx)}
+.mode{border:1px solid #2a2f3b}.mode.on{background:var(--ac);border-color:var(--ac)}
+#stage{position:relative;display:inline-block;line-height:0;margin-top:6px;max-width:100%}
+#stage canvas{max-width:100%;height:auto;border-radius:6px;background:#fff}
+.obj{position:absolute;cursor:move;box-sizing:border-box}
+.obj.txt{white-space:pre;line-height:1.2;font-family:Helvetica,Arial,sans-serif}
+.obj.on{outline:1.5px dashed var(--ac);outline-offset:2px}
+.rubber{position:absolute;border:1.5px dashed var(--ac);background:rgba(124,92,255,.15);pointer-events:none}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Studio</h1>
+<p class="mu">A small editing workspace: place text, stamp images, draw rectangles and highlights on any page, then save one new PDF. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden>
+<div class="row" id="modes"><button class="mode on" data-m="text">Text</button><button class="mode" data-m="image">Image</button><button class="mode" data-m="rect">Rectangle</button><button class="mode" data-m="hl">Highlight</button></div>
+<div class="row"><button id="prev">&larr;</button><span id="pglab" class="mu"></span><button id="next">&rarr;</button></div>
+<div class="row" id="trow"><input id="txt" type="text" maxlength="300" placeholder="Text to place (click the page)" value="">
+<label>Size <input id="fs" type="number" min="8" max="72" value="16"></label>
+<label><input id="bold" type="checkbox"> Bold</label>
+<span id="swatches"></span>
+<button id="imgup" hidden>Choose image</button><input id="imgfile" type="file" accept="image/png,image/jpeg" hidden>
+<label id="sclab" hidden>Scale <input id="scale" type="range" min="20" max="300" value="100"></label>
+<button id="del" disabled>Delete selected</button></div>
+<div class="row mu" id="hint">Text mode: click the page to place the text. Drag any placed object to move it; click it to select and edit. Esc deselects.</div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div class="row"><button id="go" class="p">Save PDF</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const COLORS={black:[.09,.09,.11],red:[.8,.12,.12],blue:[.16,.3,.85],green:[.1,.55,.25],white:[1,1,1]};
+const CSSC={black:'#17171c',red:'#cc1f1f',blue:'#294cd9',green:'#1a8c40',white:'#ffffff'};
+const HL=[1,.92,.2];
+let cur=null,objs=[],sel=null,seq=0,pageI=0,cssScale=1,mode='text',stamp=null;
+const cv=$('#cv'),stage=$('#stage');
+let renderChain=Promise.resolve(),rc=0;
+const R=job=>{const j=renderChain.then(job);renderChain=j.catch(()=>{});return j};
+for(const s of Object.keys(COLORS)){const b=document.createElement('button');b.className='sw'+(s==='black'?' on':'');b.style.background=CSSC[s];b.dataset.c=s;b.setAttribute('aria-label','Color '+s);
+ b.onclick=()=>{document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(sel&&(sel.kind==='text'||sel.kind==='rect')){sel.color=s;drawOverlay()}};$('#swatches').append(b)}
+const curColor=()=>document.querySelector('.sw.on').dataset.c;
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b));
+ cv.style.cursor=mode==='rect'||mode==='hl'?'crosshair':'text';
+ $('#imgup').hidden=mode!=='image';$('#sclab').hidden=mode!=='image';
+ $('#hint').textContent={text:'Text mode: click the page to place the text.',image:'Image mode: choose an image, then click the page to stamp it (each click stamps a copy).',rect:'Rectangle mode: drag a region on the page.',hl:'Highlight mode: drag over the area to highlight.'}[mode]+' Drag any placed object to move it; click it to select and edit. Esc deselects.'});
+$('#imgup').onclick=()=>$('#imgfile').click();
+$('#imgfile').onchange=async()=>{const f=$('#imgfile').files[0];if(!f)return;const bytes=new Uint8Array(await f.arrayBuffer());
+ const url=URL.createObjectURL(f);await new Promise((res,rej)=>{const im=new Image();im.onload=()=>{stamp={bytes,fmt:f.type==='image/png'?'png':'jpg',pxW:im.naturalWidth,pxH:im.naturalHeight,url};res()};im.onerror=rej;im.src=url});
+ $('#hint').textContent='Image ready ('+stamp.pxW+'x'+stamp.pxH+' px). Click the page to stamp it.';window.__stamp={w:stamp.pxW,h:stamp.pxH,fmt:stamp.fmt}};
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount(),dims:[]};
+  for(let i=0;i<cur.n;i++){const p2=d.getPage(i);cur.dims.push([p2.getWidth(),p2.getHeight()])}
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  objs=[];sel=null;pageI=0;$('#opts').hidden=false;
+  try{cur.pj=await (await AITV.pdfjs()).getDocument({data:cur.bytes.slice()}).promise}catch(e){}
+  await showPage(0)}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+async function showPage(i){pageI=i;$('#pglab').textContent='Page '+(i+1)+' of '+cur.n;$('#prev').disabled=i===0;$('#next').disabled=i===cur.n-1;
+ await R(async()=>{if(!cur.pj)return;const pg=await cur.pj.getPage(pageI+1);
+  const holder=stage.parentElement;const cssW=Math.min(760,holder.clientWidth-4);
+  const[pw2,ph2]=cur.dims[pageI];cssScale=cssW/pw2;
+  const v=pg.getViewport({scale:cssScale*2});cv.width=v.width;cv.height=v.height;cv.style.width=cssW+'px';cv.style.height=(cssW*ph2/pw2)+'px';
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;rc++;window.__rc=rc});
+ drawOverlay()}
+function drawOverlay(){stage.querySelectorAll('.obj').forEach(x=>x.remove());
+ const ph2=cur.dims[pageI][1];
+ for(const o of objs){if(o.page!==pageI)continue;
+  const d=document.createElement('div');d.className='obj '+(o.kind==='text'?'txt':'')+(sel===o?' on':'');
+  if(o.kind==='text'){d.textContent=o.text;d.style.left=(o.x*cssScale)+'px';d.style.top=((ph2-o.y-o.size)*cssScale)+'px';
+   d.style.fontSize=(o.size*cssScale)+'px';d.style.color=CSSC[o.color];d.style.fontWeight=o.bold?'700':'400'}
+  else if(o.kind==='img'){const im=document.createElement('img');im.src=o.url;im.style.width='100%';im.style.height='100%';d.append(im);
+   d.style.left=(o.x*cssScale)+'px';d.style.top=((ph2-o.y-o.h)*cssScale)+'px';d.style.width=(o.w*cssScale)+'px';d.style.height=(o.h*cssScale)+'px'}
+  else{d.style.left=(o.x*cssScale)+'px';d.style.top=((ph2-o.y-o.h)*cssScale)+'px';d.style.width=(o.w*cssScale)+'px';d.style.height=(o.h*cssScale)+'px';
+   if(o.kind==='hl'){d.style.background='rgba(255,235,59,.35)'}else{d.style.background=CSSC[o.color]}}
+  d.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();sel=o;$('#del').disabled=false;
+   if(o.kind==='text'){$('#txt').value=o.text;$('#fs').value=o.size;$('#bold').checked=o.bold;document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.c===o.color))}
+   if(o.kind==='img'){$('#scale').value=o.scl}
+   drawOverlay();
+   const sx=ev.clientX,sy=ev.clientY,ox=o.x,oy=o.y;
+   const mv=e2=>{o.x=ox+(e2.clientX-sx)/cssScale;o.y=oy-(e2.clientY-sy)/cssScale;drawOverlay()};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);drawOverlay()};
+   addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+  stage.append(d)}
+ window.__objs=()=>objs.map(o=>{const c={kind:o.kind,page:o.page,x:Math.round(o.x*100)/100,y:Math.round(o.y*100)/100};
+  if(o.kind==='text')Object.assign(c,{text:o.text,size:o.size,color:o.color,bold:o.bold});
+  if(o.kind==='img')Object.assign(c,{w:Math.round(o.w*100)/100,h:Math.round(o.h*100)/100});
+  if(o.kind==='rect'||o.kind==='hl')Object.assign(c,{w:Math.round(o.w*100)/100,h:Math.round(o.h*100)/100,color:o.color||'hl'});
+  return c})}
+cv.addEventListener('pointerdown',ev=>{
+ if(!cur)return;const r=cv.getBoundingClientRect();const cx=ev.clientX-r.left,cy=ev.clientY-r.top;const[pw2,ph2]=cur.dims[pageI];
+ if(mode==='text'){const text=$('#txt').value||'Text';
+  objs.push({id:++seq,kind:'text',page:pageI,x:cx/cssScale,y:ph2-cy/cssScale,text,size:Math.min(72,Math.max(8,+$('#fs').value||16)),color:curColor(),bold:$('#bold').checked});
+  sel=null;$('#del').disabled=true;drawOverlay()}
+ else if(mode==='image'){if(!stamp){$('#imgfile').click();return}
+  const scl=+$('#scale').value/100;const w=Math.min(200,stamp.pxW)*scl,h=w*stamp.pxH/stamp.pxW;
+  objs.push({id:++seq,kind:'img',page:pageI,x:cx/cssScale,y:ph2-cy/cssScale-h,w,h,ratio:h/w,scl:+$('#scale').value,bytes:stamp.bytes,fmt:stamp.fmt,url:stamp.url});
+  sel=null;$('#del').disabled=true;drawOverlay()}
+ else if(mode==='rect'||mode==='hl'){
+  const sx=cx,sy=cy;const rb=document.createElement('div');rb.className='rubber';stage.append(rb);
+  const mv=e2=>{const r2=cv.getBoundingClientRect();const ex=e2.clientX-r2.left,ey=e2.clientY-r2.top;
+   rb.style.left=Math.min(sx,ex)+'px';rb.style.top=Math.min(sy,ey)+'px';rb.style.width=Math.abs(ex-sx)+'px';rb.style.height=Math.abs(ey-sy)+'px'};
+  const up=e2=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);rb.remove();
+   const r2=cv.getBoundingClientRect();const ex=e2.clientX-r2.left,ey=e2.clientY-r2.top;
+   const w=Math.abs(ex-sx)/cssScale,h=Math.abs(ey-sy)/cssScale;if(w<2||h<2)return;
+   const x=Math.min(sx,ex)/cssScale,y=ph2-Math.max(sy,ey)/cssScale;
+   objs.push({id:++seq,kind:mode,page:pageI,x,y,w,h,color:mode==='rect'?curColor():undefined});drawOverlay()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+$('#txt').oninput=()=>{if(sel&&sel.kind==='text'){sel.text=$('#txt').value||'Text';drawOverlay()}};
+$('#fs').oninput=()=>{if(sel&&sel.kind==='text'){sel.size=Math.min(72,Math.max(8,+$('#fs').value||16));drawOverlay()}};
+$('#bold').onchange=()=>{if(sel&&sel.kind==='text'){sel.bold=$('#bold').checked;drawOverlay()}};
+$('#scale').oninput=()=>{if(sel&&sel.kind==='img'){sel.scl=+$('#scale').value;sel.w=Math.min(200,stamp?stamp.pxW:150)*sel.scl/100;sel.h=sel.w*sel.ratio;drawOverlay()}};
+$('#del').onclick=()=>{if(sel){objs=objs.filter(o=>o!==sel);sel=null;$('#del').disabled=true;drawOverlay()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;$('#del').disabled=true;drawOverlay()}});
+$('#prev').onclick=()=>{if(pageI>0)showPage(pageI-1)};$('#next').onclick=()=>{if(pageI<cur.n-1)showPage(pageI+1)};
+$('#go').onclick=async()=>{if(!cur)return;const msg=$('#msg');msg.className='';
+ if(!objs.length){msg.className='er';msg.textContent='Nothing to save yet: place some text, an image or a shape first.';return}
+ $('#go').disabled=true;msg.textContent='Working ...';
+ try{const {PDFDocument,StandardFonts,rgb}=await AITV.pdfLib();const d=await PDFDocument.load(cur.bytes);
+  const F={r:await d.embedFont(StandardFonts.Helvetica),b:await d.embedFont(StandardFonts.HelveticaBold)};
+  const san=t=>{let out='';for(const ch of t){let ok=1;try{F.r.widthOfTextAtSize(ch,10)}catch(e){ok=0}out+=ok?ch:'?'}return out};
+  for(const o of objs){const pg=d.getPage(o.page);
+   if(o.kind==='text'){const f=o.bold?F.b:F.r;const c=COLORS[o.color];
+    o.text.split('\n').forEach((ln,li)=>pg.drawText(san(ln),{x:o.x,y:o.y-li*o.size*1.2,size:o.size,font:f,color:rgb(c[0],c[1],c[2])}))}
+   else if(o.kind==='img'){const im=o.fmt==='png'?await d.embedPng(o.bytes):await d.embedJpg(o.bytes);pg.drawImage(im,{x:o.x,y:o.y,width:o.w,height:o.h})}
+   else if(o.kind==='rect'){const c=COLORS[o.color];pg.drawRectangle({x:o.x,y:o.y,width:o.w,height:o.h,color:rgb(c[0],c[1],c[2])})}
+   else if(o.kind==='hl'){pg.drawRectangle({x:o.x,y:o.y,width:o.w,height:o.h,color:rgb(HL[0],HL[1],HL[2]),opacity:0.35})}}
+  const out=await d.save();msg.className='ok';msg.textContent='Done';offer(out,'studio',objs.length+' object'+(objs.length===1?'':'s'))
+ }catch(e){msg.className='er';msg.textContent='Failed: '+e.message;window.__err=String(e)}finally{$('#go').disabled=false}};
+window.__ready=true;
+</script></main></body></html>
