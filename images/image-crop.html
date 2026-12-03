@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Crop | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#stage{position:relative;display:inline-block;max-width:100%;touch-action:none;outline:none;border-radius:8px}
+#stage:focus{box-shadow:0 0 0 2px var(--ac)}
+#view{display:block;max-width:100%;border-radius:8px}
+#box{position:absolute;border:2px solid var(--ac);background:rgba(124,92,255,.12);cursor:move;min-width:8px;min-height:8px}
+.h{position:absolute;width:16px;height:16px;background:var(--ac);border:2px solid #fff;border-radius:50%}
+.h.nw{left:-9px;top:-9px;cursor:nwse-resize}.h.ne{right:-9px;top:-9px;cursor:nesw-resize}
+.h.sw{left:-9px;bottom:-9px;cursor:nesw-resize}.h.se{right:-9px;bottom:-9px;cursor:nwse-resize}
+.nums{display:flex;gap:8px;flex-wrap:wrap}.nums label{margin:4px 0}.nums input{width:80px}
+.cmp{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.cmp figure{margin:0;flex:1;min-width:180px}
+.cmp img{max-width:100%;border-radius:8px;display:block}.cmp figcaption{font-size:12px;color:var(--mu);text-align:center;margin-top:4px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}.h{width:22px;height:22px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image Crop</h1>
+<p class="mu">Drag a rectangle (or type exact pixels), keep an aspect ratio if you like, and export the crop. Photo orientation is respected. Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<div id="stage" tabindex="0" aria-label="Crop area. Use arrow keys to nudge the crop rectangle; hold Shift for 10 pixels."><canvas id="view"></canvas>
+<div id="box"><div class="h nw" data-h="nw"></div><div class="h ne" data-h="ne"></div><div class="h sw" data-h="sw"></div><div class="h se" data-h="se"></div></div></div>
+<label>Aspect <select id="ar"><option value="0">Free</option><option value="1">1:1 (square)</option><option value="1.3333333">4:3</option><option value="1.5">3:2</option><option value="1.7777778">16:9</option><option value="0.5625">9:16</option></select></label>
+<div class="nums">
+<label>X <input id="nx" type="number" min="0" value="0"></label>
+<label>Y <input id="ny" type="number" min="0" value="0"></label>
+<label>Width <input id="nw" type="number" min="1" value="1"></label>
+<label>Height <input id="nh" type="number" min="1" value="1"></label>
+</div>
+<label>Format <select id="fmt"><option value="png">PNG (lossless)</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select> <span id="qrow" hidden>Quality <input id="q" type="range" min="0.1" max="1" step="0.05" value="0.92"> <span id="qv">92%</span></span></label>
+<label id="bgrow">Transparency becomes <input type="color" id="bg" value="#ffffff"></label>
+<button class="go" id="go">Crop and download</button>
+<div class="cmp" id="cmp" hidden><figure><img id="af" alt="Crop preview"><figcaption id="afc"></figcaption></figure></div>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script src="../lib/exif.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+let IMG=null,FNAME='image',FSIZE=0,ALPHA=false,ORIENT=1,IW=0,IH=0,SCALE=1;
+let R={x:0,y:0,w:1,h:1}; // crop rect in source pixels
+$('#q').oninput=()=>{$('#qv').textContent=Math.round($('#q').value*100)+'%'};
+$('#fmt').onchange=()=>{$('#qrow').hidden=$('#fmt').value==='png'};
+function syncBox(){const b=$('#box');b.style.left=(R.x*SCALE)+'px';b.style.top=(R.y*SCALE)+'px';b.style.width=(R.w*SCALE)+'px';b.style.height=(R.h*SCALE)+'px';
+ $('#nx').value=R.x;$('#ny').value=R.y;$('#nw').value=R.w;$('#nh').value=R.h;
+ $('#nx').max=IW-1;$('#ny').max=IH-1;$('#nw').max=IW;$('#nh').max=IH;
+ window.__icrBox={x:R.x,y:R.y,w:R.w,h:R.h}}
+function clampRect(){R.x=Math.max(0,Math.min(Math.round(R.x),IW-1));R.y=Math.max(0,Math.min(Math.round(R.y),IH-1));
+ R.w=Math.max(1,Math.min(Math.round(R.w),IW-R.x));R.h=Math.max(1,Math.min(Math.round(R.h),IH-R.y))}
+function setRect(x,y,w,h){R={x,y,w,h};clampRect();syncBox()}
+['nx','ny','nw','nh'].forEach(id=>{$('#'+id).oninput=()=>{const v=i=>+($('#'+i).value||0);const a=+$('#ar').value;
+ let w=Math.max(1,v('nw')),h=Math.max(1,v('nh'));
+ if(a>0){if(id==='nw')h=Math.max(1,Math.round(w/a));else if(id==='nh')w=Math.max(1,Math.round(h*a))}
+ setRect(v('nx'),v('ny'),w,h)}});
+$('#ar').onchange=()=>{const a=+$('#ar').value;if(a>0&&IMG){let w=R.w,h=Math.round(w/a);
+ if(h>IH){h=IH;w=Math.round(h*a)}if(w>IW){w=IW;h=Math.round(w/a)}setRect(R.x,R.y,w,h)}};
+function draw(){const view=$('#view');const maxW=$('#stage').parentElement.clientWidth-2||800;
+ const dw=Math.min(maxW,IW);SCALE=dw/IW;view.width=dw;view.height=Math.round(IH*SCALE);
+ view.getContext('2d').drawImage(IMG,0,0,view.width,view.height);syncBox()}
+async function load(file){window.__icr=null;window.__icrBox=null;$('#result').textContent='';$('#opts').hidden=true;$('#cmp').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{ORIENT=1;try{ORIENT=window.AITEXIF.readOrientation(await file.arrayBuffer())}catch(e){}
+  const bmp=await createImageBitmap(file).catch(()=>null);
+  if(!bmp){info.innerHTML='<span class="er">This file is not an image I can read (PNG, JPG, WebP, GIF or BMP).</span>';return}
+  IMG=bmp;FNAME=file.name.replace(/\.[^.]+$/,'');FSIZE=file.size;IW=bmp.width;IH=bmp.height;
+  const cv=document.createElement('canvas');cv.width=Math.min(64,IW);cv.height=Math.min(64,IH);
+  const cx=cv.getContext('2d');cx.drawImage(bmp,0,0,cv.width,cv.height);
+  const d=cx.getImageData(0,0,cv.width,cv.height).data;ALPHA=false;
+  for(let i=3;i<d.length;i+=4)if(d[i]<255){ALPHA=true;break}
+  window.__icr={w:IW,h:IH,orient:ORIENT,alpha:ALPHA};
+  info.textContent=file.name+' | '+fmt(file.size)+' | '+IW+' x '+IH+' px'+(ORIENT>1?' | EXIF orientation '+ORIENT+' (shown right-side-up)':'')+(ALPHA?' | has transparency':'');
+  $('#bgrow').style.display=ALPHA?'block':'none';
+  R={x:0,y:0,w:IW,h:IH};$('#opts').hidden=false;draw();
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+/* pointer interaction */
+const stage=$('#stage');let drag=null;
+function vpos(e){const r=$('#view').getBoundingClientRect();return{x:(e.clientX-r.left)/SCALE,y:(e.clientY-r.top)/SCALE}}
+stage.addEventListener('pointerdown',e=>{if(!IMG)return;stage.focus();const p=vpos(e);const h=e.target.dataset&&e.target.dataset.h;
+ if(h)drag={m:h,sx:p.x,sy:p.y,r:{...R}};
+ else if(p.x>=R.x&&p.x<=R.x+R.w&&p.y>=R.y&&p.y<=R.y+R.h)drag={m:'move',sx:p.x,sy:p.y,r:{...R}};
+ else{const a=+$('#ar').value;drag={m:'new',sx:p.x,sy:p.y,a};setRect(Math.round(p.x),Math.round(p.y),1,1)}
+ stage.setPointerCapture(e.pointerId);e.preventDefault()});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const p=vpos(e);const dx=p.x-drag.sx,dy=p.y-drag.sy;const a=+$('#ar').value;
+ if(drag.m==='move')setRect(drag.r.x+dx,drag.r.y+dy,drag.r.w,drag.r.h);
+ else if(drag.m==='new'){let w=Math.abs(p.x-drag.sx),h=Math.abs(p.y-drag.sy);
+  if(drag.a>0){h=w/drag.a;const dy2=p.y>=drag.sy?h:-h;
+   if(drag.sy+dy2<0||drag.sy+dy2>IH){h=Math.abs(p.y-drag.sy);w=h*drag.a}}
+  const x=p.x>=drag.sx?drag.sx:drag.sx-w,y=p.y>=drag.sy?drag.sy:drag.sy-h;
+  setRect(x,y,w,h)}
+ else{const r=drag.r;let x=r.x,y=r.y,w=r.w,h=r.h;
+  if(drag.m.includes('e'))w=r.w+dx;if(drag.m.includes('s'))h=r.h+dy;
+  if(drag.m.includes('w')){x=r.x+dx;w=r.w-dx}if(drag.m.includes('n')){y=r.y+dy;h=r.h-dy}
+  if(a>0){if(drag.m==='ne'||drag.m==='sw')h=w/a;else w=h*a;
+   if(drag.m.includes('w'))x=r.x+r.w-w;if(drag.m.includes('n'))y=r.y+r.h-h}
+  setRect(x,y,Math.max(1,w),Math.max(1,h))}});
+stage.addEventListener('pointerup',()=>{drag=null});stage.addEventListener('pointercancel',()=>{drag=null});
+stage.addEventListener('keydown',e=>{if(!IMG)return;const s=e.shiftKey?10:1;let moved=true;
+ if(e.key==='ArrowLeft')setRect(R.x-s,R.y,R.w,R.h);
+ else if(e.key==='ArrowRight')setRect(R.x+s,R.y,R.w,R.h);
+ else if(e.key==='ArrowUp')setRect(R.x,R.y-s,R.w,R.h);
+ else if(e.key==='ArrowDown')setRect(R.x,R.y+s,R.w,R.h);
+ else moved=false;if(moved)e.preventDefault()});
+async function enc(f,q){const cv=document.createElement('canvas');cv.width=R.w;cv.height=R.h;
+ const cx=cv.getContext('2d');if(ALPHA&&f==='jpeg'){cx.fillStyle=$('#bg').value;cx.fillRect(0,0,cv.width,cv.height)}
+ cx.drawImage(IMG,R.x,R.y,R.w,R.h,0,0,R.w,R.h);
+ const b=await new Promise(r=>cv.toBlob(r,'image/'+f,q));
+ if(b&&b.type!=='image/'+f)return null;return b}
+$('#go').onclick=async()=>{if(!IMG)return;window.__icrDone=null;window.__lastBlob=null;
+ const f=$('#fmt').value;const q=+$('#q').value;const blob=await enc(f,q);
+ if(!blob){$('#result').innerHTML='<span class="er">This browser cannot write '+f.toUpperCase()+'. Try PNG.</span>';return}
+ window.__lastBlob=blob;
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=FNAME+'-crop-'+R.w+'x'+R.h+'.'+(f==='jpeg'?'jpg':f);document.body.append(a);a.click();a.remove();
+ $('#af').src=url;$('#afc').textContent='Crop '+R.w+' x '+R.h+' | '+fmt(blob.size);$('#cmp').hidden=false;
+ $('#result').innerHTML='<span class="ok">Cropped '+R.w+' x '+R.h+' px from ('+R.x+', '+R.y+') | '+fmt(blob.size)+'</span>';
+ window.__icrDone={fmt:f,bytes:blob.size,w:R.w,h:R.h,x:R.x,y:R.y}};
+window.addEventListener('resize',()=>{if(IMG)draw()});
+window.__ready=true;
+</script></main></body></html>
