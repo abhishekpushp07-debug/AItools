@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Batch OCR - Multiple Files | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.sm{padding:4px 10px;font-size:13px;margin-left:8px}
+.card{background:#181b22;border-radius:12px;padding:10px 12px;margin:6px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+.frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.frow .nm{flex:1;min-width:140px;word-break:break-all}
+.badge{font-size:12px;padding:2px 8px;border-radius:10px;background:#232733;color:var(--mu)}
+.badge.ok{background:#12351f;color:var(--ok)}.badge.er{background:#3d1a1a;color:var(--er)}.badge.wn{background:#3a2f10;color:var(--wn)}
+#prog{height:8px;background:#232733;border-radius:4px;overflow:hidden}#prog>div{height:100%;background:var(--ac);width:0;transition:width .2s}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Batch OCR</h1>
+<p class="mu">Drop a whole stack: PDFs and images together. Each document is processed on its own - PDFs contribute their native text layer where one exists and OCR only their scanned pages; images are read directly. Every file gets its own outcome: a text download and confidence summary when it succeeds, or the exact reason and a retry button when it fails. One corrupt file never blocks or contaminates the rest of the batch, and retrying a failed file never re-runs the ones that already succeeded. OCR runs entirely on your device with the engine and language data bundled with this site (Tesseract 5, Apache-2.0). Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose files"><span id="droplabel">Drop .pdf / .png / .jpg / .webp / .bmp files here or click to choose (multiple allowed)</span><input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp" multiple hidden><div id="pv"></div></div>
+<div class="card"><span class="mu">OCR language: </span><select id="lang"><option value="eng">English</option><option value="hin">Hindi (&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;)</option><option value="eng+hin">English + Hindi mixed</option></select>
+<button class="go" id="run" disabled>Start batch</button>
+<button id="dlall" disabled>Download combined .txt</button></div>
+<div id="progcard" class="card" hidden><div id="prog"><div></div></div><p class="mu" id="progtext"></p></div>
+<div id="receipt" class="card" hidden></div>
+<div id="list"></div>
+</main><script src="../lib/vendor.js"></script>
+<script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file');
+let ITEMS=[];let worker=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{addFiles([...inp.files]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();addFiles([...e.dataTransfer.files])};
+
+function addFiles(files){
+ for(const f of files){
+  const it={file:f,name:f.name,status:'queued',text:null,error:null,detail:null};
+  ITEMS.push(it);
+  renderItem(ITEMS.length-1);
+ }
+ $('run').disabled=!ITEMS.some(i=>i.status==='queued'||i.status==='failed');
+ syncHook();
+}
+function renderItem(idx){
+ const it=ITEMS[idx];
+ let row=document.getElementById('f'+idx);
+ if(!row){row=document.createElement('div');row.className='card frow';row.id='f'+idx;$('list').appendChild(row)}
+ let badge=it.status==='done'?'<span class="badge ok">done</span>':it.status==='failed'?'<span class="badge er">failed</span>':it.status==='processing'?'<span class="badge wn">processing</span>':'<span class="badge">queued</span>';
+ let detail=it.error?'<span class="er">'+esc(it.error)+'</span>':it.detail?'<span class="mu">'+esc(it.detail)+'</span>':'';
+ let acts='';
+ if(it.status==='done')acts='<button class="sm" data-act="dl" data-i="'+idx+'">.txt</button>';
+ if(it.status==='failed')acts='<button class="sm" data-act="retry" data-i="'+idx+'">Retry</button>';
+ row.innerHTML='<span class="nm">'+esc(it.name)+'</span>'+badge+detail+acts;
+ row.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.act,+b.dataset.i));
+}
+function act(a,i){
+ if(a==='retry'){ITEMS[i].status='queued';ITEMS[i].error=null;renderItem(i);$('run').disabled=false;syncHook()}
+ if(a==='dl')download(ITEMS[i].name.replace(/\.[^.]+$/,'')+'-text.txt',ITEMS[i].text);
+}
+function download(name,text){
+ const b=new Blob([text],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function nativeText(tc){
+ const items=(tc.items||[]).filter(it=>it.str&&it.str.trim());
+ const lines=[];let cur=null;
+ for(const it of items){
+  const y=Math.round(it.transform[5]);
+  if(!cur||Math.abs(cur.y-y)>4){cur={y,parts:[it.str]};lines.push(cur)}else cur.parts.push(it.str);
+ }
+ lines.sort((a,b)=>a.y-b.y);
+ return lines.map(l=>l.parts.join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n');
+}
+async function ocrCanvas(canvas){
+ const r=await worker.recognize(canvas);
+ const words=(r.data.words||[]).filter(w=>w.text&&w.text.trim());
+ const mc=words.length?Math.round(words.reduce((s,w)=>s+w.confidence,0)/words.length*10)/10:0;
+ return{text:r.data.text.replace(/\n{3,}/g,'\n\n').trim(),words:words.length,meanConf:mc,uncertain:words.filter(w=>w.confidence<70).length};
+}
+async function processPdf(it,prog){
+ const bytes=new Uint8Array(await it.file.arrayBuffer());
+ const pj=await AITV.pdfjs();
+ let src;
+ try{src=await pj.getDocument({data:bytes.slice()}).promise}
+ catch(e){throw new Error('not a readable PDF')}
+ const out=[];let pages=0,ocrPages=0,words=0,mcs=[];
+ for(let i=1;i<=src.numPages;i++){
+  prog(i/(src.numPages+1));
+  const page=await src.getPage(i);
+  const tc=await page.getTextContent();
+  const embedded=(tc.items||[]).map(x=>x.str).join('').replace(/\s/g,'');
+  if(embedded.length>20){out.push('--- Page '+i+' (native text) ---\n'+nativeText(tc));pages++;continue}
+  const ops=await page.getOperatorList().catch(()=>null);
+  const hasImage=ops?ops.fnArray.some(f=>f===pj.OPS.paintImageXObject||f===pj.OPS.paintInlineImageXObject):true;
+  if(!hasImage&&embedded.length===0){out.push('--- Page '+i+' (no text found) ---\n');pages++;continue}
+  const vp=page.getViewport({scale:200/72});
+  const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+  await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+  const r=await ocrCanvas(c);
+  out.push('--- Page '+i+' (OCR) ---\n'+r.text);
+  pages++;ocrPages++;words+=r.words;if(r.words)mcs.push(r.meanConf);
+ }
+ return{text:out.join('\n\n'),detail:pages+' page(s)'+(ocrPages?', '+ocrPages+' OCRd':'')+(words?', '+words+' words':'')+(mcs.length?', '+(mcs.reduce((a,b)=>a+b,0)/mcs.length).toFixed(1)+'/100 confidence':'')};
+}
+async function processImage(it){
+ const url=URL.createObjectURL(it.file);
+ try{
+  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('not a readable image'));im.src=url});
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);
+  const r=await ocrCanvas(c);
+  return{text:r.text,detail:r.words+' words, '+r.meanConf+'/100 confidence'+(r.uncertain?', '+r.uncertain+' uncertain':'')+(r.words===0?' - no text found in this image':'')};
+ }finally{URL.revokeObjectURL(url)}
+}
+$('run').onclick=async()=>{
+ $('run').disabled=true;$('progcard').hidden=false;
+ const prog=(f,t)=>{$('prog').firstElementChild.style.width=(f*100).toFixed(0)+'%';$('progtext').textContent=t};
+ const todo=ITEMS.map((it,i)=>[it,i]).filter(([it])=>it.status==='queued');
+ let doneN=ITEMS.filter(i=>i.status==='done').length;
+ try{
+  const base=new URL('../assets/ocr/',location.href).href;
+  worker=await Tesseract.createWorker($('lang').value.split('+'),Tesseract.OEM.LSTM_ONLY,{
+   workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+  let k=0;
+  for(const [it,i] of todo){
+   it.status='processing';renderItem(i);syncHook();
+   prog(k/todo.length,'File '+(k+1)+' of '+todo.length+': '+it.name);
+   try{
+    const res=/\.pdf$/i.test(it.name)?await processPdf(it,f=>prog((k+f)/todo.length,'File '+(k+1)+' of '+todo.length+': '+it.name)):await processImage(it);
+    it.text=res.text;it.detail=res.detail;it.status='done';doneN++;
+   }catch(e){
+    it.status='failed';it.error=e&&e.message?e.message:'processing failed';
+   }
+   renderItem(i);syncHook();k++;
+  }
+ }finally{
+  if(worker){await worker.terminate();worker=null}
+  $('progcard').hidden=true;
+  $('run').disabled=!ITEMS.some(i=>i.status==='queued'||i.status==='failed');
+  const good=ITEMS.filter(i=>i.status==='done'),bad=ITEMS.filter(i=>i.status==='failed');
+  $('dlall').disabled=!good.length;
+  $('dlall').onclick=()=>download('batch-ocr.txt',good.map(i=>'===== '+i.name+' =====\n\n'+i.text).join('\n\n\n'));
+  $('receipt').hidden=false;
+  $('receipt').innerHTML='<b>Batch receipt:</b> '+good.length+' succeeded, '+bad.length+' failed of '+ITEMS.length+' total.'
+   +(bad.length?' <span class="er">Failed files kept their reason and a retry button - nothing else was re-run.</span>':'');
+  syncHook();
+ }
+};
+function syncHook(){
+ window.__batch={files:ITEMS.map(i=>({name:i.name,status:i.status,error:i.error,detail:i.detail,chars:i.text?i.text.length:0,text:i.status==='done'?i.text:null}))};
+}
+window.__batch={files:[]};window.__ready=true;
+</script></body></html>
