@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Timestamp Converter - Unix Epoch to Date and Back | AItools</title>
+<meta name="description" content="Convert Unix timestamps (seconds, milliseconds, microseconds, nanoseconds) to readable dates and back, in any time zone. ISO 8601, RFC 2822, day of year, ISO week and relative time. Runs locally; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/timestamp-converter.html"><meta property="og:title" content="Timestamp Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/timestamp-converter.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Timestamp Converter","description":"Convert Unix epoch timestamps to dates and back in any time zone.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/timestamp-converter.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Timestamp Converter</h1>
+<p class="mu">Paste a Unix timestamp (seconds, milliseconds, microseconds or nanoseconds, detected by length) or a date like 2024-03-10 15:30:00 or an ISO 8601 string. Dates without an offset are read in the selected time zone. Precision is milliseconds.</p>
+<div class="row"><input type="text" id="in" aria-label="Timestamp or date" placeholder="1700000000 or 2024-03-10T15:30:00Z" autocomplete="off"></div>
+<div class="row"><label>Time zone <select id="tz"></select></label><button id="now">Now</button><button id="cp">Copy ISO</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<div class="card"><table id="out"></table></div>
+<footer class="mu"><p>Related: <a href="uuid-generator.html">UUID Generator</a> &middot; <a href="../dev/encode-hash.html">Base64, Hash and JWT</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const dtfCache={};
+function dtf(tz){return dtfCache[tz]||(dtfCache[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",weekday:"short"}))}
+function parts(ms,tz){const o={};dtf(tz).formatToParts(new Date(ms)).forEach(p=>{o[p.type]=p.value});
+  let y=+o.year;if(/BC|B/.test(o.era||""))y=1-y;return{y:y,mo:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute,s:+o.second,wd:o.weekday}}
+function offsetSec(ms,tz){ // exact offset in seconds (old local mean times have seconds)
+  const f=Math.floor(ms/1000)*1000;const p=parts(f,tz);
+  return Math.round((Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s)-f)/1000)}
+function offsetMin(ms,tz){return Math.round(offsetSec(ms,tz)/60)}
+function wallToEpoch(y,mo,d,h,mi,s,ms,tz){
+  const base=Date.UTC(y,mo-1,d,h,mi,s,ms);
+  let guess=base-offsetSec(base,tz)*1000;
+  guess=base-offsetSec(guess,tz)*1000;
+  return guess}
+function pad(n,w){return String(n).padStart(w||2,"0")}
+function offStr(m,colon){const s=m<0?"-":"+";m=Math.abs(m);return s+pad(Math.floor(m/60))+(colon?":":"")+pad(m%60)}
+const RX=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9}))?)?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i;
+function parse(str,tz){
+  str=String(str).trim();if(!str)return null;
+  if(/^[+-]?\d+(\.\d+)?$/.test(str)){
+    const neg=str[0]==="-";const ip=str.replace(/^[+-]/,"").split(".")[0];const len=ip.length;
+    let div;if(len<=11)div=1000;else if(len<=14)div=1;else if(len<=17)div=0.001;else if(len<=20)div=0.000001;else return null;
+    let v;if(div===1000)v=Math.floor(Number(str)*1000);else if(div===1)v=Math.floor(Number(str));else if(div===0.001)v=Math.floor(Number(str)/1000);else v=Math.floor(Number(str)/1000000);
+    return{ms:v,unit:div===1000?"seconds":div===1?"milliseconds":div===0.001?"microseconds":"nanoseconds"}}
+  const m=RX.exec(str);if(!m)return null;
+  const y=+m[1],mo=+m[2],d=+m[3],h=+(m[4]||0),mi=+(m[5]||0),s=+(m[6]||0),ms=m[7]?+(m[7]+"00").slice(0,3):0;
+  if(mo<1||mo>12||d<1||h>23||mi>59||s>59)return null;
+  if(d>(mo===2?(y%4===0&&(y%100!==0||y%400===0)?29:28):[4,6,9,11].includes(mo)?30:31))return null;
+  let t;
+  if(m[8]){const z=m[8].toUpperCase();let off=0;if(z!=="Z"){const q=/([+-])(\d{2}):?(\d{2})?/.exec(z);off=(q[1]==="-"?-1:1)*(+q[2]*60+(+q[3]||0))}
+    t=Date.UTC(y,mo-1,d,h,mi,s,ms)-off*60000;if(y<100)t=fixYear(t,y,mo,d,h,mi,s,ms,off)}
+  else t=wallToEpoch(y,mo,d,h,mi,s,ms,tz);
+  return{ms:t,unit:"date"}}
+function fixYear(t,y,mo,d,h,mi,s,ms,off){const x=new Date(0);x.setUTCFullYear(y,mo-1,d);x.setUTCHours(h,mi,s,ms);return x.getTime()-off*60000}
+function isoWeek(ms){const d=new Date(ms);const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);
+  const fy=new Date(Date.UTC(t.getUTCFullYear(),0,4));return{y:t.getUTCFullYear(),w:1+Math.round(((t-fy)/86400000-3+((fy.getUTCDay()+6)%7))/7)}}
+function dayOfYear(p){return Math.round((Date.UTC(p.y,p.mo-1,p.d)-Date.UTC(p.y,0,1))/86400000)+1}
+function fmtTz(ms,tz){const p=parts(ms,tz);const o=offsetMin(ms,tz);const msr=((ms%1000)+1000)%1000;
+  return pad(p.y,4)+"-"+pad(p.mo)+"-"+pad(p.d)+" "+pad(p.h)+":"+pad(p.mi)+":"+pad(p.s)+"."+pad(msr,3)+" "+offStr(o,true)}
+function isoUtc(ms){return new Date(ms).toISOString()}
+function rel(ms,now){let s=Math.round((ms-now)/1000);const f=s<0;s=Math.abs(s);
+  const u=[["year",31557600],["month",2629800],["day",86400],["hour",3600],["minute",60],["second",1]];
+  for(const[n,v]of u){if(s>=v){const k=Math.floor(s/v);return f?k+" "+n+(k>1?"s":"")+" ago":"in "+k+" "+n+(k>1?"s":"")}}
+  return "now"}
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function rfc2822(ms){const d=new Date(ms);return DAYS[d.getUTCDay()].slice(0,3)+", "+pad(d.getUTCDate())+" "+MON[d.getUTCMonth()]+" "+d.getUTCFullYear()+" "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())+":"+pad(d.getUTCSeconds())+" +0000"}
+function describe(ms,tz){const p=parts(ms,tz);const w=isoWeek(ms+offsetSec(ms,tz)*1000);
+  return{sec:Math.floor(ms/1000),ms:ms,us:BigInt(ms)*1000n,ns:BigInt(ms)*1000000n,iso:isoUtc(ms),local:fmtTz(ms,tz),rfc:rfc2822(ms),
+    weekday:DAYS[new Date(ms+offsetSec(ms,tz)*1000).getUTCDay()],doy:dayOfYear(p),week:w.y+"-W"+pad(w.w),rel:rel(ms,Date.now())}}
+window.__ts={parse,describe,fmtTz,offsetMin,wallToEpoch,isoWeek};
+function init(){
+  const sel=$("tz");let zones=[];try{zones=Intl.supportedValuesOf("timeZone")}catch(e){}
+  if(!zones.length)zones=["UTC","America/New_York","America/Los_Angeles","Europe/London","Europe/Paris","Asia/Kolkata","Asia/Tokyo","Australia/Sydney"];
+  ["Asia/Kolkata","Asia/Kathmandu","Asia/Ho_Chi_Minh","Asia/Yangon","America/Argentina/Buenos_Aires","Europe/Kyiv","Atlantic/Faroe"].forEach(z=>{if(!zones.includes(z)){try{new Intl.DateTimeFormat("en",{timeZone:z});zones.push(z)}catch(e){}}});zones.sort();
+  if(!zones.includes("UTC"))zones.unshift("UTC");
+  const local=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+  zones.forEach(z=>{const o=document.createElement("option");o.value=z;o.textContent=z;sel.append(o)});
+  if(!zones.includes(local)){const o=document.createElement("option");o.value=local;o.textContent=local;sel.prepend(o)}
+  sel.value=local}
+let cur=null;
+function render(){
+  const t=$("out");t.textContent="";const v=$("in").value;
+  if(!v.trim()){$("st").textContent="";cur=null;return}
+  let r=null;try{r=parse(v,$("tz").value)}catch(e){}
+  if(!r||!isFinite(r.ms)||Math.abs(r.ms)>8.64e15){$("st").textContent="Could not read that as a timestamp or date.";cur=null;return}
+  const d=describe(r.ms,$("tz").value);cur=d;
+  $("st").textContent=r.unit==="date"?"Read as a date.":"Read as "+r.unit+".";
+  [["Unix seconds",d.sec],["Unix milliseconds",d.ms],["Unix microseconds",d.us],["Unix nanoseconds",d.ns],["ISO 8601 (UTC)",d.iso],["In "+$("tz").value,d.local],["RFC 2822 (UTC)",d.rfc],["Weekday",d.weekday],["Day of year",d.doy],["ISO week",d.week],["Relative",d.rel]].forEach(([k,x])=>{
+    const tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td");a.textContent=k;b.textContent=String(x);tr.append(a,b);t.append(tr)})}
+$("in").addEventListener("input",render);$("tz").addEventListener("change",render);
+$("now").addEventListener("click",()=>{$("in").value=String(Date.now());render()});
+$("cp").addEventListener("click",()=>{if(cur){const t=cur.iso;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>{});$("st").textContent="Copied "+t}});
+init();$("in").value=String(Math.floor(Date.now()/1000));render();
+})();
+</script></body></html>
