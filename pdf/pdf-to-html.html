@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF to HTML | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:#8b91a1}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px;max-width:100%}label{display:flex;gap:6px;align-items:center}
+iframe{width:100%;height:340px;border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:none}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF to HTML</h1>
+<p class="mu">Turn a PDF into a standalone HTML page: real selectable text, headings detected by font size, page images optional. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden>
+<div class="row"><label>Mode <select id="mode"><option value="text" selected>Text (small, selectable)</option><option value="both">Text + page images</option><option value="img">Page images only</option></select></label><label>Pages <input id="val" placeholder="all (or 2-9)" style="width:130px"></label></div>
+<div class="row"><button id="go" class="p">Convert</button><span id="msg" role="status"></span></div>
+<iframe id="prev" title="Preview"></iframe></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+const parsePages=(s,n)=>{s=String(s||'').trim();if(!s)return Array.from({length:n},(_,i)=>i);const out=new Set();for(let tok of s.split(',')){tok=tok.trim();if(!tok)continue;const m=tok.match(/^(\d*)\s*-\s*(\d*)$/);let a,b;if(m){if(!m[1]&&!m[2])throw new Error('Bad range "'+tok+'"');a=m[1]?+m[1]:1;b=m[2]?+m[2]:n}else if(/^\d+$/.test(tok))a=b=+tok;else throw new Error('Bad range "'+tok+'"');if(a<1||b<1||a>n||b>n)throw new Error('Range "'+tok+'" is outside 1-'+n);for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(i-1)}return [...out].sort((x,y)=>x-y)};
+const AITN=window.AITN={};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// group text items into lines (by baseline), lines into blocks (by vertical gap); heading if much bigger than body
+AITN.pageHTML=(items,W,H)=>{const lines=[];let cur2=null;
+ const its=items.filter(it=>'str' in it&&it.str.trim()).sort((a,b)=>a.transform[5]-b.transform[5]||a.transform[4]-b.transform[4]);
+ for(const it of its){const y=it.transform[5],h=it.height||10;
+  if(cur2&&Math.abs(y-cur2.y)<Math.max(2,cur2.h*0.5)){cur2.items.push(it);cur2.h=Math.max(cur2.h,h)}
+  else{cur2={y,h,items:[it]};lines.push(cur2)}}
+ const hs=lines.map(l=>l.h).sort((a,b)=>a-b);const body=hs.length?hs[Math.floor(hs.length/2)]:10;
+ let html='',lastBot=null;
+ for(const l of lines){l.items.sort((a,b)=>a.transform[4]-b.transform[4]);const txt=l.items.map(i=>i.str).join(' ').replace(/\s+/g,' ').trim();
+  const big=l.h>body*1.5;const tag=big?(l.h>body*2?'h2':'h3'):'p';const gap=lastBot===null?0:l.y-lastBot;
+  if(gap>body*1.8)html+='<hr class="gap">';
+  html+='<'+tag+'>'+esc(txt)+'</'+tag+'>\n';lastBot=l.y+l.h}
+ return html};
+AITN.renderPNG=async(pg,scale)=>{const v=pg.getViewport({scale});const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);
+ await pg.render({canvasContext:c.getContext('2d'),viewport:v,background:'#ffffff'}).promise;return new Promise(r=>c.toBlob(b=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)},'image/jpeg',0.85))};
+const MAXPX=16e6;
+AITN.run=async(bytes,pages,mode,onp)=>{const pj=await AITV.pdfjs();const doc=await pj.getDocument({data:bytes.slice()}).promise;const parts=[];let chars=0;
+ for(const i of pages){const pg=await doc.getPage(i+1);const {width:W,height:H}=pg.getViewport({scale:1});let body='';
+  if(mode!=='img'){const tc=await pg.getTextContent();const h=AITN.pageHTML(tc.items,W,H);chars+=h.replace(/<[^>]+>/g,'').replace(/\s/g,'').length;body+='<div class="txt">'+h+'</div>'}
+  if(mode!=='text'){let sc=Math.min(2,Math.sqrt(MAXPX/(W*H)));body+='<img src="'+(await AITN.renderPNG(pg,sc))+'" alt="Page '+(i+1)+'">'}
+  parts.push('<section class="pg">'+body+'</section>');if(onp)onp(parts.length,pages.length)}
+ await doc.destroy();
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(cur.name)+'</title>\n<style>body{max-width:800px;margin:auto;padding:24px;font:16px/1.6 Georgia,serif;color:#111}section.pg{border-bottom:1px solid #ccc;padding:18px 0}img{max-width:100%;height:auto}hr.gap{border:0}h2{font-size:1.5em}h3{font-size:1.2em}</style></head><body>\n'+parts.join('\n')+'\n</body></html>\n';
+ return{html,chars}};
+$('#go').onclick=async()=>{if(!cur)return;$('#msg').className='';let pages;try{pages=parsePages($('#val').value,cur.n)}catch(e){$('#msg').className='er';$('#msg').textContent=e.message;return}
+ $('#go').disabled=true;$('#msg').textContent='Working ...';window.__done=false;window.__out=null;$('#result').textContent='';$('#prev').style.display='none';
+ try{const r=await AITN.run(cur.bytes,pages,$('#mode').value,(a,b)=>{$('#msg').textContent='Page '+a+' of '+b+' ...'});window.__out=r.html;
+  if(r.chars===0&&$('#mode').value!=='img'){$('#msg').className='warn';$('#msg').textContent='No text found. This looks like a scanned or image-only PDF (OCR is not available yet). Try Page images mode.';}
+  else{$('#msg').className='ok';$('#msg').textContent='Done'}
+  const nm=cur.name+'.html';const pv=$('#prev');pv.srcdoc=r.html;pv.style.display='block';
+  const c=document.createElement('div');c.className='card out';const sp=document.createElement('span');sp.textContent=nm+' ('+fmt(new Blob([r.html]).size)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([r.html],{type:'text/html;charset=utf-8'}));a.textContent='Download';c.append(sp,a);$('#result').append(c)}
+ catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{window.__done=true;$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
