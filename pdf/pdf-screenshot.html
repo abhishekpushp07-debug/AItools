@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Screenshot | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:#8b91a1}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px;max-width:100%}label{display:flex;gap:6px;align-items:center}
+#stage{overflow:auto;max-width:100%;border:1px solid #2a2f3b;border-radius:10px;background:#3a4052;text-align:center}#cv{display:block;margin:auto;background:#fff}
+input[type=number]{width:70px}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Screenshot</h1>
+<p class="mu">Snap one page exactly as it looks on screen, annotations and all. Pick the page, zoom, download the PNG. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden>
+<div class="row"><button id="prev" aria-label="Previous page">&larr;</button><label>Page <input id="pg" type="number" min="1" value="1"> <span class="mu" id="of"></span></label><button id="next" aria-label="Next page">&rarr;</button>
+<label>Zoom <select id="zoom"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></label>
+<label><input id="ann" type="checkbox" checked> Include annotations</label></div>
+<div class="row"><button id="go" class="p">Download screenshot</button><span id="msg" role="status"></span></div>
+<div id="stage"><canvas id="cv"></canvas></div></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount(),doc:null};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#pg').value=1;$('#pg').max=cur.n;$('#of').textContent='of '+cur.n;$('#opts').hidden=false;await show()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+const AITN=window.AITN={};const MAXPX=16e6;
+AITN.render=async(bytes,pn,zoom,ann)=>{const pj=await AITV.pdfjs();const doc=await pj.getDocument({data:bytes.slice()}).promise;const pg=await doc.getPage(pn);
+ let sc=zoom;let v=pg.getViewport({scale:sc});let capped=false;if(v.width*v.height>MAXPX){sc*=Math.sqrt(MAXPX/(v.width*v.height));v=pg.getViewport({scale:sc});capped=true}
+ const c=$('#cv');c.width=Math.floor(v.width);c.height=Math.floor(v.height);
+ const params={canvasContext:c.getContext('2d'),viewport:v,background:'#ffffff',annotationMode:ann?3:0};
+ if(AITN._rt){const t=AITN._rt;AITN._rt=null;try{t.cancel()}catch(e){}try{await t.promise}catch(e){}}
+ const task=pg.render(params);AITN._rt=task;try{await task.promise}finally{if(AITN._rt===task)AITN._rt=null}
+ const w=c.width,h=c.height;await doc.destroy();return{w,h,capped}};
+let gen=0,chain=Promise.resolve();
+function show(){if(!cur)return chain;const g=++gen;let pn=parseInt($('#pg').value,10);if(!(pn>=1))pn=1;if(pn>cur.n)pn=cur.n;$('#pg').value=pn;
+ $('#msg').className='';$('#msg').textContent='Rendering ...';window.__shot=null;window.__pngBlob=null;
+ const run=async()=>{if(g!==gen)return;
+  try{const r=await AITN.render(cur.bytes,pn,parseFloat($('#zoom').value),$('#ann').checked);const b=await new Promise(res=>$('#cv').toBlob(res,'image/png'));if(g!==gen)return;
+  window.__pngBlob=b;window.__shot=r;cur.pn=pn;window.__curName=cur.name;
+  $('#msg').className=r.capped?'warn':'';$('#msg').textContent=r.capped?'Preview (zoomed out: browser pixel limit)':'';window.__rc=(window.__rc||0)+1}catch(e){if(e&&e.name==='RenderingCancelledException')return;if(g!==gen)return;$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}};
+ chain=chain.then(run);return chain}
+window.__show=show;
+$('#pg').onchange=show;$('#zoom').onchange=show;$('#ann').onchange=show;
+$('#prev').onclick=()=>{if(cur){$('#pg').value=Math.max(1,(cur.pn||1)-1);show()}};
+$('#next').onclick=()=>{if(cur){$('#pg').value=Math.min(cur.n,(cur.pn||1)+1);show()}};
+$('#go').onclick=async()=>{if(!cur){$('#msg').className='er';$('#msg').textContent='Nothing rendered yet';return}
+ await show();const r=window.__shot,b=window.__pngBlob;if(!r||!b){$('#msg').className='er';$('#msg').textContent='Nothing rendered yet';return}
+ const nm=cur.name+'_page'+(cur.pn||1)+'_'+r.w+'x'+r.h+'.png';
+ $('#msg').className='ok';$('#msg').textContent='Saved '+nm+' ('+fmt(b.size)+')';
+ try{const a=document.createElement('a');a.download=nm;a.href=URL.createObjectURL(b);document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}catch(e2){}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
