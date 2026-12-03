@@ -23,3 +23,49 @@ Playwright (playwright-core + Firefox, system Chrome): tests/merge-pdf.test.js (
 
 ## Older note (CDP driver, replaced)
 tests/cdp.js drives headless Chrome over CDP: sets files on the real file input, clicks the real UI, reads the output, then qpdf --check, pdfinfo and pypdf verify it independently.
+
+---
+
+## HANDOFF 2026-12-04 01:50 IST (agent chat-01M8W7JPKX9W0ATGTSDW3BV8P1, expiring 02:06)
+
+### Live state
+- Site: https://abhishekpushp07-debug.github.io/AItools/ , repo github.com/abhishekpushp07-debug/AItools, Pages from `main`. Local copy: /downloads/AItools.
+- 126 dedicated pages, all live and tested: 117 original blueprint pages (PDF 57, Images 22, ZIP 10, RAR 4, CAD 12, OCR 12) plus 9 new pages: dev/json-studio.html, dev/encode-hash.html, dev/regex-tester.html, text/text-diff.html, text/text-tools.html, data/csv-studio.html, util/qr-generator.html, util/uuid-generator.html, util/password-generator.html.
+- Index lists 150 tools / 126 dedicated pages; every old page has SEO head/foot blocks and a Related section; index has a filter bar, categories, count line.
+- Latest commits: b4703b6 password-generator, a53d4ac uuid-generator, eb2c096 text-tools.
+- Parked (do not fake): 4 PDF encryption tools, image-background-ai, image-upscale-ai, rar-create, rar-recovery, cad-dwg-view, cad-dwg-convert, cert-sign, O-13, O-14.
+- Gap: /downloads/gap/GAP-REPORT.md + jellykit-vs-aitools.csv; jellykit has 546 tools, ~390 still missing. Do NOT deploy ocr/_smoke.html.
+
+### Per-increment recipe (proven 9 times)
+1. Build one page, isolated, own inline script; expose a window.__hook for tests. Never edit earlier tools. Shared files (index.html, sitemap.xml) additive-only.
+2. Write /tmp/pw/<tool>.test.js: Playwright on 3 engines (chrome desktop, chrome mobile 390px+touch, firefox) with an INDEPENDENT oracle (Python re-implementation, native crypto, csv-parse, OpenCV). Print real values; keep allowed-miss thresholds explicit. Run: cd /tmp/pw && timeout 115 node X.test.js [BASE]  (default local http://127.0.0.1:8077/, live base MUST end with /).
+3. Local server: (setsid nohup python3 -m http.server 8077 --directory /downloads/AItools >/dev/null 2>&1 </dev/null &)  — dies on sandbox restart, restart it.
+4. index.html: REG is a JS array of ["url","Name","Category","desc"]. Append by replacing the tail `"]\n];` with `"],[new row]\n];` — never replace bare `]];` (it eats the last row's bracket). Verify: node -e 'eval REG, print length'. Add nav link inside the category <p> in <nav class="all">. sitemap.xml: add <url> before </urlset>.
+5. ix.test.js: bump BOTH numbers in the "/N of N/" count-line regex and the tool/link counts (currently 150/126), then run ix.test.js locally (expect 67/67) and against live.
+6. Deploy: acquire config-c lease on github.com (signed in as the user). Fill the fine-grained PAT form via /tmp/mk.sh (edit token name first): name aitools-<x>-deploy-1, 7 days, Only AItools, Contents R/W + Metadata RO. Escape any open dropdown, click Generate token (twice if URL stays on /new), capture github_pat_ from the tokens-list page innerHTML into /tmp/pat.txt, tools workspace put --path /tmp/pat.txt.
+7. Workspace box: git clone with token in URL (sed-redact all output), cp changed files, commit with -c user.name=abhishekpushp07-debug -c user.email=abhishekpushp07@gmail.com, push, rm -rf /tmp/aiclone, shred -u /tmp/pat.txt (both boxes). Never run git remote commands; never paste the token anywhere.
+8. Tools box: delete the PAT in the UI (Delete -> "I understand, delete this token", click once), confirm "No fine-grained tokens created", cloud_browser report --website github.com --outcome success --did submitted, release lease.
+9. Wait ~100 s, cmp live vs local for every changed file, run the new test + ix.test against the live base URL, then send ONE consolidated report to Main (live URL, commit, counts local+live, oracle description, honest test-side mistakes, real bugs, token hygiene, next step). Never message the user.
+
+### Test conventions
+- 3 engines always; independent oracle always; label test-side mistakes honestly in the report; real bugs found are worth reporting.
+- ix.test.js currently 67 checks; each new page test keeps its own file.
+- Node oracle libs: csv-parse, csv-stringify in /usr/lib/node_modules. Workspace Python: numpy, pillow, cv2.
+
+### Next queue (priority order)
+1. util/timestamp-converter (epoch <-> human, multiple units/timezones; oracle: Python datetime).
+2. design/color-converter (hex/rgb/hsl/hsv/cmyk; oracle: Python colorsys).
+3. More small popular tools from /downloads/gap/jellykit-vs-aitools.csv (lorem ipsum, minifiers, URL encode, base converter...).
+4. Index features: Recent/Favorites (localStorage), light theme, Cmd+K palette.
+5. Media tools with ffmpeg.wasm vendored under vendor/ (~25 MB, $0, approved by Main 12:31).
+6. 7-language support (approved by Main 12:31).
+7. Gate 4: when Main forwards the Emergent-built AItools zip, the head-to-head comparison takes priority over everything.
+
+### Open question for Main (unanswered)
+- 11:51: the 117 old pages are linked from the index; should any stay hidden? No reply received.
+
+### Standing gates (verbatim from Main/user)
+- $0, GitHub Pages only. "Anything billable comes back to me first."
+- Do NOT run anything on Emergent or spend Emergent credits (cap 100 shared across four projects).
+- Quality bar: world's best, 1 hour per tool, 5 phases, last phase = rigorous testing. Small isolated pockets, one page plus its own tests, never edit earlier tools, additive-only shared edits, then re-verify.
+- PAT authorization (Main 18:48 Dec 3): create short-lived fine-grained PAT in the browser session, AItools only, Contents R/W + metadata RO, shortest expiry, push with author abhishekpushp07-debug, verify byte-identical, delete PAT, confirm 401/empty list, shred copies, no credential helper, nothing else on the account changes.
