@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Batch | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#bar{height:8px;background:#232733;border-radius:4px;overflow:hidden;margin:10px 0}#barf{height:100%;background:var(--ac);width:0;transition:width .15s}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 8px;border-bottom:1px solid #232733;vertical-align:top;word-break:break-word}td:last-child{text-align:right}
+a.dl{color:var(--ok)}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image Batch</h1>
+<p class="mu">One recipe, many images: resize, convert or compress a whole folder's worth in one go. A file that cannot be read is reported and skipped, never fatal. Your images never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose images">Drop images here or click to choose (multiple)<input id="file" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>Recipe <select id="recipe"><option value="resize">Resize</option><option value="convert">Convert format</option><option value="compress">Compress to target size</option></select></label>
+<div id="o_resize">
+<label><input type="radio" name="rmode" value="w" checked> Width <input id="rw" type="number" min="1" max="20000" value="800" style="width:90px"> px (height follows aspect)</label>
+<label><input type="radio" name="rmode" value="pct"> Scale to <input id="rpct" type="number" min="1" max="100" value="50" style="width:70px"> %</label>
+</div>
+<div id="o_convert" hidden>
+<label>Format <select id="cfmt"><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select> <span id="cqrow">Quality <input id="cq" type="range" min="0.1" max="1" step="0.05" value="0.9"> <span id="cqv">90%</span></span></label>
+</div>
+<div id="o_compress" hidden>
+<label>Target <input id="ckb" type="number" min="1" max="51200" value="100" style="width:90px"> KB or smaller (JPG)</label>
+</div>
+<label id="bgrow">JPG background for transparent images <input type="color" id="bg" value="#ffffff"></label>
+<button class="go" id="go">Run batch</button>
+<div id="bar" hidden><div id="barf"></div></div>
+</div>
+<div id="result"></div>
+<div id="rows"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load([...inp.files])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=[...e.dataTransfer.files];if(f.length)load(f)};
+let FILES=[];
+$('#recipe').onchange=()=>{const r=$('#recipe').value;$('#o_resize').hidden=r!=='resize';$('#o_convert').hidden=r!=='convert';$('#o_compress').hidden=r!=='compress'};
+$('#cq').oninput=()=>{$('#cqv').textContent=Math.round($('#cq').value*100)+'%'};
+function load(files){FILES=files;window.__ibt=null;window.__ibtRows=null;window.__ibtDone=null;window.__ibtFiles=null;
+ $('#result').textContent='';$('#rows').innerHTML='';$('#barf').style.width='0';$('#bar').hidden=true;
+ $('#info').hidden=false;$('#info').textContent=files.length+' file(s) ready.';
+ $('#opts').hidden=false;window.__ibt={files:files.length}}
+async function enc(bmp,f,q,alpha){const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+ const cx=cv.getContext('2d');if(alpha&&f==='jpeg'){cx.fillStyle=$('#bg').value;cx.fillRect(0,0,cv.width,cv.height)}
+ cx.drawImage(bmp,0,0);
+ const b=await new Promise(r=>cv.toBlob(r,'image/'+f,q));
+ if(b&&b.type!=='image/'+f)throw new Error('this browser cannot write '+f.toUpperCase());return b}
+function hasAlpha(bmp){const cv=document.createElement('canvas');cv.width=Math.min(64,bmp.width);cv.height=Math.min(64,bmp.height);
+ const cx=cv.getContext('2d');cx.drawImage(bmp,0,0,cv.width,cv.height);
+ const d=cx.getImageData(0,0,cv.width,cv.height).data;
+ for(let i=3;i<d.length;i+=4)if(d[i]<255)return true;return false}
+async function processOne(file){
+ const bmp=await createImageBitmap(file).catch(()=>null);
+ if(!bmp)throw new Error('not a readable image');
+ const r=$('#recipe').value;const alpha=hasAlpha(bmp);
+ if(r==='resize'){
+  const mode=document.querySelector('input[name=rmode]:checked').value;
+  let w,h;if(mode==='w'){w=Math.max(1,Math.min(+$('#rw').value||800,bmp.width*10));h=Math.round(bmp.height*w/bmp.width)}
+  else{const p=Math.max(1,Math.min(100,+$('#rpct').value||50))/100;w=Math.max(1,Math.round(bmp.width*p));h=Math.max(1,Math.round(bmp.height*p))}
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(bmp,0,0,w,h);
+  const nb=await createImageBitmap(cv);
+  const blob=await enc(nb,'png',undefined,alpha);
+  return {blob,ext:'png',note:w+'x'+h,w,h}}
+ if(r==='convert'){
+  const f=$('#cfmt').value;const blob=await enc(bmp,f,+$('#cq').value,alpha);
+  return {blob,ext:f==='jpeg'?'jpg':f,note:f.toUpperCase()+(alpha&&f==='jpeg'?' (flattened)':''),w:bmp.width,h:bmp.height}}
+ const target=+$('#ckb').value*1024;
+ let blob=await enc(bmp,'jpeg',0.85,alpha);
+ if(blob.size>target){let lo=0.05,hi=0.85;
+  for(let i=0;i<8;i++){const mid=(lo+hi)/2;const b=await enc(bmp,'jpeg',mid,alpha);
+   if(b.size>target)hi=mid;else{lo=mid;blob=b}}}
+ return {blob,ext:'jpg',note:'target '+$('#ckb').value+' KB',w:bmp.width,h:bmp.height}}
+$('#go').onclick=async()=>{if(!FILES.length)return;window.__ibtDone=null;window.__lastBlob=null;
+ const rowsEl=$('#rows');rowsEl.innerHTML='';$('#result').textContent='';$('#bar').hidden=false;
+ const rows=[];const outs=[];let done=0;
+ const t0=performance.now();
+ for(const file of FILES){
+  const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=file.name;
+  const b=document.createElement('td');b.textContent='working...';tr.append(a,b);rowsEl.append(tr);
+  try{const r=await processOne(file);
+   const base=file.name.replace(/\.[^.]+$/,'');
+   const url=URL.createObjectURL(r.blob);
+   b.innerHTML='<span class="ok">'+r.note+' | '+fmt(r.blob.size)+'</span> ';
+   const dl=document.createElement('a');dl.className='dl';dl.href=url;dl.download=base+'-batch.'+r.ext;dl.textContent='download';b.append(dl);
+   rows.push({name:file.name,ok:true,bytes:r.blob.size,w:r.w,h:r.h});
+   outs.push({name:base+'-batch.'+r.ext,blob:r.blob});
+  }catch(err){b.innerHTML='<span class="er">'+String(err.message||err)+'</span>';
+   rows.push({name:file.name,ok:false,err:String(err.message||err)})}
+  done++;$('#barf').style.width=Math.round(done/FILES.length*100)+'%'}
+ window.__ibtRows=rows;
+ const ok=rows.filter(r=>r.ok).length;
+ if(outs.length>1){
+  const JSZip=await window.AITV.jszip();const zip=new JSZip();
+  for(const o of outs)zip.file(o.name,o.blob);
+  const zb=await zip.generateAsync({type:'blob'});
+  window.__lastBlob=zb;
+  const url=URL.createObjectURL(zb);const dl=document.createElement('a');dl.className='dl';dl.href=url;dl.download='aitools-batch.zip';dl.textContent='Download all as ZIP ('+fmt(zb.size)+')';
+  $('#result').append(dl,document.createElement('br'))}
+ const ms=Math.round(performance.now()-t0);
+ $('#result').insertAdjacentHTML('afterbegin','<span class="ok">'+ok+' done</span>'+(rows.length-ok?' | <span class="er">'+(rows.length-ok)+' failed</span>':'')+' | '+ms+' ms<br>');
+ window.__ibtDone={ok,fail:rows.length-ok,ms};
+ window.__ibtFiles=outs.map(o=>({name:o.name}));};
+window.__ready=true;
+</script></main></body></html>
