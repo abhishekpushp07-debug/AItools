@@ -24,7 +24,7 @@ const enc=new TextEncoder();
 function count(hay,needle,from=0){let n=0,i=from;while((i=indexOf(hay,needle,i))>=0){n++;i+=needle.length}return n}
 function indexOf(hay,needle,from=0){const n0=needle[0];outer:for(let i=from;i<=hay.length-needle.length;i++){if(hay[i]!==n0)continue;for(let j=1;j<needle.length;j++)if(hay[i+j]!==needle[j])continue outer;return i}return -1}
 const B=s=>enc.encode(s);
-async function load(file){$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+async function load(file){window.__pv=null;$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
  try{const bytes=new Uint8Array(await file.arrayBuffer());
   const head=new TextDecoder('latin1').decode(bytes.slice(0,1024));
   const m=head.match(/%PDF-(\d\.\d)/);
