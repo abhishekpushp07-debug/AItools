@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF to PNG | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF to PNG</h1>
+<p class="mu">Turn PDF pages into PNG images with transparent-friendly lossless output. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><label>Resolution <select id="dpi"><option value="72">72 DPI (screen)</option><option value="150" selected>150 DPI (good)</option><option value="200">200 DPI (sharp)</option><option value="300">300 DPI (print)</option></select></label><label>Background <select id="bg"><option value="#ffffff" selected>White</option><option value="none">Transparent (clears white margins)</option></select></label><label>Pages <input id="val" placeholder="all (or 2-9)" style="width:130px"></label></div><div class="row"><button id="go" class="p">Convert</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+// visual (u,v) on the displayed page -> page-space (x,y) + text angle, honoring /Rotate
+const parsePages=(s,n)=>{s=String(s||'').trim();if(!s)return Array.from({length:n},(_,i)=>i);const out=new Set();for(let tok of s.split(',')){tok=tok.trim();if(!tok)continue;const m=tok.match(/^(\d*)\s*-\s*(\d*)$/);let a,b;if(m){if(!m[1]&&!m[2])throw new Error('Bad range "'+tok+'"');a=m[1]?+m[1]:1;b=m[2]?+m[2]:n}else if(/^\d+$/.test(tok))a=b=+tok;else throw new Error('Bad range "'+tok+'"');if(a<1||b<1||a>n||b>n)throw new Error('Range "'+tok+'" is outside 1-'+n);for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(i-1)}return [...out].sort((x,y)=>x-y)};
+const AITN=window.AITN={};
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+AITN.crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+// store-only ZIP (PNGs are already compressed)
+AITN.zip=files=>{const enc=new TextEncoder();const parts=[],cd=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),crc=AITN.crc(f.data),sz=f.data.length;
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(lh.buffer),nm,f.data);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz}
+ let cds=0;for(const x of cd)cds+=x.length;const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cds,true);end.setUint32(16,off,true);
+ const all=[...parts,...cd,new Uint8Array(end.buffer)];let n=0;for(const x of all)n+=x.length;const out=new Uint8Array(n);let o=0;for(const x of all){out.set(x,o);o+=x.length}return out};
+const MAXPX=16e6;
+// transparent mode: pdf.js always paints a white base, so flood-clear the white from the page edges
+AITN.deWhite=(ctx,w,h)=>{const id=ctx.getImageData(0,0,w,h),d=id.data,tol=8,seen=new Uint8Array(w*h),st=[];
+ const tryPush=i=>{if(seen[i])return;seen[i]=1;const o=i*4;if(d[o]>=256-tol&&d[o+1]>=256-tol&&d[o+2]>=256-tol)st.push(i)};
+ for(let x=0;x<w;x++){tryPush(x);tryPush((h-1)*w+x)}for(let y=0;y<h;y++){tryPush(y*w);tryPush(y*w+w-1)}
+ while(st.length){const i=st.pop(),o=i*4;d[o+3]=0;const x=i%w;if(x>0)tryPush(i-1);if(x<w-1)tryPush(i+1);if(i>=w)tryPush(i-w);if(i<w*(h-1))tryPush(i+w)}
+ ctx.putImageData(id,0,0)};
+AITN.render=async(bytes,pages,dpi,bg,onp)=>{const pj=await AITV.pdfjs();const doc=await pj.getDocument({data:bytes.slice()}).promise;const out=[];let capped=false;
+ for(const i of pages){const pg=await doc.getPage(i+1);let sc=dpi/72;let v=pg.getViewport({scale:sc});if(v.width*v.height>MAXPX){sc*=Math.sqrt(MAXPX/(v.width*v.height));v=pg.getViewport({scale:sc});capped=true}
+  const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const ro={canvasContext:ctx,viewport:v};if(bg!=='none')ro.background=bg;await pg.render(ro).promise;if(bg==='none')AITN.deWhite(ctx,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));out.push({page:i+1,w:c.width,h:c.height,data:new Uint8Array(await blob.arrayBuffer())});c.width=c.height=0;if(onp)onp(out.length,pages.length)}
+ await doc.destroy();return{files:out,capped}};
+$('#go').onclick=async()=>{if(!cur)return;$('#msg').className='';let pages;try{pages=parsePages($('#val').value,cur.n)}catch(e){$('#msg').className='er';$('#msg').textContent=e.message;return}
+ const dpi=parseInt($('#dpi').value,10),bg=$('#bg').value;
+ $('#go').disabled=true;$('#msg').textContent='Working ...';window.__lastOut=null;try{const {files,capped}=await AITN.render(cur.bytes,pages,dpi,bg,(a,b)=>{$('#msg').textContent='Page '+a+' of '+b+' ...'});
+  const pad=String(cur.n).length;files.forEach(f=>f.name=cur.name+'_page'+String(f.page).padStart(pad,'0')+'.png');
+  const res=$('#result');res.textContent='';
+  if(files.length>1){const z=AITN.zip(files);window.__lastOut=z;const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_png.zip';s.textContent=nm+' ('+files.length+' images, '+fmt(z.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([z],{type:'application/zip'}));a.textContent='Download all (ZIP)';c.append(s,a);res.append(c)}
+  else window.__lastOut=files[0].data;
+  for(const f of files){const c=document.createElement('div');c.className='card out';const s=document.createElement('span');s.textContent=f.name+' ('+f.w+' x '+f.h+', '+fmt(f.data.length)+')';const a=document.createElement('a');a.className='dl1';a.download=f.name;a.href=URL.createObjectURL(new Blob([f.data],{type:'image/png'}));a.textContent='Download';c.append(s,a);res.append(c)}
+  window.__files=files;$('#msg').className=capped?'warn':'ok';$('#msg').textContent=capped?'Done (very large pages were scaled down to fit browser limits)':'Done'}catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
