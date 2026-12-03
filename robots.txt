@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://abhishekpushp07-debug.github.io/AItools/sitemap.xml
