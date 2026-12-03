@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF to Images (ZIP) | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}label select,label input{margin-left:6px}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#prog{height:8px;background:#232733;border-radius:4px;overflow:hidden;margin-top:8px}#prog i{display:block;height:100%;background:var(--ac);width:0}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF to Images</h1>
+<p class="mu">Render every page of a PDF to an image and download them all as one ZIP. Your file never leaves your device. To pull out photos embedded inside a PDF instead, use <a href="pdf-images.html">PDF Images</a>.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>Format <select id="fmt"><option value="png">PNG (lossless)</option><option value="jpeg">JPG (smaller)</option><option value="webp">WebP (smallest)</option></select></label>
+<label>Resolution <select id="scale"><option value="1">1x (72 dpi)</option><option value="1.5">1.5x (108 dpi)</option><option value="2" selected>2x (144 dpi)</option><option value="3">3x (216 dpi)</option></select></label>
+<label id="ql">Quality <input id="q" type="range" min="0.5" max="1" step="0.05" value="0.9"></label>
+<button class="go" id="go">Render and download ZIP</button>
+<div id="prog"><i></i></div>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+let PJ=null,FNAME='document';
+$('#fmt').onchange=()=>{$('#ql').style.visibility=$('#fmt').value==='png'?'hidden':'visible'};
+function save(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+async function load(file){window.__ti=null;$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  if(PJ){try{await PJ.destroy()}catch(e){}PJ=null}
+  try{PJ=await (await AITV.pdfjs()).getDocument({data:bytes}).promise}
+  catch(e){info.innerHTML='<span class="er">'+(/password/i.test(String(e&&e.message||e))?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  FNAME=file.name.replace(/\.pdf$/i,'');
+  window.__ti={pages:PJ.numPages};
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+PJ.numPages+' pages';info.append(t);
+  $('#opts').hidden=false
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+$('#go').onclick=async()=>{if(!PJ)return;const go=$('#go');go.disabled=true;const R=$('#result');R.textContent='';
+ const f=$('#fmt').value,sc=+$('#scale').value,q=+$('#q').value;const ext=f==='jpeg'?'jpg':f;
+ try{const JSZip=await AITV.jszip();const zip=new JSZip();const sizes=[];
+  for(let i=1;i<=PJ.numPages;i++){
+   const pg=await PJ.getPage(i);
+   const v1=pg.getViewport({scale:1});
+   let s=sc;const MAX=4096;if(v1.width*s>MAX||v1.height*s>MAX)s=Math.min(MAX/v1.width,MAX/v1.height);
+   const dpr=1;const vp=pg.getViewport({scale:s});
+   const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+   if(window.__task){try{window.__task.cancel()}catch(e){}}
+   const task=pg.render({canvasContext:cv.getContext('2d'),viewport:vp});window.__task=task;await task.promise;
+   const blob=await new Promise(r=>cv.toBlob(r,'image/'+f,q));
+   const nm='page-'+String(i).padStart(3,'0')+'.'+ext;zip.file(nm,blob);sizes.push([nm,blob.size,cv.width,cv.height]);
+   $('#prog i').style.width=Math.round(i/PJ.numPages*90)+'%'}
+  const out=await zip.generateAsync({type:'blob',compression:'STORE'});
+  $('#prog i').style.width='100%';
+  window.__tiDone={files:sizes.length,sizes:sizes.map(x=>x[1]),dims:sizes.map(x=>[x[2],x[3]]),zip:out.size};
+  save(out,FNAME+'-images.zip');
+  R.innerHTML='<div class="card ok">ZIP ready: '+sizes.length+' images, '+fmt(out.size)+' - check your downloads.</div>'
+ }catch(e){R.innerHTML='<div class="card er">Something went wrong while rendering.</div>';window.__err=String(e)}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
