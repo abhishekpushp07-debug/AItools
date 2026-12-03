@@ -1,0 +1,294 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCR Form - Extract Fields Into Your Schema | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+textarea{width:100%;min-height:120px;font:13px monospace;color:var(--tx);background:#10131a;border:1px solid #2a2f3b;border-radius:8px;padding:8px}table.pv{border-collapse:collapse;font-size:13px;margin-top:8px}table.pv td{border:1px solid #2a2f3b;padding:3px 8px;white-space:pre}table.pv td.nm{text-align:right}table.pv td.em{background:#10131a}table.pv td.lo{outline:1px solid var(--wn)}.sc{overflow:auto;max-width:100%}
+canvas#view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:block}
+pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>OCR Form</h1>
+<p class="mu">Pull values out of a form image into a schema you write. For each field give the label as printed on the form (for example <code>Invoice No</code>) and an optional type. The page reads the words with their positions, finds each label (tolerating one misread letter in words of five or more letters), and takes the value from the same line to the right of the label or, if nothing is there, from the line directly below it. Every value comes with its source: the box on the image, the words it came from and their confidence. Declared rules: a field is never guessed. If the label is found but no value follows, the field is <b>unfilled</b> (null). If the label is not found, it is <b>not found</b> (null). If a label appears twice, the top-most is used and the field is flagged ambiguous. A value that does not fit its declared type (number, date, email, phone) is kept and flagged, not changed or dropped. Evidence coverage reports how many filled fields have a source span. Limits: labels and values must be printed text; values wrapped over several lines are read as the first line only; handwriting is not supported. Everything runs on your device; your files never leave it.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image of a form here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
+<div class="card" id="ctrl" hidden>
+ <h2>Schema</h2>
+ <div class="mu">One field per line as <code>name | label | type</code> (type optional: text, number, date, email, phone), or paste a JSON array of <code>{"name","label","type"}</code>.</div>
+ <textarea id="schema" spellcheck="false">invoice_no | Invoice No | text
+date | Date | date
+customer | Customer | text
+amount | Amount | number
+email | Email | email
+notes | Notes | text</textarea>
+ <label>Language: <select id="lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">English + Hindi</option></select></label>
+ <label><input type="checkbox" id="rules" checked> remove ruling lines before reading</label>
+ <button class="go" id="go">Extract fields</button> <span class="mu" id="busy"></span>
+ <div id="schemaerr" class="er"></div>
+</div>
+<div class="card" id="viewcard" hidden><canvas id="view"></canvas></div>
+<div class="card" id="outcard" hidden>
+ <div id="summary" class="mu"></div><div id="warn" class="wn"></div>
+ <div class="sc" id="pv"></div>
+ <button class="dl" id="dljson">Download form.json</button> <button class="dl" id="dlcsv">Download form.csv</button>
+</div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file'),view=$('view');
+let IMG=null,W=0,H=0,workers={},busy=false,LAST=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function hideOut(){$('outcard').hidden=true;LAST=null}
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';
+ IMG=null;hideOut();$('ctrl').hidden=true;$('viewcard').hidden=true;
+ window.__frm={error:kind||'refused'};window.__ready=true;
+}
+function setFile(f){
+ $('result').innerHTML='';window.__frm=null;window.__ready=false;hideOut();
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name))return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  URL.revokeObjectURL(url);
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return fail('Could not read this image - the file appears to be corrupt.','corrupt');
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
+  IMG=c;W=w;H=h;
+  $('droplabel').textContent=f.name+' loaded - click to replace';
+  $('ctrl').hidden=false;$('viewcard').hidden=false;
+  draw(null);
+  window.__frm={loaded:true,page:{w:W,h:H}};window.__ready=true;
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);fail('Could not read this image - the file appears to be corrupt.','corrupt')};
+ img.src=url;
+}
+function draw(doc){
+ view.width=W;view.height=H;
+ const ctx=view.getContext('2d');ctx.drawImage(IMG,0,0);
+ if(!doc)return;
+ ctx.lineWidth=Math.max(2,W/500);
+ doc.fields.forEach(f=>{
+  if(f.label){ctx.strokeStyle=f.status==='unfilled'?'#f59e0b':'#3b82f6';const l=f.label.bbox;ctx.strokeRect(l.x,l.y,l.w,l.h)}
+  if(f.source){ctx.strokeStyle='#10b981';const v=f.source.bbox;ctx.strokeRect(v.x,v.y,v.w,v.h)}
+ });
+}
+// ---- schema ----
+const TYPES=['text','number','date','email','phone'];
+function parseSchema(src){
+ src=String(src||'').trim();
+ if(!src)return{error:'The schema is empty - add at least one field.'};
+ let items;
+ if(src[0]==='['){
+  try{items=JSON.parse(src)}catch(e){return{error:'The schema is not valid JSON.'}}
+  if(!Array.isArray(items))return{error:'The JSON schema must be an array of fields.'};
+ }else{
+  items=src.split(/\r?\n/).filter(l=>l.trim()).map(l=>{const p=l.split('|').map(x=>x.trim());return{name:p[0],label:p[1],type:p[2]||'text'}});
+ }
+ if(!items.length)return{error:'The schema is empty - add at least one field.'};
+ const names=new Set(),out=[];
+ for(let i=0;i<items.length;i++){
+  const it=items[i]||{},name=String(it.name==null?'':it.name).trim(),label=String(it.label==null?'':it.label).trim(),type=String(it.type||'text').trim().toLowerCase();
+  if(!name)return{error:'Field '+(i+1)+' has no name.'};
+  if(!label)return{error:'Field "'+name+'" has no label to look for.'};
+  if(!TYPES.includes(type))return{error:'Field "'+name+'" has unknown type "'+type+'". Use text, number, date, email or phone.'};
+  if(names.has(name))return{error:'Field name "'+name+'" is used twice.'};
+  names.add(name);out.push({name,label,type});
+ }
+ return{fields:out};
+}
+// ---- field extraction (pure: words + schema in, fields out) ----
+const med=a=>{if(!a.length)return 0;const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};
+const normW=s=>String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+function lev(a,b){const m=a.length,n=b.length;const dp=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let prev=dp[0];dp[0]=i;for(let j=1;j<=n;j++){const t=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return dp[n]}
+const wordMatch=(a,b)=>a===b||(b.length>=5&&a.length>=5&&lev(a,b)<=1);
+const NUMRE=/^[-+]?(?:[$\u20b9\u20ac\u00a3]\s?)?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
+function typeCheck(type,v){
+ if(type==='text')return{ok:true};
+ if(type==='number'){const ok=NUMRE.test(v);return{ok,normalized:ok?v.replace(/[^0-9.+-]/g,''):undefined}}
+ if(type==='email')return{ok:/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)};
+ if(type==='phone')return{ok:/^[+()\d][\d\s().-]{5,}\d$/.test(v)&&v.replace(/\D/g,'').length>=7};
+ if(type==='date'){
+  const ok=/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(v)||/^\d{4}-\d{1,2}-\d{1,2}$/.test(v)||/^\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s+\d{4}$/.test(v)||/^[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}$/.test(v);
+  return{ok};
+ }
+ return{ok:true};
+}
+const boxOf=ws=>{const x0=Math.min(...ws.map(w=>w.x0)),y0=Math.min(...ws.map(w=>w.y0)),x1=Math.max(...ws.map(w=>w.x1)),y1=Math.max(...ws.map(w=>w.y1));return{x:Math.round(x0),y:Math.round(y0),w:Math.round(x1-x0),h:Math.round(y1-y0)}};
+function extractFields(words,schema){
+ const ws=words.filter(w=>w&&w.text&&String(w.text).trim()&&w.bbox).map(w=>({text:String(w.text).trim(),n:normW(w.text),conf:w.conf==null?100:w.conf,x0:w.bbox.x,y0:w.bbox.y,x1:w.bbox.x+w.bbox.w,y1:w.bbox.y+w.bbox.h}));
+ const th=med(ws.map(w=>w.y1-w.y0))||20;
+ ws.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));
+ const lines=[];
+ ws.forEach(w=>{const cy=(w.y0+w.y1)/2,l=lines[lines.length-1];
+  if(l&&Math.abs(cy-l.cy)<=th*0.6){l.w.push(w);l.cy=l.w.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/l.w.length}else lines.push({w:[w],cy})});
+ lines.forEach((l,i)=>{l.w.sort((a,b)=>a.x0-b.x0);l.i=i;l.y0=Math.min(...l.w.map(w=>w.y0));l.y1=Math.max(...l.w.map(w=>w.y1))});
+ const toks=schema.map(f=>String(f.label).split(/\s+/).map(normW).filter(Boolean));
+ // find label occurrences (consecutive words in one line)
+ const occ=schema.map((f,fi)=>{
+  const t=toks[fi],res=[];
+  if(!t.length)return res;
+  lines.forEach(l=>{
+   const L=l.w.filter(w=>w.n);
+   for(let i=0;i+t.length<=L.length;i++){
+    let good=true;for(let k=0;k<t.length;k++)if(!wordMatch(L[i+k].n,t[k])){good=false;break}
+    if(good)res.push({line:l,words:L.slice(i,i+t.length),end:l.w.indexOf(L[i+t.length-1])});
+   }
+  });
+  return res;
+ });
+ // positions of all labels, to stop a value at the next label
+ const allLabel=[];occ.forEach(o=>o.forEach(x=>allLabel.push(x)));
+ const fields=schema.map((f,fi)=>{
+  const o=occ[fi];
+  const out={name:f.name,label_text:f.label,type:f.type,value:null,status:'not-found',label:null,source:null,confidence:null,ambiguous:false,typeOk:null};
+  if(!o.length)return out;
+  o.sort((a,b)=>a.line.y0-b.line.y0||a.words[0].x0-b.words[0].x0);
+  const hit=o[0];out.ambiguous=o.length>1;if(out.ambiguous)out.occurrences=o.length;
+  out.label={bbox:boxOf(hit.words),text:hit.words.map(w=>w.text).join(' ')};
+  const lab0=hit.words[0],labEnd=hit.words[hit.words.length-1];
+  // same line, right of label
+  let vals=[];
+  const lw=hit.line.w;let prev=labEnd;
+  for(let i=hit.end+1;i<lw.length;i++){
+   const w=lw[i];
+   if(w.x0-prev.x1>th*2.5&&vals.length)break;
+   if(allLabel.some(a=>a!==hit&&a.line===hit.line&&a.words[0]===w))break;
+   // a bare colon or dash separator is not a value
+   if(!vals.length&&/^[:\-\u2013=.]+$/.test(w.text)){prev=w;continue}
+   vals.push(w);prev=w;
+  }
+  let where='right';
+  if(!vals.length){
+   // line directly below, starting near the label's left edge or under it
+   const below=lines[hit.line.i+1];
+   if(below&&below.y0-hit.line.y1<=th*1.8){
+    const cand=below.w.filter(w=>w.x1>lab0.x0-th&&w.x0<lab0.x0+th*12);
+    const first=cand.filter(w=>Math.abs(w.x0-lab0.x0)<=th*3);
+    if(first.length&&!allLabel.some(a=>a.line===below&&a.words[0]===first[0])){
+     let pv=first[0];vals=[pv];
+     for(const w of below.w){if(w.x0>pv.x1&&w.x0-pv.x1<=th*2.5&&!allLabel.some(a=>a.line===below&&a.words[0]===w)){vals.push(w);pv=w}else if(w.x0>pv.x1)break}
+     where='below';
+    }
+   }
+  }
+  if(!vals.length){out.status='unfilled';return out;}
+  const text=vals.map(w=>w.text).join(' ').replace(/^[:\s]+/,'');
+  if(!text){out.status='unfilled';return out;}
+  out.value=text;out.status='filled';out.position=where;
+  out.source={bbox:boxOf(vals),words:vals.map(w=>({text:w.text,confidence:Math.round(w.conf*10)/10,bbox:boxOf([w])}))};
+  out.confidence=Math.round(vals.reduce((s,w)=>s+w.conf,0)/vals.length*10)/10;
+  const tc=typeCheck(f.type,text);out.typeOk=tc.ok;if(tc.normalized!==undefined)out.normalized=tc.normalized;
+  return out;
+ });
+ const filled=fields.filter(f=>f.status==='filled'),withSrc=filled.filter(f=>f.source&&f.source.bbox);
+ const warnings=[];
+ fields.forEach(f=>{
+  if(f.status==='not-found')warnings.push('Field "'+f.name+'": label "'+f.label_text+'" was not found.');
+  if(f.status==='unfilled')warnings.push('Field "'+f.name+'": label found but no value follows (left empty).');
+  if(f.ambiguous)warnings.push('Field "'+f.name+'": label appears '+f.occurrences+' times; the top-most was used.');
+  if(f.status==='filled'&&f.typeOk===false)warnings.push('Field "'+f.name+'": value "'+f.value+'" does not look like a '+f.type+'.');
+  if(f.status==='filled'&&f.confidence<60)warnings.push('Field "'+f.name+'": low confidence ('+f.confidence+'), check this value.');
+ });
+ return{fields,summary:{total:fields.length,filled:filled.length,unfilled:fields.filter(f=>f.status==='unfilled').length,notFound:fields.filter(f=>f.status==='not-found').length,evidenceCoverage:filled.length?withSrc.length/filled.length:null},warnings};
+}
+// ---- export ----
+function csvCell(s){s=String(s==null?'':s);return /[",\r\n]/.test(s)||/^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function toCSV(res){
+ const f=res.fields;
+ const safe=v=>v==null?'':(/^[=@]/.test(v)||/^[+-]/.test(v)&&!NUMRE.test(v)?"'"+v:v);
+ return f.map(x=>csvCell(x.name)).join(',')+'\r\n'+f.map(x=>csvCell(safe(x.value))).join(',')+'\r\n';
+}
+// ---- OCR ----
+async function getWorker(lang){
+ if(workers[lang])return workers[lang];
+ const base=new URL('../assets/ocr/',location.href).href;
+ const w=await Tesseract.createWorker(lang,Tesseract.OEM.LSTM_ONLY,{
+  workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+ workers[lang]=w;return w;
+}
+// ---- input preparation: ruling-line removal and upscaling of small scans ----
+function stripRules(src){
+ const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(src,0,0);
+ const im=x.getImageData(0,0,w,h),d=im.data,dark=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++)dark[i]=(d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11)<170?1:0;
+ const kill=new Uint8Array(w*h),LH=Math.max(40,Math.round(w*0.12)),LV=Math.max(40,Math.round(h*0.12));
+ let n=0;
+ for(let y=0;y<h;y++){let x0=-1;for(let xx=0;xx<=w;xx++){const v=xx<w&&dark[y*w+xx];if(v&&x0<0)x0=xx;if(!v&&x0>=0){if(xx-x0>=LH){for(let k=x0;k<xx;k++)kill[y*w+k]=1;n++}x0=-1}}}
+ for(let xx=0;xx<w;xx++){let y0=-1;for(let y=0;y<=h;y++){const v=y<h&&dark[y*w+xx];if(v&&y0<0)y0=y;if(!v&&y0>=0){if(y-y0>=LV){for(let k=y0;k<y;k++)kill[k*w+xx]=1;n++}y0=-1}}}
+ if(!n)return{canvas:src,removed:0};
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){
+  let k=kill[y*w+xx];
+  if(!k){ // grow by one pixel so anti-aliased edges of a line go too
+   if(xx>0&&kill[y*w+xx-1]&&dark[y*w+xx]||xx<w-1&&kill[y*w+xx+1]&&dark[y*w+xx]||y>0&&kill[(y-1)*w+xx]&&dark[y*w+xx]||y<h-1&&kill[(y+1)*w+xx]&&dark[y*w+xx])k=1;
+  }
+  if(k){const o=(y*w+xx)*4;d[o]=d[o+1]=d[o+2]=255}
+ }
+ x.putImageData(im,0,0);return{canvas:c,removed:n};
+}
+function prepare(src,rules){
+ let r={canvas:src,removed:0};
+ if(rules)r=stripRules(src);
+ let sc=1;const m=Math.max(src.width,src.height);
+ if(m<1600){sc=Math.min(2,3000/m)}
+ if(sc>1){const c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(r.canvas,0,0,c.width,c.height);r.canvas=c}
+ r.scale=sc;return r;
+}
+function render(doc){
+ let h='<table class="pv"><tr><td>Field</td><td>Status</td><td>Value</td><td>Conf.</td><td>Source box (x,y,w,h)</td></tr>';
+ doc.fields.forEach(f=>{
+  const b=f.source?f.source.bbox:null;
+  h+='<tr><td>'+esc(f.name)+'</td><td'+(f.status!=='filled'?' class="lo"':'')+'>'+esc(f.status)+(f.typeOk===false?' (type?)':'')+'</td><td>'+(f.value==null?'<span class="mu">null</span>':esc(f.value))+'</td><td>'+(f.confidence==null?'':f.confidence)+'</td><td>'+(b?b.x+','+b.y+','+b.w+','+b.h:'')+'</td></tr>';
+ });
+ $('pv').innerHTML=h+'</table>';
+ const s=doc.summary;
+ $('summary').textContent=s.filled+' of '+s.total+' fields filled, '+s.unfilled+' unfilled, '+s.notFound+' not found. Evidence coverage: '+(s.evidenceCoverage==null?'n/a (nothing filled)':Math.round(s.evidenceCoverage*100)+'% of filled fields have a source span')+'.';
+ $('warn').innerHTML=doc.warnings.map(w=>'<div>'+esc(w)+'</div>').join('');
+}
+function makeDoc(res,schema,lang){
+ return{schema:'aitools.ocr-form',version:1,
+  coordinateSpace:{unit:'pixel',origin:'top-left',x:'right',y:'down',reference:'original image'},
+  page:{width:W,height:H},language:lang,
+  rules:['values are never guessed','label found with no value = unfilled (null)','label not found = not-found (null)','duplicate label: top-most used and flagged','type mismatch is flagged, value kept'],
+  requested:schema,fields:res.fields,summary:res.summary,warnings:res.warnings};
+}
+async function extract(){
+ if(!IMG||busy)return;
+ const ps=parseSchema($('schema').value);
+ $('schemaerr').textContent='';$('result').innerHTML='';hideOut();
+ if(ps.error){$('schemaerr').textContent=ps.error;window.__frm={error:'bad-schema',message:ps.error};return}
+ busy=true;$('go').disabled=true;$('busy').textContent='reading form...';
+ const lang=$('lang').value;
+ try{
+  const wk=await getWorker(lang);
+  const pre=prepare(IMG,$('rules').checked),S=pre.scale;
+  const res=await wk.recognize(pre.canvas,{},{blocks:true,text:true,hocr:false,tsv:false});
+  const words=(res.data.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox).map(w=>({text:w.text,conf:w.confidence,bbox:{x:w.bbox.x0/S,y:w.bbox.y0/S,w:(w.bbox.x1-w.bbox.x0)/S,h:(w.bbox.y1-w.bbox.y0)/S}}));
+  const r=extractFields(words,ps.fields);
+  LAST=makeDoc(r,ps.fields,lang);
+  if(!words.length)$('result').innerHTML='<p class="wn">No text was found on this page, so every field is not found.</p>';
+  draw(LAST);render(LAST);$('outcard').hidden=false;
+  window.__frm={done:true,doc:LAST};
+ }catch(e){
+  $('result').innerHTML='<p class="er">Form extraction failed: '+esc(e.message||'engine error')+'</p>';
+  window.__frm={error:'ocr-failed'};
+ }
+ $('busy').textContent='';busy=false;$('go').disabled=false;
+}
+$('go').onclick=extract;
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('dljson').onclick=()=>{if(LAST)save(new Blob([JSON.stringify(LAST,null,2)],{type:'application/json'}),'form.json')};
+$('dlcsv').onclick=()=>{if(LAST)save(new Blob([toCSV(LAST)],{type:'text/csv;charset=utf-8'}),'form.csv')};
+window.__frmCtl={extract:()=>extract(),setSchema:t=>{$('schema').value=t},setLang:l=>{$('lang').value=l},parse:parseSchema,fields:extractFields,csv:toCSV,curCsv:()=>LAST?toCSV(LAST):null};
+window.__frm=null;window.__ready=true;
+</script></body></html>
