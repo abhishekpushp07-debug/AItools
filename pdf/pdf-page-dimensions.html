@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Page Dimensions | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #232733}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700}.pill{display:inline-block;background:#232733;border-radius:999px;padding:1px 9px;font-size:12px;color:var(--mu);margin-left:6px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}table{font-size:12px}td,th{padding:4px 4px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Page Dimensions</h1>
+<p class="mu">The exact size of every page in a PDF, in points, millimetres and inches, plus rotation and the nearest standard paper size (A4, Letter and friends). Read-only: your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const STD=[['A0',2384,3370],['A1',1684,2384],['A2',1191,1684],['A3',842,1191],['A4',595,842],['A5',420,595],['A6',298,420],
+ ['Letter',612,792],['Legal',612,1008],['Ledger',1224,792],['Tabloid',792,1224],['Executive',522,756],['B4',729,1032],['B5',516,729]];
+function stdName(w,h){for(const [n,sw,sh] of STD){const a=Math.abs(w-sw)<3&&Math.abs(h-sh)<3,b=Math.abs(w-sh)<3&&Math.abs(h-sw)<3;if(a||b)return n}return ''}
+const r1=x=>Math.round(x*10)/10;
+async function load(file){$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  const {PDFDocument,PDFName,PDFArray,PDFRef}=await AITV.pdfLib();
+  let d;try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  const pages=[];
+  for(let i=0;i<d.getPageCount();i++){
+   const p=d.getPage(i);
+   const hasCrop=p.node.get(PDFName.of('CropBox'))!=null;
+   const use=hasCrop?p.getCropBox():p.getMediaBox();
+   const w=use.width,h=use.height;
+   const rot=((p.getRotation().angle%360)+360)%360;
+   const dw=rot%180?h:w,dh=rot%180?w:h;
+   pages.push({i:i+1,w,h,dw,dh,rot,crop:hasCrop,std:stdName(dw,dh)})}
+  const groups={};
+  for(const q of pages){const k=r1(q.dw)+' x '+r1(q.dh);(groups[k]=groups[k]||[]).push(q.i)}
+  const gl=Object.entries(groups);
+  window.__pd={pages:pages.length,per:pages.map(q=>[q.w,q.h,q.rot,q.crop?1:0]),groups:gl.map(([k,v])=>[k,v.length])};
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size);info.append(t);
+  let h='<div class="card"><div class="big">'+pages.length+' page'+(pages.length===1?'':'s')+'</div><div class="mu">'
+   +gl.length+' distinct size'+(gl.length===1?'':'s')+(gl.length===1?' - every page is '+gl[0][0]+' pt':'')+'</div></div>';
+  h+='<div class="card"><table><tr><th>Page</th><th class="n">Width pt</th><th class="n">Height pt</th><th class="n">mm</th><th class="n">inches</th><th>Rotated</th><th>Size</th></tr>';
+  for(const q of pages)h+='<tr class="pgrow"><td>'+q.i+'</td><td class="n">'+r1(q.dw)+'</td><td class="n">'+r1(q.dh)+'</td><td class="n">'+r1(q.dw*25.4/72)+' x '+r1(q.dh*25.4/72)+'</td><td class="n">'+r1(q.dw/72*100)/100+' x '+r1(q.dh/72*100)/100+'</td><td>'+(q.rot?q.rot+'&deg;':'-')+'</td><td>'+(q.std||'<span class="mu">custom</span>')+(q.crop?'<span class="pill">CropBox</span>':'')+'</td></tr>';
+  h+='</table></div>';
+  if(gl.length>1){h+='<div class="card"><b>Size groups</b><table><tr><th>Size (pt)</th><th class="n">Pages</th><th></th></tr>';
+   for(const [k,v] of gl)h+='<tr><td>'+k+'</td><td class="n">'+v.length+'</td><td class="mu">'+(v.length>12?v.slice(0,12).join(', ')+', ...':v.join(', '))+'</td></tr>';
+   h+='</table></div>'}
+  $('#result').innerHTML=h
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
