@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Extract - Safe Archive Browser | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733;vertical-align:top}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
+tr.sel td{background:#1d2130}tr.skip td{opacity:.55}
+#wrap{overflow-x:auto}
+#pv{font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;background:#10131a;border-radius:8px;padding:10px;margin-top:8px}
+#pv img{max-width:100%;border-radius:6px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}td:nth-child(4),th:nth-child(4){display:none}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Extract</h1>
+<p class="mu">Browse a ZIP archive, preview entries, and extract only what you pick. This tool reads the archive structure itself - entry names are treated as untrusted data: backslashes become slashes, <code>..</code> segments are removed (zip-slip protection), drive letters and leading slashes are stripped, and duplicate output names are auto-renamed <code>name (2).ext</code> (duplicates are always shown, never silently merged). Symlink entries are listed but never extracted. Encrypted entries are flagged, not decrypted. Every extracted entry is CRC-verified and byte-count-verified against its own header; a mismatch stops the run with nothing written. Predictable resource stops: entries over 512 MB each, or 2 GB in total. Single-volume archives only (multi-disk sets are rejected with a clear message). Your archive never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a ZIP file">Drop a .zip here or click to choose<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<div style="margin-bottom:8px"><button id="all">Select all</button> <button id="none">Select none</button> &nbsp; <span id="seln" class="mu"></span></div>
+<div id="wrap"><table><thead><tr><th></th><th>#</th><th>Archive path</th><th>Size</th><th>Extracts as</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pv" hidden></div>
+<div style="margin-top:10px"><button class="go" id="go">Extract selected (repacked into a clean ZIP)</button></div>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+window.__zxLimits={per:512*1048576,total:2048*1048576};
+let U8=null,DV=null,ENT=[];
+// ---- own ZIP central-directory reader (single volume, methods 0/8, zip64 basics) ----
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+function decName(bytes,utf8){if(utf8)return new TextDecoder('utf-8').decode(bytes);
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(x){return new TextDecoder('utf-8').decode(bytes)}}
+function parseZip(buf){U8=new Uint8Array(buf);DV=new DataView(buf);
+ let eocd=-1;for(let i=U8.length-22;i>=Math.max(0,U8.length-65558);i--){if(DV.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('no end-of-central-directory record found');
+ if(DV.getUint16(eocd+4,true)!==0||DV.getUint16(eocd+6,true)!==0)throw new Error('this is one disk of a multi-volume set - those are not supported here yet');
+ let count=DV.getUint16(eocd+10,true),cdOff=DV.getUint32(eocd+16,true);
+ if(count===0xFFFF||cdOff===0xFFFFFFFF){const loc=eocd-20;
+  if(loc<0||DV.getUint32(loc,true)!==0x07064b50)throw new Error('ZIP64 locator missing');
+  const z64=Number(DV.getBigUint64(loc+8,true));
+  if(DV.getUint32(z64,true)!==0x06064b50)throw new Error('bad ZIP64 record');
+  if(DV.getUint32(z64+16,true)!==0||DV.getUint32(z64+20,true)!==0)throw new Error('multi-volume ZIP64 set - not supported here yet');
+  count=Number(DV.getBigUint64(z64+32,true));cdOff=Number(DV.getBigUint64(z64+48,true))}
+ const ents=[];let p=cdOff;
+ for(let n=0;n<count;n++){
+  if(p+46>U8.length||DV.getUint32(p,true)!==0x02014b50)throw new Error('central directory is damaged (entry '+(n+1)+')');
+  const madeBy=DV.getUint8(p+5),flags=DV.getUint16(p+8,true),method=DV.getUint16(p+10,true);
+  const crc=DV.getUint32(p+16,true);let csize=DV.getUint32(p+20,true),usize=DV.getUint32(p+24,true);
+  const nl=DV.getUint16(p+28,true),el=DV.getUint16(p+30,true),cl=DV.getUint16(p+32,true);
+  if(DV.getUint16(p+34,true)!==0)throw new Error('entry '+(n+1)+' starts on another disk - multi-volume sets are not supported here yet');
+  const ext=DV.getUint32(p+38,true);let lho=DV.getUint32(p+42,true);
+  const nameBytes=U8.subarray(p+46,p+46+nl);let xp=p+46+nl;
+  if(usize===0xFFFFFFFF||csize===0xFFFFFFFF||lho===0xFFFFFFFF){ // zip64 extra field 0x0001
+   let q=xp;const end=xp+el;
+   while(q+4<=end){const tag=DV.getUint16(q,true),sz=DV.getUint16(q+2,true);
+    if(tag===1){let r=q+4;if(usize===0xFFFFFFFF){usize=Number(DV.getBigUint64(r,true));r+=8}
+     if(csize===0xFFFFFFFF){csize=Number(DV.getBigUint64(r,true));r+=8}
+     if(lho===0xFFFFFFFF){lho=Number(DV.getBigUint64(r,true))}break}
+    q+=4+sz}}
+  const name=decName(nameBytes,(flags&0x800)!==0);
+  const sym=(madeBy===3&&((ext>>>16)&0xF000)===0xA000);
+  ents.push({name,flags,method,crc,csize,usize,lho,sym,enc:(flags&1)!==0});
+  p+=46+nl+el+cl}
+ return ents}
+async function rawBytes(e){
+ if(e.method!==0&&e.method!==8)throw new Error('entry uses compression method '+e.method+', which this tool does not decode');
+ if(typeof DecompressionStream==='undefined'&&e.method===8)throw new Error('this browser cannot inflate entries (no DecompressionStream)');
+ const nl=DV.getUint16(e.lho+26,true),el=DV.getUint16(e.lho+28,true);
+ const start=e.lho+30+nl+el;const comp=U8.subarray(start,start+e.csize);
+ let data;
+ if(e.method===0)data=new Uint8Array(comp);
+ else data=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ if(data.length!==e.usize)throw new Error('produced '+data.length+' bytes but the header claims '+e.usize+' - the archive is inconsistent');
+ if(crc32(data)!==e.crc)throw new Error('CRC check failed - the entry bytes do not match their own checksum');
+ return data}
+function canon(p){p=p.replace(/\\/g,'/').replace(/^[A-Za-z]:/,'');const out=[];
+ for(const seg of p.split('/')){if(seg===''||seg==='.')continue;if(seg==='..'){out.pop();continue}out.push(seg)}
+ return out.join('/')}
+function withDupes(list){const seen={};
+ for(const e of list){const isDir=e.dir;
+  let o=canon(e.path);if(!o){e.out=null;if(!isDir)e.skip='no safe output path';continue}
+  if(!isDir&&seen[o]){const m=o.match(/^(.*?)(\.[^./]*)?$/);let i=seen[o]+1;seen[o]=i;
+   o=(m[1]||o)+' ('+i+')'+(m[2]||'')}else seen[o]=1;
+  e.out=o}}
+async function load(f){window.__zx=null;window.__zxDone=null;$('#result').textContent='';$('#opts').hidden=true;$('#pv').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ let ents;try{ents=parseZip(await f.arrayBuffer())}catch(err){info.innerHTML='<span class="er">That file is not a readable ZIP archive ('+err.message+').</span>';return}
+ ENT=ents.map((e,i)=>({id:i,path:e.name,raw:e,dir:/\/$/.test(e.name),size:e.usize,sym:e.sym,
+  skip:e.enc?'encrypted (not supported here)':(e.sym?'symlink (never extracted)':(e.method!==0&&e.method!==8?'compression method '+e.method+' (not decoded here)':null))}));
+ withDupes(ENT);
+ window.__zx={entries:ENT.map(e=>({id:e.id,path:e.path,out:e.out,dir:e.dir,size:e.size,skip:e.skip||null})),errors:[]};
+ info.textContent=f.name+' | '+ENT.length+' entries ('+ENT.filter(e=>e.dir).length+' folders, '+ENT.filter(e=>e.skip).length+' skipped)';
+ $('#opts').hidden=false;rows()}
+function rows(){const tb=$('#rows');tb.innerHTML='';
+ for(const e of ENT){const tr=document.createElement('tr');if(e.skip)tr.className='skip';
+  const cb=document.createElement('input');cb.type='checkbox';cb.disabled=!!e.skip;
+  if(e.sel===undefined)e.sel=!e.skip&&!e.dir;cb.checked=e.sel;
+  cb.onchange=()=>{e.sel=cb.checked;seln();tr.className=cb.checked?'sel':(e.skip?'skip':'')};
+  const td0=document.createElement('td');td0.append(cb);
+  const td1=document.createElement('td');td1.textContent=e.id;
+  const td2=document.createElement('td');td2.className='path';td2.textContent=e.path+(e.sym?' [symlink]':'')+(e.raw.enc?' [encrypted]':'');
+  td2.style.cursor='pointer';td2.onclick=()=>preview(e);
+  const td3=document.createElement('td');td3.textContent=e.dir?'folder':fmt(e.size);
+  const td4=document.createElement('td');td4.className='path';td4.textContent=e.dir?(e.out||''):(e.skip?'- skipped: '+e.skip:e.out);
+  tr.append(td0,td1,td2,td3,td4);tb.append(tr)}
+ seln()}
+function seln(){const n=ENT.filter(e=>e.sel&&!e.dir).length;$('#seln').textContent=n+' of '+ENT.filter(e=>!e.dir&&!e.skip).length+' extractable entries selected'}
+$('#all').onclick=()=>{for(const e of ENT)if(!e.skip)e.sel=true;rows()};
+$('#none').onclick=()=>{for(const e of ENT)e.sel=false;rows()};
+async function preview(e){const pv=$('#pv');pv.hidden=false;pv.textContent='Loading preview ...';
+ try{if(e.dir){pv.textContent='Folder entry.';return}
+  if(e.skip){pv.textContent='Cannot preview: '+e.skip;return}
+  if(e.size>20*1048576){pv.textContent='Too large to preview ('+fmt(e.size)+').';return}
+  const u8=await rawBytes(e.raw);
+  if(/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(e.path)){pv.textContent='';const img=document.createElement('img');
+   img.src=URL.createObjectURL(new Blob([u8]));pv.append(img);return}
+  const head=u8.subarray(0,65536);let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(head)}catch(x){txt=null}
+  if(txt!=null&&!txt.includes(String.fromCharCode(0))){pv.textContent=txt+(u8.length>65536?'\n... ('+fmt(u8.length)+' total)':'');return}
+  pv.textContent=Array.from(u8.subarray(0,256)).map(b=>b.toString(16).padStart(2,'0')).join(' ')+(u8.length>256?'  ...':'');
+ }catch(err){pv.textContent='Preview failed: '+err.message}}
+$('#go').onclick=async()=>{if(!ENT.length)return;const go=$('#go');go.disabled=true;$('#result').textContent='';
+ const errs=[];const picked=ENT.filter(e=>e.sel&&!e.dir&&!e.skip);
+ try{
+  const L=window.__zxLimits;let total=0;const out=[];
+  for(const e of picked){
+   if(e.size>L.per){errs.push('Stopped: "'+e.path+'" declares '+fmt(e.size)+', over the '+fmt(L.per)+' per-entry limit. Nothing was written.');break}
+   if(total+e.size>L.total){errs.push('Stopped: the extraction would pass the '+fmt(L.total)+' total limit at "'+e.path+'". Nothing was written.');break}
+   let u8;try{u8=await rawBytes(e.raw)}catch(err2){errs.push('Stopped at "'+e.path+'": '+err2.message+' Nothing was written.');break}
+   total+=u8.length;out.push({path:e.out,u8})}
+  if(!errs.length){
+   const JSZip=await window.AITV.jszip();const z=new JSZip();
+   for(const e of ENT)if(e.dir&&e.out&&(e.sel||ENT.some(x=>!x.dir&&x.sel&&(x.out||'').startsWith(e.out+'/'))))z.folder(e.out);
+   for(const o of out)z.file(o.path,o.u8,{createFolders:false});
+   const blob=await z.generateAsync({type:'blob',compression:'STORE'});
+   window.__lastBlob=blob;const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   const base=(inp.files[0]?inp.files[0].name:'archive').replace(/\.zip$/i,'');
+   a.download=base+'-extracted-'+out.length+'-files.zip';a.click();
+   $('#result').innerHTML='<p class="ok">Extracted '+out.length+' entr'+(out.length===1?'y':'ies')+' ('+fmt(total)+') into '+a.download+' - every entry CRC-verified, all output paths sanitized.</p>';
+   window.__zxDone={bytes:total,count:out.length,files:out.map(o=>o.path)}}
+  window.__zx.errors=errs;
+  if(errs.length)$('#result').innerHTML='<p class="er">'+errs[0]+'</p>';
+ }catch(err){$('#result').innerHTML='<p class="er">Extraction failed: '+err.message+'</p>'}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
