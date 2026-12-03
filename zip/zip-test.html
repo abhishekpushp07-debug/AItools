@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Test - Integrity Check | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
+#wrap{overflow-x:auto}
+.st-ok{color:var(--ok)}.st-bad{color:var(--er)}.st-skip{color:#f0b429}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Test - Integrity Check</h1>
+<p class="mu">Verify every checkable entry in a ZIP archive: each one is fully decompressed in memory and its CRC-32 and exact byte count are compared against its own header. <b>Nothing is exported</b> - bytes are discarded the instant their checksum is verified, so this page never produces a file. The coverage line says exactly what was checked: folders and symlinks carry no payload and are listed separately, encrypted entries cannot be verified and are excluded from coverage (shown, never decrypted), and unreadable entries are split into precise causes - CRC mismatch, truncated data, size mismatch, or an unsupported compression method - instead of one generic failure.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a ZIP file">Drop a .zip here or click to choose<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden><div id="wrap"><table><thead><tr><th>#</th><th>Path</th><th>Size</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+let U8=null,DV=null;
+function parseZip(buf){U8=new Uint8Array(buf);DV=new DataView(buf);
+ let eocd=-1;for(let i=U8.length-22;i>=Math.max(0,U8.length-65558);i--){if(DV.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('no end-of-central-directory record - the archive is truncated or not a ZIP');
+ if(DV.getUint16(eocd+4,true)!==0||DV.getUint16(eocd+6,true)!==0)throw new Error('one disk of a multi-volume set - not supported');
+ let count=DV.getUint16(eocd+10,true),cdOff=DV.getUint32(eocd+16,true);
+ if(count===0xFFFF||cdOff===0xFFFFFFFF){const loc=eocd-20;
+  if(loc<0||DV.getUint32(loc,true)!==0x07064b50)throw new Error('ZIP64 locator missing');
+  const z64=Number(DV.getBigUint64(loc+8,true));
+  if(DV.getUint32(z64+16,true)!==0||DV.getUint32(z64+20,true)!==0)throw new Error('multi-volume ZIP64 set - not supported');
+  count=Number(DV.getBigUint64(z64+32,true));cdOff=Number(DV.getBigUint64(z64+48,true))}
+ if(count>200000)throw new Error(count+' entries - over the 200,000-entry limit');
+ const ents=[];let p=cdOff;
+ for(let n=0;n<count;n++){
+  if(p+46>U8.length||DV.getUint32(p,true)!==0x02014b50)throw new Error('central directory is truncated (entry '+(n+1)+' of '+count+')');
+  const madeBy=DV.getUint8(p+5),flags=DV.getUint16(p+8,true),method=DV.getUint16(p+10,true);
+  const crc=DV.getUint32(p+16,true);let csize=DV.getUint32(p+20,true),usize=DV.getUint32(p+24,true);
+  const nl=DV.getUint16(p+28,true),el=DV.getUint16(p+30,true),cl=DV.getUint16(p+32,true);
+  const ext=DV.getUint32(p+38,true);let lho=DV.getUint32(p+42,true);
+  const nameBytes=U8.subarray(p+46,p+46+nl);
+  if(usize===0xFFFFFFFF||csize===0xFFFFFFFF||lho===0xFFFFFFFF){let q=p+46+nl;const end=q+el;
+   while(q+4<=end){const tag=DV.getUint16(q,true),sz=DV.getUint16(q+2,true);
+    if(tag===1){let r=q+4;if(usize===0xFFFFFFFF){usize=Number(DV.getBigUint64(r,true));r+=8}
+     if(csize===0xFFFFFFFF){csize=Number(DV.getBigUint64(r,true));r+=8}
+     if(lho===0xFFFFFFFF)lho=Number(DV.getBigUint64(r,true));break}
+    q+=4+sz}}
+  ents.push({name:new TextDecoder('utf-8').decode(nameBytes),flags,method,crc,csize,usize,lho,
+   sym:(madeBy===3&&((ext>>>16)&0xF000)===0xA000),enc:(flags&1)!==0,dir:/\/$/.test(new TextDecoder('utf-8').decode(nameBytes))});
+  p+=46+nl+el+cl}
+ return ents}
+async function check(e){
+ if(e.dir)return{status:'folder',note:'no payload'};
+ if(e.sym)return{status:'symlink',note:'no payload - never followed'};
+ if(e.enc)return{status:'encrypted',note:'cannot verify - excluded from coverage'};
+ if(e.method!==0&&e.method!==8)return{status:'unsupported',note:'compression method '+e.method};
+ if(e.lho+30>U8.length)return{status:'truncated',note:'local header beyond end of file'};
+ const nl=DV.getUint16(e.lho+26,true),el=DV.getUint16(e.lho+28,true);
+ const start=e.lho+30+nl+el;
+ if(start+e.csize>U8.length)return{status:'truncated',note:'header claims '+fmt(e.csize)+' packed, file ends '+fmt(start+e.csize-U8.length)+' short'};
+ const comp=U8.subarray(start,start+e.csize);let data;
+ try{
+  if(e.method===0)data=new Uint8Array(comp);
+  else data=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ }catch(err){return{status:'deflate-damaged',note:'deflate stream is damaged: '+err.message}}
+ if(data.length!==e.usize)return{status:'size-mismatch',note:'produced '+data.length+' bytes, header claims '+e.usize};
+ if(crc32(data)!==e.crc)return{status:'crc-mismatch',note:'bytes do not match their own CRC-32'};
+ return{status:'ok',note:'CRC + size verified'}}
+async function load(f){window.__zt=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ if(f.size>2*1073741824){info.innerHTML='<span class="er">Over the 2 GB limit.</span>';return}
+ let ents;try{ents=parseZip(await f.arrayBuffer())}catch(err){info.innerHTML='<span class="er">'+err.message+'</span>';return}
+ const results=[];
+ for(let i=0;i<ents.length;i++){const e=ents[i];const r=await check(e);results.push({id:i,path:e.name,size:e.dir?null:e.usize,...r})}
+ const checkable=results.filter(r=>!['folder','symlink','encrypted'].includes(r.status));
+ const ok=checkable.filter(r=>r.status==='ok').length;
+ const badOnes=results.filter(r=>['truncated','crc-mismatch','size-mismatch','unsupported','deflate-damaged'].includes(r.status));
+ window.__zt={results,coverage:{checked:ok,checkable:checkable.length,total:results.length},exports:0};
+ $('#opts').hidden=false;
+ const tb=$('#rows');tb.innerHTML='';
+ for(const r of results){const tr=document.createElement('tr');
+  const cls=r.status==='ok'?'st-ok':(['folder','symlink','encrypted'].includes(r.status)?'st-skip':'st-bad');
+  tr.innerHTML='<td>'+r.id+'</td><td class="path"></td><td>'+(r.size==null?'-':fmt(r.size))+'</td><td class="'+cls+'">'+r.status.toUpperCase()+'</td>';
+  tr.children[1].textContent=r.path;tr.title=r.note;tb.append(tr)}
+ const folders=results.filter(r=>r.status==='folder').length,syms=results.filter(r=>r.status==='symlink').length,enc=results.filter(r=>r.status==='encrypted').length;
+ info.innerHTML='Coverage: <b>'+ok+' of '+checkable.length+'</b> checkable entries verified ('+results.length+' total: '+folders+' folders, '+syms+' symlinks, '+enc+' encrypted excluded) | zero bytes exported';
+ $('#result').innerHTML=badOnes.length
+  ?'<p class="er">'+badOnes.length+' unreadable entr'+(badOnes.length===1?'y':'ies')+': '+badOnes.map(r=>'"'+r.path+'" ('+r.status+')').join(', ')+'</p>'
+  :'<p class="ok">Every checkable entry passed. No payload left this page.</p>'}
+window.__ready=true;
+</script></main></body></html>
