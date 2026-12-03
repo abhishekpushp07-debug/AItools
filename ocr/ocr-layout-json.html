@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCR Layout JSON - Page, Block, Line, Token Positions | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+canvas#view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:block}
+pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>OCR Layout JSON</h1>
+<p class="mu">Export where every piece of text sits on the page. The output is a versioned JSON document (schema <code>aitools.ocr-layout</code>, version 1) with a declared coordinate space - original image pixels, origin at the top-left, x to the right, y down - and a page / block / line / token hierarchy. Each token has its own box and confidence. Blocks are columns of text split at wide vertical gaps, and the reading order lists them left column first, top to bottom within each column, so a two-column page reads column one fully before column two. Boxes are drawn over the image so you can check alignment. Everything runs on your device; your files never leave it.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
+<div class="card" id="ctrl" hidden>
+ <label>Language: <select id="lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">English + Hindi</option></select></label>
+ <button class="go" id="go">Extract layout</button> <span class="mu" id="busy"></span>
+</div>
+<div class="card" id="viewcard" hidden><canvas id="view"></canvas></div>
+<div class="card" id="outcard" hidden>
+ <div id="summary" class="mu"></div>
+ <pre id="json"></pre>
+ <button class="dl" id="dl">Download layout.json</button>
+</div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file'),view=$('view');
+let IMG=null,W=0,H=0,workers={},busy=false,LAST=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';
+ IMG=null;LAST=null;$('ctrl').hidden=true;$('viewcard').hidden=true;$('outcard').hidden=true;
+ window.__lay={error:kind||'refused'};window.__ready=true;
+}
+function setFile(f){
+ $('result').innerHTML='';window.__lay=null;window.__ready=false;LAST=null;$('outcard').hidden=true;
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name))return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  URL.revokeObjectURL(url);
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return fail('Could not read this image - the file appears to be corrupt.','corrupt');
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
+  IMG=c;W=w;H=h;
+  $('droplabel').textContent=f.name+' loaded - click to replace';
+  $('ctrl').hidden=false;$('viewcard').hidden=false;
+  draw(null);
+  window.__lay={loaded:true,page:{w:W,h:H}};window.__ready=true;
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);fail('Could not read this image - the file appears to be corrupt.','corrupt')};
+ img.src=url;
+}
+function draw(doc){
+ view.width=W;view.height=H;
+ const ctx=view.getContext('2d');ctx.drawImage(IMG,0,0);
+ if(!doc)return;
+ const cols=['#7c5cff','#ef4444','#10b981','#f59e0b','#06b6d4','#ec4899'];
+ doc.blocks.forEach((b,bi)=>{
+  const col=cols[bi%cols.length];
+  ctx.lineWidth=Math.max(1,W/600);
+  ctx.strokeStyle=col;ctx.strokeRect(b.bbox.x,b.bbox.y,b.bbox.w,b.bbox.h);
+  b.lines.forEach(l=>l.tokens.forEach(t=>{ctx.globalAlpha=.55;ctx.strokeRect(t.bbox.x,t.bbox.y,t.bbox.w,t.bbox.h);ctx.globalAlpha=1}));
+  ctx.fillStyle=col;ctx.font='bold '+Math.max(12,Math.round(W/60))+'px system-ui';ctx.textBaseline='bottom';
+  ctx.fillText('#'+(doc.readingOrder.indexOf(b.id)+1),b.bbox.x,b.bbox.y);
+ });
+}
+// ---- layout building ----
+const bb=(x0,y0,x1,y1)=>({x:Math.round(x0),y:Math.round(y0),w:Math.round(x1-x0),h:Math.round(y1-y0)});
+function union(items){
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ items.forEach(i=>{x0=Math.min(x0,i.bbox.x);y0=Math.min(y0,i.bbox.y);x1=Math.max(x1,i.bbox.x+i.bbox.w);y1=Math.max(y1,i.bbox.y+i.bbox.h)});
+ return bb(x0,y0,x1,y1);
+}
+function median(a){if(!a.length)return 0;const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]}
+function buildLayout(data,lang){
+ // tokens
+ const toks=(data.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox).map(w=>({
+  text:w.text.trim(),conf:Math.round(w.confidence*10)/10,
+  bbox:bb(w.bbox.x0,w.bbox.y0,w.bbox.x1,w.bbox.y1)}));
+ const th=median(toks.map(t=>t.bbox.h))||20;
+ // lines from engine, each split at wide horizontal gaps (separate columns sharing a baseline)
+ let rawLines=(data.lines||[]).map(l=>(l.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox).map(w=>({
+  text:w.text.trim(),conf:Math.round(w.confidence*10)/10,bbox:bb(w.bbox.x0,w.bbox.y0,w.bbox.x1,w.bbox.y1)}))).filter(a=>a.length);
+ if(!rawLines.length&&toks.length)rawLines=[toks];
+ const lines=[];
+ rawLines.forEach(ws=>{
+  ws=ws.slice().sort((a,b)=>a.bbox.x-b.bbox.x);
+  let cur=[ws[0]];
+  for(let i=1;i<ws.length;i++){
+   const prev=ws[i-1],gap=ws[i].bbox.x-(prev.bbox.x+prev.bbox.w);
+   if(gap>th*4){lines.push(cur);cur=[ws[i]]}else cur.push(ws[i]);
+  }
+  lines.push(cur);
+ });
+ const L=lines.map(ws=>({tokens:ws,bbox:union(ws),text:ws.map(t=>t.text).join(' ')}));
+ // blocks: columns by horizontal overlap + vertical proximity
+ const lh=median(L.map(l=>l.bbox.h))||th;
+ const blocks=[];
+ L.slice().sort((a,b)=>a.bbox.y-b.bbox.y||a.bbox.x-b.bbox.x).forEach(l=>{
+  let best=null;
+  for(const b of blocks){
+   const last=b.lines[b.lines.length-1];
+   const ov=Math.min(l.bbox.x+l.bbox.w,b.bbox.x+b.bbox.w)-Math.max(l.bbox.x,b.bbox.x);
+   const vgap=l.bbox.y-(last.bbox.y+last.bbox.h);
+   if(ov>0&&vgap<=lh*1.8&&vgap>=-lh*0.5){best=b;break}
+  }
+  if(best){best.lines.push(l);best.bbox=union(best.lines)}
+  else blocks.push({lines:[l],bbox:l.bbox});
+ });
+ // reading order: group blocks into column bands by x overlap, left band first, top-to-bottom inside
+ const bands=[];
+ blocks.slice().sort((a,b)=>a.bbox.x-b.bbox.x).forEach(b=>{
+  const band=bands.find(g=>Math.min(b.bbox.x+b.bbox.w,g.x1)-Math.max(b.bbox.x,g.x0)>0);
+  if(band){band.items.push(b);band.x0=Math.min(band.x0,b.bbox.x);band.x1=Math.max(band.x1,b.bbox.x+b.bbox.w)}
+  else bands.push({x0:b.bbox.x,x1:b.bbox.x+b.bbox.w,items:[b]});
+ });
+ bands.sort((a,b)=>a.x0-b.x0);
+ const ordered=[];bands.forEach(g=>g.items.sort((a,b)=>a.bbox.y-b.bbox.y).forEach(b=>ordered.push(b)));
+ let tn=0,ln=0;
+ const outBlocks=ordered.map((b,bi)=>({
+  id:'b'+(bi+1),bbox:b.bbox,
+  lines:b.lines.slice().sort((p,q)=>p.bbox.y-q.bbox.y).map(l=>({
+   id:'l'+(++ln),bbox:l.bbox,text:l.text,
+   tokens:l.tokens.map(t=>({id:'t'+(++tn),text:t.text,bbox:t.bbox,confidence:t.conf}))}))}));
+ return{
+  schema:'aitools.ocr-layout',version:1,
+  coordinateSpace:{unit:'pixel',origin:'top-left',x:'right',y:'down',reference:'original image'},
+  page:{width:W,height:H},language:lang,
+  readingOrder:outBlocks.map(b=>b.id),
+  blocks:outBlocks,
+  text:outBlocks.map(b=>b.lines.map(l=>l.text).join('\n')).join('\n\n')
+ };
+}
+// ---- OCR ----
+async function getWorker(lang){
+ if(workers[lang])return workers[lang];
+ const base=new URL('../assets/ocr/',location.href).href;
+ const w=await Tesseract.createWorker(lang,Tesseract.OEM.LSTM_ONLY,{
+  workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+ workers[lang]=w;return w;
+}
+async function extract(){
+ if(!IMG||busy)return;
+ busy=true;$('go').disabled=true;$('busy').textContent='reading page...';$('result').innerHTML='';
+ const lang=$('lang').value;
+ try{
+  const wk=await getWorker(lang);
+  const res=await wk.recognize(IMG,{},{blocks:true,text:true,hocr:false,tsv:false});
+  const doc=buildLayout(res.data,lang);
+  LAST=doc;
+  if(!doc.blocks.length){
+   $('result').innerHTML='<p class="wn">No text was found on this page, so the layout is empty.</p>';
+  }
+  draw(doc);
+  $('summary').textContent=doc.blocks.length+' block(s), '+doc.blocks.reduce((s,b)=>s+b.lines.length,0)+' line(s), '+doc.blocks.reduce((s,b)=>s+b.lines.reduce((q,l)=>q+l.tokens.length,0),0)+' token(s). Reading order: '+doc.readingOrder.join(' > ');
+  $('json').textContent=JSON.stringify(doc,null,2);
+  $('outcard').hidden=false;
+  window.__lay={done:true,doc};
+ }catch(e){
+  $('result').innerHTML='<p class="er">Layout extraction failed: '+esc(e.message||'engine error')+'</p>';
+  window.__lay={error:'ocr-failed'};
+ }
+ $('busy').textContent='';busy=false;$('go').disabled=false;
+}
+$('go').onclick=extract;
+$('dl').onclick=()=>{
+ if(!LAST)return;
+ const blob=new Blob([JSON.stringify(LAST,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='layout.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+window.__layCtl={extract:()=>extract(),setLang:l=>{$('lang').value=l}};
+window.__lay=null;window.__ready=true;
+</script></body></html>
