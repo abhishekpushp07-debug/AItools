@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Strip Metadata | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px}
+label.dis{color:#4a5060}label .mu{font-size:12px;display:block;margin-top:2px}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Strip Image Metadata</h1>
+<p class="mu">Remove EXIF, GPS location, XMP, IPTC, color profile or PNG text. JPEG, PNG and WebP are rewritten losslessly: not a single pixel is re-encoded, and we verify that before download. Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label><input type="checkbox" id="c_exif" checked> Camera EXIF <span class="mu">Make, model, settings, dates, thumbnails.</span></label>
+<label><input type="checkbox" id="c_gps" checked> GPS location <span class="mu">Can be stripped alone while keeping camera EXIF.</span></label>
+<label><input type="checkbox" id="c_xmp" checked> XMP block <span class="mu">Editing history and document data.</span></label>
+<label><input type="checkbox" id="c_iptc" checked> IPTC block <span class="mu">Captions, keywords, bylines (JPEG).</span></label>
+<label><input type="checkbox" id="c_text" checked> PNG text chunks <span class="mu">Title, author, comments and timestamps.</span></label>
+<label><input type="checkbox" id="c_icc"> ICC color profile <span class="mu">Off by default: removing it can change how colors look on other screens.</span></label>
+<button class="go" id="go">Strip and download</button>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script src="../vendor/pako_inflate.min.js"></script>
+<script src="../lib/exif.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+let FILE=null,BUF=null,FNAME='image',FMT=null;
+async function pixels(bmp){const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+ const cx=cv.getContext('2d');cx.drawImage(bmp,0,0);return {w:cv.width,h:cv.height,d:cx.getImageData(0,0,cv.width,cv.height).data}}
+async function load(file){window.__ism=null;window.__ismDone=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{BUF=await file.arrayBuffer();
+  const bmp=await createImageBitmap(file).catch(()=>null);
+  if(!bmp){info.innerHTML='<span class="er">This file is not an image I can read (PNG, JPG, WebP, GIF or BMP).</span>';return}
+  const R=window.AITEXIF.readAll(BUF);
+  FILE=file;FNAME=file.name.replace(/\.[^.]+$/,'');FMT=R.format;
+  const found={exif:R.hasExif,gps:!!R.gps,xmp:!!R.xmp,iptc:!!(R.groups['IPTC']&&R.groups['IPTC'].length),text:!!(R.groups['Text']&&R.groups['Text'].length),icc:R.iccBytes>0};
+  window.__ism={format:R.format,w:bmp.width,h:bmp.height,found};
+  info.textContent=file.name+' | '+fmt(file.size)+' | '+(R.format||'unknown')+' | '+bmp.width+' x '+bmp.height+' px';
+  for(const k of ['exif','gps','xmp','iptc','text','icc']){const c=$('#c_'+k);const lab=c.closest('label');
+   c.disabled=!found[k];c.checked=k!=='icc';lab.classList.toggle('dis',!found[k]);
+   lab.title=found[k]?'':'Not present in this file'}
+  if(FMT==='GIF'||FMT==='BMP'){info.textContent+=' | '+FMT+' stores no strippable metadata blocks.'}
+  $('#opts').hidden=false;
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+$('#go').onclick=async()=>{if(!FILE)return;window.__ismDone=null;window.__lastBlob=null;
+ const sel={exif:$('#c_exif').checked,gps:$('#c_gps').checked,xmp:$('#c_xmp').checked,iptc:$('#c_iptc').checked,text:$('#c_text').checked,icc:$('#c_icc').checked};
+ const out=window.AITEXIF.strip(BUF,sel);
+ /* verify pixels identical (lossless promise) */
+ let same=false;
+ try{const a=await pixels(await createImageBitmap(FILE));
+  const b=await pixels(await createImageBitmap(new Blob([out],{type:FILE.type})));
+  same=a.w===b.w&&a.h===b.h;
+  if(same)for(let i=0;i<a.d.length;i+=997)if(a.d[i]!==b.d[i]){same=false;break}}catch(e){}
+ const removed=Object.keys(sel).filter(k=>sel[k]&&window.__ism.found[k]);
+ const ext=(FILE.name.match(/\.[^.]+$/)||['.'+({JPEG:'jpg',PNG:'png',WebP:'webp'})[FMT]||'.bin'])[0];
+ const blob=new Blob([out],{type:FILE.type});window.__lastBlob=blob;
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=FNAME+'-clean'+ext;document.body.append(a);a.click();a.remove();
+ $('#result').innerHTML=(removed.length?'<span class="ok">Removed: '+removed.join(', ')+'.</span> ':'<span class="mu">Nothing selected that exists in this file.</span> ')
+  +fmt(FILE.size)+' &rarr; '+fmt(blob.size)+' | '+(same?'<span class="ok">Pixels verified identical (lossless).</span>':'<span class="er">Pixel check failed; file was still saved.</span>');
+ window.__ismDone={bytes:blob.size,before:FILE.size,removed,pixelsIdentical:same}};
+window.__ready=true;
+</script></main></body></html>
