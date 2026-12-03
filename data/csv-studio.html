@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSV Studio - CSV to JSON, Markdown, TSV and Back | AItools</title>
+<meta name="description" content="Convert CSV to JSON, TSV or a Markdown table, and JSON back to CSV. Auto-detects the delimiter, handles quoted fields and line breaks, trim, remove duplicates, sort. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/data/csv-studio.html"><meta property="og:title" content="CSV Studio | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/data/csv-studio.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CSV Studio","description":"Convert and clean CSV in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/data/csv-studio.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1000px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+textarea{width:100%;min-height:150px;font:13px ui-monospace,monospace;resize:vertical;white-space:pre;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#f0b429}#tw{overflow:auto;max-height:340px}
+table{border-collapse:collapse;font:12px ui-monospace,monospace}td,th{padding:3px 8px;border:1px solid #232733;text-align:left;white-space:pre}th{color:var(--mu);background:#1d212b;position:sticky;top:0}
+@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>CSV Studio</h1>
+<p class="mu">Convert, clean and inspect CSV or JSON data. Runs in your browser; your data never leaves your device.</p>
+<textarea id="in" spellcheck="false" aria-label="CSV or JSON input" placeholder="name,age&#10;Ana,30"></textarea>
+<div class="row"><input type="file" id="fi" aria-label="Load a file">
+<label>Delimiter <select id="dl"><option value="auto">Auto-detect</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="&#9;">Tab</option><option value="|">Pipe</option></select></label>
+<label><input type="checkbox" id="hd" checked> First row is a header</label>
+<label>Output <select id="of"><option value="json">JSON</option><option value="csv">CSV</option><option value="tsv">TSV</option><option value="md">Markdown table</option></select></label></div>
+<div class="row"><label><input type="checkbox" id="tr"> Trim whitespace</label><label><input type="checkbox" id="dd"> Remove duplicate rows</label>
+<label><input type="checkbox" id="ty"> Detect numbers, booleans, null (JSON)</label>
+<label>Sort by <select id="sc"><option value="">(none)</option></select></label><label><input type="checkbox" id="sd"> descending</label></div>
+<div id="st" class="card" role="status" aria-live="polite">Paste CSV or a JSON array to begin.</div>
+<h3>Output</h3><textarea id="out" readonly aria-label="Output"></textarea>
+<div class="row"><button id="cp">Copy output</button><button id="dw">Download</button></div>
+<h3>Preview</h3><div id="tw"></div>
+<footer class="mu"><p>Related: <a href="../dev/json-studio.html">JSON Studio</a> &middot; <a href="../text/text-diff.html">Text Diff</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function parse(text,d){
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  const rows=[];let row=[],f="",i=0,q=false,line=1,qLine=0;const n=text.length;let any=false;
+  while(i<n){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i+=2;continue}q=false;i++;continue}if(c==="\n")line++;f+=c;i++;continue}
+    if(c==='"'&&f===""){q=true;qLine=line;i++;any=true;continue}
+    if(c===d){row.push(f);f="";i++;any=true;continue}
+    if(c==="\r"||c==="\n"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f="";line++;i++;any=false;continue}
+    f+=c;i++;any=true}
+  if(q){const e=new Error("Unterminated quoted field starting on line "+qLine);e.line=qLine;throw e}
+  if(f!==""||row.length||any){row.push(f);rows.push(row)}
+  return rows}
+function detect(text){
+  const lines=text.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/).filter(l=>l!=="").slice(0,10);
+  let best=",",score=-1;
+  for(const d of [",",";","\t","|"]){
+    const counts=lines.map(l=>{let c=0,q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===d&&!q)c++}return c});
+    if(!counts.length||counts[0]===0)continue;
+    const consistent=counts.filter(c=>c===counts[0]).length/counts.length;
+    const s=consistent*1000+counts[0];if(s>score){score=s;best=d}}
+  return best}
+function field(s,d,crlf){return (s.includes(d)||s.includes('"')||s.includes("\n")||s.includes("\r"))?'"'+s.replace(/"/g,'""')+'"':s}
+function stringify(rows,d,crlf){return rows.map(r=>r.map(x=>field(String(x),d)).join(d)).join(crlf?"\r\n":"\n")+(rows.length?(crlf?"\r\n":"\n"):"")}
+function headers(h){const seen={};return h.map(x=>{x=String(x);if(x in seen){seen[x]++;return x+"_"+seen[x]}seen[x]=1;return x})}
+function infer(s){if(s==="")return "";if(s==="true")return true;if(s==="false")return false;if(s==="null")return null;
+  if(/^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(s)){const v=Number(s);if(isFinite(v)&&String(v)===s||(isFinite(v)&&!/[eE.]/.test(s)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER))return v}return s}
+function toJson(rows,header,typed){
+  const cv=typed?infer:(x=>x);
+  if(header){if(!rows.length)return [];const h=headers(rows[0]);return rows.slice(1).map(r=>{const o={};h.forEach((k,j)=>{o[k]=j<r.length?cv(r[j]):""});return o})}
+  return rows.map(r=>r.map(cv))}
+function fromJson(text){
+  const v=JSON.parse(text);if(!Array.isArray(v))throw new Error("JSON must be an array of objects or an array of arrays");
+  const cell=x=>x===null||x===undefined?"":typeof x==="object"?JSON.stringify(x):String(x);
+  if(v.length&&v.every(x=>Array.isArray(x)))return v.map(r=>r.map(cell));
+  if(v.every(x=>x&&typeof x==="object"&&!Array.isArray(x))){const keys=[];const seen=new Set();v.forEach(o=>Object.keys(o).forEach(k=>{if(!seen.has(k)){seen.add(k);keys.push(k)}}));
+    return [keys].concat(v.map(o=>keys.map(k=>cell(o[k]))))}
+  throw new Error("Array items must all be objects or all be arrays")}
+function toMd(rows,header){
+  if(!rows.length)return "";const w=Math.max(...rows.map(r=>r.length));
+  const e=s=>String(s).replace(/\|/g,"\\|").replace(/\r\n|\r|\n/g,"<br>");
+  const pad=r=>{const a=r.map(e);while(a.length<w)a.push("");return "| "+a.join(" | ")+" |"};
+  const head=header?rows[0]:Array.from({length:w},(_,i)=>"Column "+(i+1));
+  const body=header?rows.slice(1):rows;
+  return [pad(head),"| "+Array.from({length:w},()=>"---").join(" | ")+" |"].concat(body.map(pad)).join("\n")+"\n"}
+function ops(rows,o){
+  let r=rows.map(x=>x.slice());
+  if(o.trim)r=r.map(x=>x.map(c=>c.trim()));
+  const head=o.header&&r.length?[r[0]]:[];let body=o.header?r.slice(1):r;
+  if(o.dedupe){const s=new Set();body=body.filter(x=>{const k=JSON.stringify(x);if(s.has(k))return false;s.add(k);return true})}
+  if(o.sort!==""&&o.sort!==undefined){const c=+o.sort;const num=body.length&&body.every(x=>x[c]!==undefined&&x[c].trim()!==""&&isFinite(Number(x[c])));
+    const idx=body.map((x,i)=>[x,i]);
+    idx.sort((a,b)=>{const A=a[0][c]||"",B=b[0][c]||"";let r=num?Number(A)-Number(B):(A<B?-1:A>B?1:0);if(o.desc)r=-r;return r||a[1]-b[1]});body=idx.map(x=>x[0])}
+  return head.concat(body)}
+window.__csv={parse,detect,stringify,toJson,fromJson,toMd,ops,infer};
+let lastOut="",lastExt="json";
+function render(){
+  const text=$("in").value,st=$("st");$("tw").textContent="";$("out").value="";lastOut="";
+  if(!text.trim()){st.className="card";st.textContent="Paste CSV or a JSON array to begin.";return}
+  let rows,fmt="CSV",d;
+  const t=text.trim();
+  try{
+    if(t[0]==="["){try{rows=fromJson(text);fmt="JSON"}catch(e){if(e instanceof SyntaxError)throw e;throw e}}
+    if(!rows){d=$("dl").value==="auto"?detect(text):$("dl").value;rows=parse(text,d)}
+  }catch(e){st.className="card er";st.textContent=(t[0]==="["&&!rows?"Could not read this as JSON: ":"")+e.message;return}
+  const header=$("hd").checked;
+  const sc=$("sc"),prev=sc.value;
+  const cols=rows.length?Math.max(...rows.map(r=>r.length)):0;
+  const hnames=header&&rows.length?rows[0]:[];
+  sc.innerHTML='<option value="">(none)</option>'+Array.from({length:cols},(_,i)=>'<option value="'+i+'"></option>').join("");
+  [...sc.options].slice(1).forEach((o,i)=>o.textContent=(header&&hnames[i]!==undefined&&hnames[i]!==""?hnames[i]:"Column "+(i+1)));
+  sc.value=[...sc.options].some(o=>o.value===prev)?prev:"";
+  const o={header,trim:$("tr").checked,dedupe:$("dd").checked,sort:sc.value,desc:$("sd").checked};
+  const out=ops(rows,o);
+  const of=$("of").value;let s;
+  if(of==="json")s=JSON.stringify(toJson(out,header,$("ty").checked),null,2);
+  else if(of==="csv")s=stringify(out,",",false);
+  else if(of==="tsv")s=stringify(out,"\t",false);
+  else s=toMd(out,header);
+  lastOut=s;lastExt={json:"json",csv:"csv",tsv:"tsv",md:"md"}[of];$("out").value=s;
+  const ragged=out.filter(r=>r.length!==cols).length;
+  const dn={",":"comma",";":"semicolon","\t":"tab","|":"pipe"}[d];
+  st.className="card"+(ragged?" warn":" ok");
+  st.textContent=fmt+(d?" ("+dn+"-separated)":"")+": "+(out.length-(header&&out.length?1:0))+" data rows, "+cols+" columns"+(rows.length!==out.length?" (from "+(rows.length-(header?1:0))+" before cleaning)":"")+"."+(ragged?" "+ragged+" row"+(ragged>1?"s have":" has")+" a different number of fields.":"");
+  const tb=document.createElement("table");const mx=Math.min(out.length,201);
+  for(let i=0;i<mx;i++){const tr=tb.insertRow();for(let j=0;j<cols;j++){const c=document.createElement(header&&i===0?"th":"td");c.textContent=out[i][j]===undefined?"":out[i][j];tr.appendChild(c)}}
+  $("tw").appendChild(tb);if(out.length>201){const p=document.createElement("p");p.className="mu";p.textContent="Preview shows the first 200 rows.";$("tw").appendChild(p)}
+}
+["dl","hd","of","tr","dd","ty","sc","sd"].forEach(id=>$(id).addEventListener("change",render));
+$("in").addEventListener("input",()=>{$("sc").value="";render()});
+$("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("in").value=String(r.result);render()};r.readAsText(f)};
+$("cp").onclick=async()=>{if(!lastOut)return;try{await navigator.clipboard.writeText(lastOut)}catch(e){$("out").select();document.execCommand("copy")}$("cp").textContent="Copied";setTimeout(()=>$("cp").textContent="Copy output",1200)};
+$("dw").onclick=()=>{if(!lastOut)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lastOut],{type:"text/plain"}));a.download="data."+lastExt;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+})();
+</script></body></html>
