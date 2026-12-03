@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Color Adjust | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#view{max-width:100%;border-radius:8px;display:block;margin-top:6px;background:#0a0c10}
+#hist{width:100%;height:90px;display:block;background:#0a0c10;border-radius:8px;margin-top:6px}
+input[type=range]{vertical-align:middle;width:220px;max-width:50vw}
+#recipe{font:12px ui-monospace,monospace;color:var(--mu);word-break:break-all}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image Color Adjust</h1>
+<p class="mu">Brightness, contrast, saturation and temperature with a live preview and histogram. Non-destructive: sliders never touch the original, and the recipe is shown as plain text you can copy. Alpha is preserved exactly. Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>Brightness <input id="br" type="range" min="-100" max="100" step="1" value="0"> <span id="brv">0</span></label>
+<label>Contrast <input id="ct" type="range" min="-100" max="100" step="1" value="0"> <span id="ctv">0</span></label>
+<label>Saturation <input id="sa" type="range" min="-100" max="100" step="1" value="0"> <span id="sav">0</span></label>
+<label>Temperature <input id="tp" type="range" min="-100" max="100" step="1" value="0"> <span id="tpv">0</span></label>
+<label>Format <select id="fmt"><option value="png">PNG (lossless, keeps alpha)</option><option value="jpeg">JPG (small)</option><option value="webp">WebP</option></select> <span id="qrow" hidden>Quality <input id="q" type="range" min="0.1" max="1" step="0.05" value="0.92"> <span id="qv">92%</span></span></label>
+<button class="go" id="go">Apply and download</button> <button id="reset">Reset</button>
+<canvas id="view"></canvas>
+<canvas id="hist" width="512" height="90"></canvas>
+<p id="recipe"></p>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+let IMG=null,SRC=null; // SRC = original ImageData (never mutated)
+$('#q').oninput=()=>{$('#qv').textContent=Math.round($('#q').value*100)+'%'};
+$('#fmt').onchange=()=>{$('#qrow').hidden=$('#fmt').value==='png'};
+async function load(f){window.__adj=null;window.__adjDone=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ const bmp=await createImageBitmap(f).catch(()=>null);
+ if(!bmp){info.innerHTML='<span class="er">That file is not a readable image.</span>';return}
+ if(bmp.width*bmp.height>16000000){info.innerHTML='<span class="er">Image is over 16 megapixels; too large for per-pixel editing here.</span>';return}
+ const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0);
+ IMG={name:f.name.replace(/\.[^.]+$/,''),cv,w:bmp.width,h:bmp.height};
+ SRC=cx.getImageData(0,0,bmp.width,bmp.height);
+ info.textContent=f.name+' | '+IMG.w+' x '+IMG.h+' px';
+ window.__adj={w:IMG.w,h:IMG.h};
+ ['br','ct','sa','tp'].forEach(id=>{$('#'+id).value=0;$('#'+id+'v').textContent='0'});
+ $('#opts').hidden=false;render()}
+// Deterministic per-pixel pipeline, applied in this fixed order: brightness, contrast, saturation, temperature.
+// Formulas (documented so results are reproducible): brightness: v+2.55*b. contrast: f=(259*(c2+255))/(255*(259-c2)), c2=2.55*c, v'=f*(v-128)+128.
+// saturation: luma=0.2126r+0.7152g+0.0722b; v'=luma+(v-luma)*(1+s/100). temperature: r+=1.275*t, b-=1.275*t. Every step rounds half-up and clamps 0-255. Alpha untouched.
+const clamp=v=>v<0?0:v>255?255:v;
+const R=v=>v<0?Math.ceil(v-0.5):Math.floor(v+0.5);
+function recipe(){const g=id=>+$('#'+id).value;
+ return {brightness:g('br'),contrast:g('ct'),saturation:g('sa'),temperature:g('tp')}}
+function apply(d,rc){const out=new Uint8ClampedArray(d.length);
+ const b2=2.55*rc.brightness;
+ const c2=2.55*rc.contrast,f=(259*(c2+255))/(255*(259-c2));
+ const sk=1+rc.saturation/100;const t2=1.275*rc.temperature;
+ for(let i=0;i<d.length;i+=4){let r=d[i]+b2,g=d[i+1]+b2,b=d[i+2]+b2;
+  r=f*(r-128)+128;g=f*(g-128)+128;b=f*(b-128)+128;
+  if(sk!==1){const lu=0.2126*r+0.7152*g+0.0722*b;r=lu+(r-lu)*sk;g=lu+(g-lu)*sk;b=lu+(b-lu)*sk}
+  r+=t2;b-=t2;
+  out[i]=clamp(R(r));out[i+1]=clamp(R(g));out[i+2]=clamp(R(b));out[i+3]=d[i+3]}
+ return out}
+function render(){if(!SRC)return;const rc=recipe();
+ ['br','ct','sa','tp'].forEach(id=>$('#'+id+'v').textContent=$('#'+id).value);
+ const data=apply(SRC.data,rc);
+ const view=$('#view');view.width=IMG.w;view.height=IMG.h;
+ const cx=view.getContext('2d');cx.putImageData(new ImageData(data,IMG.w,IMG.h),0,0);
+ // histogram of the adjusted RGB
+ const hr=new Uint32Array(256),hg=new Uint32Array(256),hb=new Uint32Array(256);
+ for(let i=0;i<data.length;i+=4){hr[data[i]]++;hg[data[i+1]]++;hb[data[i+2]]++}
+ window.__adjHist={r:Array.from(hr),g:Array.from(hg),b:Array.from(hb)};
+ const hc=$('#hist').getContext('2d');hc.clearRect(0,0,512,90);
+ const max=Math.max(1,...hr,...hg,...hb);
+ const draw=(bins,color)=>{hc.strokeStyle=color;hc.globalAlpha=0.8;hc.beginPath();
+  for(let v=0;v<256;v++){const x=v*2,y=90-Math.round(86*bins[v]/max);v?hc.lineTo(x,y):hc.moveTo(x,y)}hc.stroke()};
+ draw(hr,'#ff5555');draw(hg,'#55dd55');draw(hb,'#5588ff');hc.globalAlpha=1;
+ const rtxt='brightness:'+rc.brightness+' contrast:'+rc.contrast+' saturation:'+rc.saturation+' temperature:'+rc.temperature;
+ $('#recipe').textContent='recipe: '+rtxt;window.__adjRecipe=rtxt}
+['br','ct','sa','tp'].forEach(id=>$('#'+id).oninput=()=>render());
+$('#reset').onclick=()=>{['br','ct','sa','tp'].forEach(id=>{$('#'+id).value=0});render()};
+$('#go').onclick=async()=>{if(!SRC)return;window.__adjDone=null;window.__lastBlob=null;
+ const rc=recipe();const data=apply(SRC.data,rc);
+ const cv=document.createElement('canvas');cv.width=IMG.w;cv.height=IMG.h;
+ cv.getContext('2d').putImageData(new ImageData(data,IMG.w,IMG.h),0,0);
+ const f=$('#fmt').value;
+ const blob=await new Promise(r=>cv.toBlob(r,'image/'+f,+$('#q').value));
+ if(!blob||blob.type!=='image/'+f){$('#result').innerHTML='<span class="er">This browser cannot write '+f.toUpperCase()+'. Try PNG.</span>';return}
+ window.__lastBlob=blob;
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=IMG.name+'-adjusted.'+(f==='jpeg'?'jpg':f);document.body.append(a);a.click();a.remove();
+ $('#result').innerHTML='<span class="ok">'+IMG.w+' x '+IMG.h+' px | '+fmt(blob.size)+' | '+window.__adjRecipe+'</span>';
+ window.__adjDone={fmt:f,bytes:blob.size,w:IMG.w,h:IMG.h}};
+window.__ready=true;
+</script></main></body></html>
