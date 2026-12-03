@@ -1,0 +1,286 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IGES View - Import Statistics and Derived Geometry | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.mono{font-family:ui-monospace,monospace;font-size:12px}
+#stage{background:#0a0c10;border-radius:12px;margin:8px 0;overflow:hidden}
+#stage svg{display:block;width:100%;height:480px}
+.kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>IGES View</h1>
+<p class="mu">Open an ASCII IGES file (5.x fixed-format) to see its declared units, entity inventory, import and healing statistics, and a derived isometric wireframe. Supported geometry: lines (110), circular arcs (100), copious-data polylines (106), rational B-spline curves (126, evaluated exactly with de Boor), composite curves (102), B-spline surfaces (128, evaluated on a grid), transformation matrices (124) and subfigure instances (308/408) with scale and translation. The view is a derived rendering: curves are sampled polylines (exact de Boor evaluation drawn as 48-point chords) and surfaces are drawn as derived grids - this is labeled on the page. Unbounded planes (108), surfaces of revolution (120), tabulated cylinders (122), trimmed surfaces (144) and other entity types are counted and disclosed as skipped, never silently dropped. Declared units and coordinate space are preserved; the model scale field is reported but not applied. Binary or malformed files are declined honestly. Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose IGES file">Drop a .igs / .iges file here or click to choose<input id="file" type="file" accept=".igs,.iges" hidden></div>
+<div id="info" class="card kv" hidden></div>
+<div id="stage" hidden></div>
+<div id="counts" class="card" hidden></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector('#'+s);
+// iges-core.js - IGES 5.3 ASCII parser + subset walker (lines, arcs, polylines, B-splines, composites, transforms, subfigures, surfaces counted).
+function igesParseParams(str,delim,term){
+ // split IGES param string on delimiter, respecting nH Hollerith strings
+ const out=[];let i=0,cur='';
+ const n=str.length;
+ while(i<n){
+  if(/\d/.test(str[i])){
+   let j=i;while(j<n&&/\d/.test(str[j]))j++;
+   if(str[j]==='H'){
+    const len=parseInt(str.slice(i,j),10);
+    if(cur.trim()!=='')out.push(cur.trim());
+    out.push({s:str.substr(j+1,len)});
+    i=j+1+len;cur='';
+    if(str[i]===delim){i++;continue}
+    if(str[i]===term){i++;continue}
+    continue}}
+  if(str[i]===delim){out.push(cur.trim());cur='';i++;continue}
+  if(str[i]===term){out.push(cur.trim());cur='';i++;break}
+  cur+=str[i];i++}
+ if(cur.trim()!=='')out.push(cur.trim());
+ return out.map(v=>{if(v&&typeof v==='object')return v.s;
+  if(v==='')return null;
+  if(v.endsWith('P')){ // pointer like "       5P" handled separately? no
+  }
+  const f=parseFloat(v);return isNaN(f)?v:f})}
+function parseIGES(text){
+ const lines=text.split(/\r?\n/).filter(l=>l.length>0);
+ for(const l of lines)if(l.length<73||!'SGDPT'.includes(l[72]))throw new Error('not an IGES fixed-format file (80-column sections expected)');
+ const sec={S:[],G:[],D:[],P:[],T:[]};
+ for(const l of lines)sec[l[72]].push(l);
+ if(!sec.D.length||!sec.P.length)throw new Error('missing directory or parameter section');
+ // G section
+ const gstr=sec.G.map(l=>l.slice(0,72)).join('');
+ const gp=igesParseParams(gstr,',',';');
+ let delim=',',term=';';
+ if(gp[0]&&typeof gp[0]==='string'&&gp[0].length===1){delim=gp[0];term=gp[1]||';'}
+ const gparams=igesParseParams(gstr,delim,term);
+ const unitsFlag=gparams[13]||0;
+ const unitsName=typeof gparams[14]==='string'?gparams[14]:'';
+ const unitNames={1:'INCH',2:'MM',3:'?',4:'FT',5:'MI',6:'M',7:'KM',8:'MIL',9:'MICRON',10:'CM',11:'UIN'};
+ const scale=gparams[12]||1;
+ // D section
+ if(sec.D.length%2)throw new Error('directory section has odd line count');
+ const ents={};
+ const healing={malformedDE:0,paramLinesMissing:0,unknownType:0,unresolvedPointer:0};
+ for(let i=0;i<sec.D.length;i+=2){
+  const a=sec.D[i],b=sec.D[i+1];
+  const de=parseInt(a.slice(72,80).trim(),10)||(i+1);
+  const type=parseInt(a.slice(0,8).trim(),10);
+  const pptr=parseInt(a.slice(8,16).trim(),10);
+  const tmat=parseInt(a.slice(48,56).trim(),10);
+  const status=a.slice(64,72);
+  const nlines=parseInt(b.slice(24,32).trim(),10)||0;
+  const form=parseInt(b.slice(32,40).trim(),10)||0;
+  const label=(b.slice(56,64)||'').trim();
+  if(isNaN(type)){healing.malformedDE++;continue}
+  ents[de]={de,type,form,pptr,tmat:tmat||null,status,nlines,label,seq:i/2+1}}
+ // P section: assemble per-DE param text
+ const ptext={};
+ for(const l of sec.P){
+  const de=parseInt(l.slice(64,72).trim(),10);
+  if(!ptext[de])ptext[de]='';
+  ptext[de]+=l.slice(0,64)}
+ for(const de in ents){
+  const e=ents[de];
+  if(!ptext[de]){healing.paramLinesMissing++;e.params=[];continue}
+  const raw=ptext[de].trim().replace(/;$/,'');
+  const parts=igesParseParams(raw+';',delim,term);
+  if(parts.length&&parseFloat(parts[0])===e.type)parts.shift();
+  e.params=parts}
+ return{ents,gparams,unitsFlag,unitsName:unitsName||unitNames[unitsFlag]||('flag '+unitsFlag),scale,healing,counts:{}}}
+function igesMat(t){ // type 124: r11 r12 r13 t1 r21... r43
+ const p=t.params;return[[p[0],p[1],p[2],p[3]],[p[4],p[5],p[6],p[7]],[p[8],p[9],p[10],p[11]]]}
+function igesMatMul(a,b){const o=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++)o[r][c]=a[r][0]*b[0][c]+a[r][1]*b[1][c]+a[r][2]*b[2][c]+(c===3?a[r][3]:0);
+ return o}
+const igesMatPt=(m,p)=>[m[0][0]*p[0]+m[0][1]*p[1]+m[0][2]*p[2]+m[0][3],m[1][0]*p[0]+m[1][1]*p[1]+m[1][2]*p[2]+m[1][3],m[2][0]*p[0]+m[2][1]*p[1]+m[2][2]*p[2]+m[2][3]];
+const IDENT=[[1,0,0,0],[0,1,0,0],[0,0,1,0]];
+function deBoor4(deg,knots,ctrl,u){ // de Boor returning raw point (3D or 4D homogeneous)
+ let k=-1;const last=knots.length-2-deg;
+ for(let i=deg;i<=last;i++){if(u>=knots[i]&&u<knots[i+1]){k=i;break}}
+ if(k<0)k=deg;if(k>last)k=last;
+ const d=[];for(let j=0;j<=deg;j++)d.push(ctrl[k-deg+j].slice());
+ for(let r=1;r<=deg;r++)for(let j=deg;j>=r;j--){
+  const i=k-deg+j;const den=knots[i+deg-r+1]-knots[i];
+  const a=den?((u-knots[i])/den):0;
+  for(let c=0;c<d[j].length;c++)d[j][c]=(1-a)*d[j-1][c]+a*d[j][c]}
+ return d[deg]}
+function deBoor4fin(deg,knots,ctrl,u){
+ const p=deBoor4(deg,knots,ctrl,u);
+ if(p.length===4){const w=p[3]||1;return[p[0]/w,p[1]/w,p[2]/w]}
+ return p.slice(0,3)}
+function deBoor(deg,knots,ctrl,u){
+ // ctrl: [[x,y,z],...] or homogeneous [[wx,wy,wz,w],...]; returns [x,y,z]
+ const homog=ctrl[0].length===4;
+ let k=-1;
+ const last=knots.length-2-deg;
+ for(let i=deg;i<=last;i++){if(u>=knots[i]&&u<knots[i+1]){k=i;break}}
+ if(k<0)k=deg;
+ if(k>last)k=last;
+ const d=[];
+ for(let j=0;j<=deg;j++)d.push(ctrl[k-deg+j].slice());
+ for(let r=1;r<=deg;r++)for(let j=deg;j>=r;j--){
+  const i=k-deg+j;const den=knots[i+deg-r+1]-knots[i];
+  const a=den?((u-knots[i])/den):0;
+  for(let c=0;c<d[j].length;c++)d[j][c]=(1-a)*d[j-1][c]+a*d[j][c]}
+ const p=d[deg];
+ if(homog){const w=p[3]||1;return[p[0]/w,p[1]/w,p[2]/w]}
+ return p.slice(0,3)}
+function igesWalk(parsed){
+ const{ents,healing}=parsed;
+ const counts={};const curves=[];const surfaces=[];const skipped={};
+ const byDE=de=>ents[de];
+ function entityMatrix(e){
+  if(!e.tmat)return IDENT;
+  const t=byDE(e.tmat);
+  if(!t||t.type!==124){healing.unresolvedPointer++;return IDENT}
+  return igesMat(t)}
+ function walkEntity(de,m,depth,instName){
+  if(depth>8)return;
+  const e=byDE(de);if(!e){healing.unresolvedPointer++;return}
+  const em=igesMatMul(m,entityMatrix(e));
+  const P=e.params;
+  const add=pts=>{curves.push({type:e.type,label:e.label||instName||'',pts:pts.map(p=>igesMatPt(em,p))})};
+  switch(e.type){
+   case 110:counts[110]=(counts[110]||0)+1;add([[P[0],P[1],P[2]],[P[3],P[4],P[5]]]);break;
+   case 100:{counts[100]=(counts[100]||0)+1;
+    const z=P[0],cx=P[1],cy=P[2],x1=P[3],y1=P[4],x2=P[5],y2=P[6];
+    const r=Math.hypot(x1-cx,y1-cy);
+    if(r<=0)break;
+    let a1=Math.atan2(y1-cy,x1-cx),a2=Math.atan2(y2-cy,x2-cx);
+    if(a2<=a1)a2+=2*Math.PI;
+    const full=Math.hypot(x1-x2,y1-y2)<1e-9;
+    if(full){a2=a1+2*Math.PI}
+    const steps=Math.max(8,Math.ceil((a2-a1)/(Math.PI/36)));
+    const pts=[];
+    for(let s=0;s<=steps;s++){const a=a1+(a2-a1)*s/steps;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a),z])}
+    add(pts);break}
+   case 106:{counts[106]=(counts[106]||0)+1;
+    const form=e.form;const nv=P[0];
+    if(form===11){const z=P[1];const pts=[];for(let i=0;i<nv;i++)pts.push([P[2+2*i],P[3+2*i],z]);add(pts)}
+    else if(form===12||form===63||form===13){const pts=[];const stride=form===13?6:3;for(let i=0;i<nv;i++)pts.push([P[1+stride*i],P[2+stride*i],P[3+stride*i]]);add(pts)}
+    else{skipped['106:'+form]=(skipped['106:'+form]||0)+1}
+    break}
+   case 126:{counts[126]=(counts[126]||0)+1;
+    const K=P[0],M=P[1];
+    const nk=K+M+2;const knots=P.slice(6,6+nk);
+    const wts=P[4]===0?P.slice(6+nk,6+nk+K+1):null; // PROP3=0: rational
+    const c0=6+nk+K+1; // weights always present in the stream
+    const ctrl=[];for(let i=0;i<=K;i++){const p=[P[c0+3*i],P[c0+3*i+1],P[c0+3*i+2]];
+     if(wts){p[0]*=wts[i];p[1]*=wts[i];p[2]*=wts[i];p.push(wts[i])}ctrl.push(p)}
+    const u0=P[c0+3*(K+1)],u1=P[c0+3*(K+1)+1];
+    const steps=48;const pts=[];
+    for(let s=0;s<=steps;s++)pts.push(deBoor(M,knots,ctrl,u0+(u1-u0)*s/steps));
+    add(pts);break}
+   case 102:{counts[102]=(counts[102]||0)+1;
+    const nc=P[0];for(let i=0;i<nc;i++)walkEntity(P[1+i],em,depth+1,e.label);break}
+   case 308:{counts[308]=(counts[308]||0)+1;break} // children walked via instances
+   case 408:{counts[408]=(counts[408]||0)+1;
+    const def=byDE(P[0]);const sc=P[1]||1;const tr=[[sc,0,0,P[2]||0],[0,sc,0,P[3]||0],[0,0,sc,P[4]||0]];
+    const mm=igesMatMul(em,tr);
+    if(def&&def.type===308){const nc=def.params[0];for(let i=0;i<nc;i++)walkEntity(def.params[1+i],mm,depth+1,e.label)}
+    else healing.unresolvedPointer++;
+    break}
+   case 124:counts[124]=(counts[124]||0)+1;break;
+   case 108:counts[108]=(counts[108]||0)+1;skipped['108(unbounded plane)']=(skipped['108(unbounded plane)']||0)+1;break;
+   case 128:{counts[128]=(counts[128]||0)+1;
+    const K1=P[0],K2=P[1],M1=P[2],M2=P[3];
+    const nku=K1+M1+2,nkv=K2+M2+2;
+    const ku=P.slice(9,9+nku),kv=P.slice(9+nku,9+nku+nkv);
+    const rational=P[6]===0;
+    const nw=(K1+1)*(K2+1);
+    const wts=rational?P.slice(9+nku+nkv,9+nku+nkv+nw):null;
+    const c0=9+nku+nkv+nw; // weights always present in the stream (1.0 for polynomial)
+    const ctrl=[]; // 4D homogeneous when rational
+    for(let j=0;j<=K2;j++){const row=[];for(let i=0;i<=K1;i++){const o=c0+3*(j*(K1+1)+i);
+     const p=[P[o],P[o+1],P[o+2]];
+     if(wts){const w=wts[j*(K1+1)+i];p[0]*=w;p[1]*=w;p[2]*=w;p.push(w)}
+     row.push(p)}ctrl.push(row)}
+    const u0=P[c0+3*nw],u1=P[c0+3*nw+1],v0=P[c0+3*nw+2],v1=P[c0+3*nw+3];
+    const N=12;const grid=[];
+    for(let a=0;a<=N;a++){const u=u0+(u1-u0)*a/N;const row=[];
+     for(let b=0;b<=N;b++){const v=v0+(v1-v0)*b/N;
+      // stage 1: eval each control row along u (raw, keeps 4D), stage 2: eval along v and divide
+      const tmp=[];for(let j=0;j<=K2;j++)tmp.push(deBoor4(M1,ku,ctrl[j],u));
+      row.push(igesMatPt(em,deBoor4fin(M2,kv,tmp,v)))}
+     grid.push(row)}
+    surfaces.push({type:128,label:e.label,grid});
+    break}
+   case 120:case 122:case 140:case 142:case 144:
+    counts[e.type]=(counts[e.type]||0)+1;skipped[String(e.type)]=(skipped[String(e.type)]||0)+1;break;
+   default:
+    if(e.type!==314&&e.type!==0){counts[e.type]=(counts[e.type]||0)+1;skipped[String(e.type)]=(skipped[String(e.type)]||0)+1}
+  }}
+ // walk: top-level = entities not subordinate (status digits 2 = '00') and not referenced by 308/102 children? walk everything top-level; subordinate entities only via parents
+ const children=new Set();
+ for(const de in ents){const e=ents[de];
+  if(e.type===308)for(let i=0;i<(e.params[0]||0);i++)children.add(e.params[1+i]);
+  if(e.type===102)for(let i=0;i<(e.params[0]||0);i++)children.add(e.params[1+i])}
+ for(const de in ents){const e=ents[de];
+  if(children.has(+de))continue;
+  if(e.type===110||e.type===100||e.type===106||e.type===126||e.type===102||e.type===408||e.type===128||e.type===108||e.type===120||e.type===122||e.type===140||e.type===142||e.type===144||e.type===308)
+   walkEntity(+de,IDENT,0,null)}
+ let bbox=null;
+ const bb=p=>{if(!bbox)bbox=[[p[0],p[1],p[2]],[p[0],p[1],p[2]]];
+  else for(let k=0;k<3;k++){if(p[k]<bbox[0][k])bbox[0][k]=p[k];if(p[k]>bbox[1][k])bbox[1][k]=p[k]}};
+ for(const c of curves)for(const p of c.pts)bb(p);
+ for(const s of surfaces)for(const row of s.grid)for(const p of row)bb(p);
+ return{counts,curves,surfaces,skipped,healing,bbox}}
+
+// ---- driver ----
+const drop=$('drop'),inp=$('file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0]){take(inp.files[0]);inp.value=''}};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])take(e.dataTransfer.files[0])};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const fmtN=n=>{const s=Number(n).toPrecision(8);return s.replace(/\.?0+e/,'e')};
+const TN={100:'Circular Arc',106:'Copious Data',108:'Plane',110:'Line',120:'Surface of Revolution',122:'Tabulated Cylinder',124:'Transformation Matrix',126:'B-Spline Curve',128:'B-Spline Surface',140:'Offset Surface',142:'Curve on Surface',144:'Trimmed Surface',308:'Subfigure Def',408:'Subfigure Instance',102:'Composite Curve',314:'Color'};
+async function take(f){
+ window.__ig=null;window.__ready=false;$('result').textContent='';$('info').hidden=true;$('stage').hidden=true;$('counts').hidden=true;
+ try{
+  const text=await f.text();
+  if(!/^.{72}S/.test(text))throw new Error('missing IGES Start section - this is not an ASCII IGES fixed-format file (binary and other formats are not supported)');
+  const P=parseIGES(text);
+  const W=igesWalk(P);
+  const supportedDrawn=W.curves.length+W.surfaces.length;
+  const ig={units:{flag:P.unitsFlag,name:P.unitsName},scale:P.scale,entityTotal:Object.keys(P.ents).length,
+   counts:W.counts,skipped:W.skipped,healing:W.healing,bbox:W.bbox,
+   curveCount:W.curves.length,surfaceCount:W.surfaces.length,
+   curves:W.curves.map(c=>({type:c.type,label:c.label,n:c.pts.length,
+    bbox:c.pts.reduce((b,p)=>{if(!b)return[[...p],[...p]];for(let k=0;k<3;k++){if(p[k]<b[0][k])b[0][k]=p[k];if(p[k]>b[1][k])b[1][k]=p[k]}return b},null)}))};
+  window.__ig=ig;
+  let ih='<span><b>Units</b> '+esc(P.unitsName)+' (flag '+P.unitsFlag+')</span><span><b>Model scale</b> '+esc(String(P.scale))+'</span><span><b>Entities</b> '+ig.entityTotal+'</span><span><b>Drawn</b> '+W.curves.length+' curves, '+W.surfaces.length+' surfaces</span>';
+  if(W.bbox)ih+='<span><b>Bounding box</b> <span class="mono">'+W.bbox[0].map(fmtN).join(', ')+' &rarr; '+W.bbox[1].map(fmtN).join(', ')+'</span></span>';
+  const hl=[];for(const k in W.healing)if(W.healing[k])hl.push(k+': '+W.healing[k]);
+  if(hl.length)ih+='<span class="wn"><b>Healing</b> '+esc(hl.join('; '))+'</span>';
+  $('info').innerHTML=ih;$('info').hidden=false;
+  if(W.bbox&&supportedDrawn){
+   const proj=p=>[(p[0]-p[1])*0.8660254,p[2]+(p[0]+p[1])*0.5];
+   let pm=[Infinity,Infinity],pM=[-Infinity,-Infinity];
+   const pls=[];
+   const push=pts=>{const q=pts.map(p=>{const r=proj(p);
+     if(r[0]<pm[0])pm[0]=r[0];if(r[0]>pM[0])pM[0]=r[0];if(r[1]<pm[1])pm[1]=r[1];if(r[1]>pM[1])pM[1]=r[1];return r});
+    pls.push(q)};
+   for(const c of W.curves)push(c.pts);
+   for(const s of W.surfaces){for(const row of s.grid)push(row);
+    for(let b=0;b<s.grid[0].length;b++)push(s.grid.map(row=>row[b]))}
+   const w=pM[0]-pm[0]||1,h=pM[1]-pm[1]||1,pad=Math.max(w,h)*0.05;
+   let s='<svg viewBox="'+(pm[0]-pad)+' '+(-pM[1]-pad)+' '+(w+2*pad)+' '+(h+2*pad)+'" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(1,0,0,-1,0,0)" fill="none">';
+   for(const q of pls)s+='<polyline vector-effect="non-scaling-stroke" stroke="#7c5cff" stroke-width="1" points="'+q.map(r=>r[0]+','+r[1]).join(' ')+'"/>';
+   s+='</g></svg>';
+   $('stage').innerHTML=s;$('stage').hidden=false}
+  let ch='<h2>Entity inventory ('+ig.entityTotal+' in directory)</h2><table><thead><tr><th>Type</th><th>Name</th><th>Count</th><th>Status</th></tr></thead><tbody>';
+  for(const k of Object.keys(W.counts).sort((a,b)=>+a-+b)){
+   const sk=W.skipped[k]||W.skipped[k+'(unbounded plane)'];
+   ch+='<tr><td class="mono">'+esc(k)+'</td><td>'+esc(TN[k]||'other')+'</td><td>'+W.counts[k]+'</td><td>'+(sk?'<span class="wn">skipped ('+sk+')</span>':'<span class="ok">drawn</span>')+'</td></tr>'}
+  for(const k of Object.keys(W.skipped))if(!W.counts[k.split('(')[0]])ch+='<tr><td class="mono">'+esc(k)+'</td><td>skipped</td><td>'+W.skipped[k]+'</td><td><span class="wn">not supported</span></td></tr>';
+  ch+='</tbody></table>';$('counts').innerHTML=ch;$('counts').hidden=false;
+  $('result').innerHTML=supportedDrawn?'<p class="ok">Derived isometric view of '+W.curves.length+' curves and '+W.surfaces.length+' surfaces. Curves are exact evaluations drawn as chords; see the disclosure above.</p>':'<p class="wn">Parsed '+ig.entityTotal+' entities but found no supported geometry to draw.</p>';
+  window.__ready=true;
+ }catch(e){
+  $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
+  window.__ig={error:String(e.message||e)};window.__ready=true}}
+</script></main></body></html>
