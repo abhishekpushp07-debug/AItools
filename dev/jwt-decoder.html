@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JWT Decoder and Verifier (HS256) - Inspect Tokens Locally | AItools</title>
+<meta name="description" content="Decode a JSON Web Token header and payload, see expiry times, and verify HS256, HS384 or HS512 signatures with your secret. Runs locally; the token never leaves your browser.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/jwt-decoder.html"><meta property="og:title" content="JWT Decoder | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/jwt-decoder.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"JWT Decoder","description":"Decode and verify JSON Web Tokens locally.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/jwt-decoder.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>JWT Decoder</h1>
+<p class="mu">Paste a token to read its header and payload. Add the secret to check an HS256, HS384 or HS512 signature. The token and secret stay in this page.</p>
+<textarea id="t" aria-label="JWT" spellcheck="false" placeholder="eyJhbGciOi..." style="min-height:100px"></textarea>
+<div class="row"><label>Secret (HMAC) <input type="text" id="sec" autocomplete="off" style="width:280px"></label><label><input type="checkbox" id="b64"> Secret is base64url</label></div>
+<div class="card"><div id="sum" role="status" aria-live="polite"></div></div>
+<div class="card"><b>Header</b><pre id="h" style="white-space:pre-wrap;word-break:break-all"></pre></div>
+<div class="card"><b>Payload</b><pre id="p" style="white-space:pre-wrap;word-break:break-all"></pre><div id="times" class="mu"></div></div>
+<footer class="mu"><p>Decoding is not verification: anyone can read a JWT. Only a valid signature shows it was not altered. Related: <a href="encode-hash.html">Encode and Hash</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function b64uBytes(s){if(!/^[A-Za-z0-9_-]*$/.test(s))throw new Error("not base64url");s=s.replace(/-/g,"+").replace(/_/g,"/");if(s.length%4===1)throw new Error("bad length");while(s.length%4)s+="=";const bin=atob(s),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+function jsonOf(s){const bytes=b64uBytes(s);return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes))}
+function parse(tok){tok=tok.trim().replace(/^Bearer\s+/i,"").replace(/\s+/g,"");const parts=tok.split(".");
+  if(parts.length!==3)throw new Error("A JWT has 3 parts separated by dots; found "+parts.length+".");
+  let h,p;try{h=jsonOf(parts[0])}catch(e){throw new Error("Header is not valid base64url JSON.")}
+  try{p=jsonOf(parts[1])}catch(e){throw new Error("Payload is not valid base64url JSON.")}
+  return {h,p,parts}}
+async function verify(parts,h,secret,isB64){
+  const m={HS256:"SHA-256",HS384:"SHA-384",HS512:"SHA-512"}[h.alg];if(!m)return {status:"na",msg:"Signature check supports HS256, HS384 and HS512 only (this token uses "+String(h.alg)+")."};
+  let key;try{key=isB64?b64uBytes(secret):new TextEncoder().encode(secret)}catch(e){return {status:"na",msg:"Secret is not valid base64url."}}
+  const k=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:m},false,["sign"]);
+  const sig=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(parts[0]+"."+parts[1])));
+  let given;try{given=b64uBytes(parts[2])}catch(e){return {status:"bad",msg:"Signature is not valid base64url."}}
+  let d=sig.length^given.length;for(let i=0;i<sig.length;i++)d|=sig[i]^(given[i]||0);
+  return d===0?{status:"ok",msg:"Signature valid."}:{status:"bad",msg:"Signature does NOT match."}}
+function when(n){if(typeof n!=="number"||!isFinite(n))return"not a number";const d=new Date(n*1000);return isNaN(d)?"out of range":d.toISOString()}
+async function run(){
+  const tok=$("t").value;$("h").textContent=$("p").textContent=$("times").textContent="";
+  if(!tok.trim()){$("sum").textContent="Paste a token.";return}
+  let r;try{r=parse(tok)}catch(e){$("sum").textContent=e.message;return}
+  $("h").textContent=JSON.stringify(r.h,null,2);$("p").textContent=JSON.stringify(r.p,null,2);
+  const lines=[];const now=Date.now()/1000;
+  for(const k of ["iat","nbf","exp"])if(k in r.p)lines.push(k+": "+when(r.p[k]));
+  $("times").textContent=lines.join("  |  ");
+  let s="Algorithm: "+String(r.h.alg)+".";
+  if(typeof r.p.exp==="number")s+=r.p.exp<now?" Expired.":" Not expired.";
+  if(typeof r.p.nbf==="number"&&r.p.nbf>now)s+=" Not valid yet.";
+  if($("sec").value!==""){const v=await verify(r.parts,r.h,$("sec").value,$("b64").checked);s+=" "+v.msg}
+  else s+=" Enter a secret to check the signature.";
+  $("sum").textContent=s}
+window.__jwt={parse,verify,when,run};
+["t","sec"].forEach(i=>$(i).addEventListener("input",run));$("b64").addEventListener("change",run);run();
+})();
+</script></body></html>

@@ -84,3 +84,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: index language selector (en, hi, es, fr, de, pt, ar with RTL); tool names and categories translated, descriptions and tool pages stay English; ix3 test 1479 checks.
 - 2026-12-04: media/audio-trim-wav (browser-native audio trim and 16-bit WAV, exact PCM16 WAV reader; no ffmpeg.wasm); new Media category; 600 oracle checks vs ffmpeg/ffprobe.
 - 2026-12-04: util/unit-converter (8 categories, exact factors; 5907 checks vs Fraction oracle).
+- 2026-12-04: dev/jwt-decoder (decode, expiry times, HS256/384/512 verify via WebCrypto; 2298 checks vs Python hmac oracle).
