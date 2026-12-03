@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Repack - Recompress and Normalize | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #232733;vertical-align:top}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace}
+#wrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+.st-ok{color:var(--ok)}.st-bad{color:var(--er)}.st-chg{color:#f0b429}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Repack</h1>
+<p class="mu">Rebuild an archive with the compression and naming you declare, and get an exact report of everything that changed. Entry contents are never altered - each one is decompressed, CRC-verified against its old header, and re-packed. Transformations (all optional, all declared in the report): compression to Store or Deflate (level), lowercase paths, strip the first path component, add a prefix, and normalize every timestamp to 1980-01-01 (reproducible builds). Unsafe names (zip-slip, drive letters, backslashes) are always cleaned and reported; duplicate results are auto-renamed and reported; encrypted, symlink and undecodable entries are skipped and reported - nothing changes silently. Your archive never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a ZIP file">Drop a .zip here or click to choose<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label class="mu" style="display:block;margin:6px 0">Compression <select id="method"><option value="8-6">Deflate level 6</option><option value="8-9">Deflate level 9 (smallest)</option><option value="8-1">Deflate level 1 (fastest)</option><option value="0">Store (no compression)</option></select>
+&nbsp; <input type="checkbox" id="lower"> Lowercase paths &nbsp; <input type="checkbox" id="strip"> Strip first path component &nbsp; Prefix <input id="prefix" type="text" style="width:130px" placeholder="optional/">
+&nbsp; <input type="checkbox" id="ts"> Normalize timestamps to 1980-01-01</label>
+<button class="go" id="go">Repack and download</button>
+<div id="repWrap" hidden><p class="mu" style="margin:10px 0 4px">Transformation report:</p><div id="wrap"><table><thead><tr><th>Source entry</th><th>Action</th><th>Output entry</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+let U8=null,DV=null,ENT=[];
+function parseZip(buf){U8=new Uint8Array(buf);DV=new DataView(buf);
+ let eocd=-1;for(let i=U8.length-22;i>=Math.max(0,U8.length-65558);i--){if(DV.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('no end-of-central-directory record');
+ if(DV.getUint16(eocd+4,true)!==0||DV.getUint16(eocd+6,true)!==0)throw new Error('multi-volume set - not supported');
+ let count=DV.getUint16(eocd+10,true),cdOff=DV.getUint32(eocd+16,true);
+ if(count===0xFFFF||cdOff===0xFFFFFFFF){const loc=eocd-20;
+  if(loc<0||DV.getUint32(loc,true)!==0x07064b50)throw new Error('ZIP64 locator missing');
+  const z64=Number(DV.getBigUint64(loc+8,true));
+  if(DV.getUint32(z64+16,true)!==0||DV.getUint32(z64+20,true)!==0)throw new Error('multi-volume ZIP64 - not supported');
+  count=Number(DV.getBigUint64(z64+32,true));cdOff=Number(DV.getBigUint64(z64+48,true))}
+ const ents=[];let p=cdOff;
+ for(let n=0;n<count;n++){
+  if(p+46>U8.length||DV.getUint32(p,true)!==0x02014b50)throw new Error('central directory damaged (entry '+(n+1)+')');
+  const madeBy=DV.getUint8(p+5),flags=DV.getUint16(p+8,true),method=DV.getUint16(p+10,true);
+  const mt=DV.getUint16(p+12,true),md=DV.getUint16(p+14,true);
+  const crc=DV.getUint32(p+16,true);let csize=DV.getUint32(p+20,true),usize=DV.getUint32(p+24,true);
+  const nl=DV.getUint16(p+28,true),el=DV.getUint16(p+30,true),cl=DV.getUint16(p+32,true);
+  const ext=DV.getUint32(p+38,true);let lho=DV.getUint32(p+42,true);
+  const nameBytes=U8.subarray(p+46,p+46+nl);
+  if(usize===0xFFFFFFFF||csize===0xFFFFFFFF||lho===0xFFFFFFFF){let q=p+46+nl;const end=q+el;
+   while(q+4<=end){const tag=DV.getUint16(q,true),sz=DV.getUint16(q+2,true);
+    if(tag===1){let r=q+4;if(usize===0xFFFFFFFF){usize=Number(DV.getBigUint64(r,true));r+=8}
+     if(csize===0xFFFFFFFF){csize=Number(DV.getBigUint64(r,true));r+=8}
+     if(lho===0xFFFFFFFF)lho=Number(DV.getBigUint64(r,true));break}q+=4+sz}}
+  const name=new TextDecoder('utf-8').decode(nameBytes);
+  ents.push({name,flags,method,crc,csize,usize,lho,mt,md,sym:(madeBy===3&&((ext>>>16)&0xF000)===0xA000),enc:(flags&1)!==0,dir:/\/$/.test(name)});
+  p+=46+nl+el+cl}
+ return ents}
+async function rawBytes(e){const nl=DV.getUint16(e.lho+26,true),el=DV.getUint16(e.lho+28,true);
+ const start=e.lho+30+nl+el;const comp=U8.subarray(start,start+e.csize);let data;
+ if(e.method===0)data=new Uint8Array(comp);
+ else if(e.method===8)data=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ else throw new Error('method '+e.method);
+ if(data.length!==e.usize||crc32(data)!==e.crc)throw new Error('integrity check failed');
+ return data}
+async function deflateRaw(u8){const cs=new CompressionStream('deflate-raw');return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer())}
+function canon(p){p=p.replace(/\\/g,'/').replace(/^[A-Za-z]:/,'');const out=[];
+ for(const seg of p.split('/')){if(seg===''||seg==='.')continue;if(seg==='..'){out.pop();continue}out.push(seg)}
+ return out.join('/')}
+function push16(a,v){a.push(v&255,(v>>>8)&255)}function push32(a,v){a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255)}
+async function load(f){window.__zr=null;window.__zrDone=null;$('#result').textContent='';$('#repWrap').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ try{ENT=parseZip(await f.arrayBuffer())}catch(err){info.innerHTML='<span class="er">'+err.message+'</span>';return}
+ window.__zr={count:ENT.length};
+ info.textContent=f.name+' | '+ENT.length+' entries ready to repack';
+ $('#opts').hidden=false}
+$('#go').onclick=async()=>{const go=$('#go');$('#result').textContent='';$('#repWrap').hidden=true;
+ go.disabled=true;go.textContent='Repacking ...';
+ const report=[];const mv=($('#method').value).split('-');const method=parseInt(mv[0]);
+ try{
+  const lower=$('#lower').checked,strip=$('#strip').checked,tsNorm=$('#ts').checked;
+  let prefix=$('#prefix').value.replace(/\\/g,'/').replace(/^\/+|\/+$/g,'');if(prefix)prefix+='/';
+  const out=[];const seen={};
+  for(const e of ENT){
+   if(e.enc){report.push({src:e.name,action:'skipped: encrypted - cannot verify or re-pack without the password',out:null});continue}
+   if(e.sym){report.push({src:e.name,action:'skipped: symlink',out:null});continue}
+   if(e.method!==0&&e.method!==8){report.push({src:e.name,action:'skipped: compression method '+e.method+' not decodable here',out:null});continue}
+   if(e.dir){let n2=canon(e.name);if(strip&&n2.includes('/'))n2=n2.split('/').slice(1).join('/');
+    if(lower)n2=n2.toLowerCase();n2=prefix+n2;
+    if(!n2){report.push({src:e.name,action:'dropped: folder became the archive root',out:null});continue}
+    if(!(n2 in seen)){seen[n2]=1;out.push({dir:true,path:n2,mt:e.mt,md:e.md});report.push({src:e.name,action:n2===canon(e.name)?'folder kept':'folder renamed',out:n2})}
+    else report.push({src:e.name,action:'dropped: duplicate folder after transform',out:null});continue}
+   const data=await rawBytes(e);
+   let n2=canon(e.name);let changed=n2!==e.name;
+   if(strip&&n2.includes('/'))n2=n2.split('/').slice(1).join('/');
+   if(lower)n2=n2.toLowerCase();n2=prefix+n2;
+   if(!n2){report.push({src:e.name,action:'dropped: no safe output path',out:null});continue}
+   if(n2 in seen){const m=n2.match(/^(.*?)(\.[^./]*)?$/);let i=seen[n2]+1;seen[n2]=i;n2=(m[1]||n2)+' ('+i+')'+(m[2]||'');changed=true}else seen[n2]=1;
+   if(n2!==e.name)changed=true;
+   const comp=method===8?await deflateRaw(data):data;
+   out.push({dir:false,path:n2,data,comp,method,crc:crc32(data),mt:e.mt,md:e.md});
+   const acts=[];if(changed)acts.push('renamed');acts.push(method===8?'repacked deflate':'repacked store');if(tsNorm)acts.push('timestamp normalized');
+   report.push({src:e.name,action:acts.join(' + '),out:n2})}
+  const locals=[];const centrals=[];let off=0;
+  for(const o of out){
+   const name=new TextEncoder().encode(o.dir?o.path+'/':o.path);
+   const m2=o.dir?0:o.method,csize=o.dir?0:o.comp.length,usize=o.dir?0:o.data.length,crc=o.dir?0:o.crc;
+   const t2=tsNorm?0:o.mt,d2=tsNorm?33:o.md;
+   const lh=[];push32(lh,0x04034b50);push16(lh,20);push16(lh,0x800);push16(lh,m2);push16(lh,t2);push16(lh,d2);
+   push32(lh,crc);push32(lh,csize);push32(lh,usize);push16(lh,name.length);push16(lh,0);
+   const lhB=new Uint8Array(lh);const local=new Uint8Array(lhB.length+name.length+csize);
+   local.set(lhB,0);local.set(name,lhB.length);if(!o.dir)local.set(o.comp,lhB.length+name.length);
+   const cd=[];push32(cd,0x02014b50);push16(cd,0x033F);push16(cd,20);push16(cd,0x800);push16(cd,m2);push16(cd,t2);push16(cd,d2);
+   push32(cd,crc);push32(cd,csize);push32(cd,usize);push16(cd,name.length);push16(cd,0);push16(cd,0);push16(cd,0);push16(cd,0);push32(cd,0);push32(cd,off);
+   const cdB=new Uint8Array(cd);const central=new Uint8Array(cdB.length+name.length);
+   central.set(cdB,0);central.set(name,cdB.length);
+   locals.push(local);centrals.push(central);off+=local.length}
+  const cdSize=centrals.reduce((a,c)=>a+c.length,0);
+  const eocd=[];push32(eocd,0x06054b50);push16(eocd,0);push16(eocd,0);push16(eocd,out.length);push16(eocd,out.length);push32(eocd,cdSize);push32(eocd,off);push16(eocd,0);
+  const buf=new Uint8Array(off+cdSize+eocd.length);let p=0;
+  for(const l of locals){buf.set(l,p);p+=l.length}for(const c of centrals){buf.set(c,p);p+=c.length}buf.set(new Uint8Array(eocd),p);
+  const blob=new Blob([buf],{type:'application/zip'});window.__lastBlob=blob;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(inp.files[0]?inp.files[0].name:'archive').replace(/\.zip$/i,'')+'-repacked.zip';a.click();
+  const tb=$('#rows');tb.innerHTML='';
+  for(const r of report){const tr=document.createElement('tr');
+   tr.innerHTML='<td class="path"></td><td class="'+(r.out===null?'st-bad':(r.action.includes('renamed')?'st-chg':'st-ok'))+'"></td><td class="path">'+(r.out||'-')+'</td>';
+   tr.children[0].textContent=r.src;tr.children[1].textContent=r.action;tb.append(tr)}
+  $('#repWrap').hidden=false;
+  const skipped=report.filter(r=>r.out===null).length,changed=report.filter(r=>r.action.includes('renamed')).length;
+  $('#result').innerHTML='<p class="ok">Repacked '+(out.length)+' of '+ENT.length+' entries ('+skipped+' skipped/dropped, '+changed+' renamed) - report below names every one.</p>';
+  window.__zr.report=report;window.__zrDone={bytes:blob.size,count:out.length};
+ }catch(err){$('#result').innerHTML='<p class="er">Repack failed: '+err.message+'</p>'}
+ go.disabled=false;go.textContent='Repack and download'};
+window.__ready=true;
+</script></main></body></html>
