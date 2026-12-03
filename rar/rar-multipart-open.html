@@ -10,7 +10,17 @@ button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
 th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
 #wrap{overflow-x:auto}#pwrow{display:none;gap:8px;margin-top:8px}#pwrow.show{display:flex}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Open a multi-volume RAR set (part1.rar + part2.rar + ... or name.rar + name.r00 + name.r01): drop ALL volumes together and...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/rar/rar-multipart-open.html">
+<meta property="og:title" content="RAR Multipart Open | AItools">
+<meta property="og:description" content="Open a multi-volume RAR set (part1.rar + part2.rar + ... or name.rar + name.r00 + name.r01): drop ALL volumes together and...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/rar/rar-multipart-open.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RAR Multipart Open", "description": "Open a multi-volume RAR set (part1.rar + part2.rar + ... or name.rar + name.r00 + name.r01): drop ALL volumes together and...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/rar/rar-multipart-open.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>RAR Multipart Open</h1>
 <p class="mu">Open a multi-volume RAR set (part1.rar + part2.rar + ... or name.rar + name.r00 + name.r01): drop ALL volumes together and they are checked for completeness, merged into a single archive in memory, and unpacked entirely on your device through a vendored unrar WASM build - every entry's checksum verified by the decoder, results delivered as one clean zip. If a volume is missing, you get an honest report of the gap, not corrupted output. Merging works at the container level: file fragments are rejoined and per-fragment checksums replaced by each file's whole-file checksum from its last volume; per-volume service data (recovery records, quick-open locators) does not carry into the merged view, so repair features still need the original volumes. Password-protected sets are supported; the password is used once in memory and never stored or sent. Your files never leave your device. For a single-volume archive use RAR Extract.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose all volumes of the RAR set">Drop ALL volumes of the set here (part1, part2, ...) or click to choose<input id="file" type="file" multiple hidden></div>
@@ -274,4 +284,7 @@ $('go').onclick=async()=>{const go=$('go');go.disabled=true;$('result').textCont
   else $('result').innerHTML='<p class="er">Extraction failed: '+msg+'</p>'}
  go.disabled=false};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>RAR Multipart Open</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="rar-test.html" style="color:#7c5cff">RAR Test</a> &middot; <a href="../zip/zip-compare.html" style="color:#7c5cff">ZIP Compare - Diff Two Archives</a> &middot; <a href="../zip/zip-create.html" style="color:#7c5cff">ZIP Create - Build Clean Archives</a> &middot; <a href="../zip/zip-encrypt.html" style="color:#7c5cff">ZIP Encrypt - AES-256 Archives</a> &middot; <a href="../zip/zip-extract.html" style="color:#7c5cff">ZIP Extract - Safe Archive Browser</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

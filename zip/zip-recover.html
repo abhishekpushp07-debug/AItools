@@ -11,7 +11,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;t
 th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
 #wrap{overflow-x:auto}.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
 .c-ok{background:#123522;color:var(--ok)}.c-un{background:#3a2a10;color:var(--wn)}.c-pt{background:#3a2a10;color:#fdba74}.c-fl{background:#3a1020;color:#fda4af}.c-sk{background:#232733;color:var(--mu)}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Bounded recovery for damaged ZIP archives. If the central directory is intact it is used; if it is missing or unreadable, the...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/zip/zip-recover.html">
+<meta property="og:title" content="ZIP Recover | AItools">
+<meta property="og:description" content="Bounded recovery for damaged ZIP archives. If the central directory is intact it is used; if it is missing or unreadable, the...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/zip/zip-recover.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ZIP Recover", "description": "Bounded recovery for damaged ZIP archives. If the central directory is intact it is used; if it is missing or unreadable, the...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/zip/zip-recover.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>ZIP Recover</h1>
 <p class="mu">Bounded recovery for damaged ZIP archives. If the central directory is intact it is used; if it is missing or unreadable, the file is scanned for local entry headers instead. Every recovered entry is decompressed and independently verified against its recorded size and CRC-32, and each is labeled: <b>verified</b> (checksum proven), <b>unverified</b> (full size but checksum mismatch - bytes may be wrong), <b>partial</b> (only a prefix survived), or <b>failed</b>. Encrypted entries are skipped and named. Recovery stops at 10,000 entries or 256 MB of output and says so. Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose damaged archive">Drop a damaged .zip here or click to choose<input id="file" type="file" hidden></div>
@@ -121,4 +131,7 @@ $('#go').onclick=async()=>{const go=$('#go');go.disabled=true;
  }catch(err){$('#result').innerHTML='<p class="er">Repack failed: '+err.message+'</p>'}
  go.disabled=false};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>ZIP Recover</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="zip-repack.html" style="color:#7c5cff">ZIP Repack</a> &middot; <a href="zip-split-create.html" style="color:#7c5cff">ZIP Split - Ordered Part Sets</a> &middot; <a href="zip-test.html" style="color:#7c5cff">ZIP Test - Integrity Check</a> &middot; <a href="../rar/rar-extract.html" style="color:#7c5cff">RAR Extract - Unpack RAR Archives</a> &middot; <a href="../rar/rar-list.html" style="color:#7c5cff">RAR List</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

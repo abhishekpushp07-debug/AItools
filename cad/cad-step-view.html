@@ -11,7 +11,17 @@ th{color:var(--mu);font-weight:600}td.mono{font-family:ui-monospace,monospace;fo
 #stage{background:#0a0c10;border-radius:12px;margin:8px 0;overflow:hidden}
 #stage svg{display:block;width:100%;height:480px}
 .kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style><!--seo-head-->
+<meta name="description" content="Open an ASCII STEP file (Part 21, AP203/AP214 families) and see its product and assembly structure, declared units, entity...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/cad/cad-step-view.html">
+<meta property="og:title" content="STEP View | AItools">
+<meta property="og:description" content="Open an ASCII STEP file (Part 21, AP203/AP214 families) and see its product and assembly structure, declared units, entity...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/cad/cad-step-view.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "STEP View", "description": "Open an ASCII STEP file (Part 21, AP203/AP214 families) and see its product and assembly structure, declared units, entity...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/cad/cad-step-view.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>STEP View</h1>
 <p class="mu">Open an ASCII STEP file (Part 21, AP203/AP214 families) and see its product and assembly structure, declared units, entity inventory, and a derived isometric wireframe view. The geometry walk resolves planar-faced solids and shells (MANIFOLD_SOLID_BREP, FACETED_BREP, open and closed shells) through their face boundaries to vertex coordinates, applies placement transforms, and follows assembly instances (NEXT_ASSEMBLY_USAGE_OCCURRENCE with ITEM_DEFINED_TRANSFORMATION) to place each occurrence. The view is a derived rendering: edges are drawn straight between their vertices, so curved edges (arcs, splines) appear as chords and non-planar surfaces (cylinders, cones, B-splines) appear flattened - both are counted and reported as caveats, never silently rendered as if exact. Exact dimensions, mass properties and B-rep booleans are out of scope. Binary or zipped STEP files are declined honestly. Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose STEP file">Drop a .stp / .step file here or click to choose<input id="file" type="file" accept=".stp,.step" hidden></div>
@@ -262,4 +272,7 @@ async function take(f){
  }catch(e){
   $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
   window.__cs={error:String(e.message||e)};window.__ready=true}}
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>STEP View</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="cad-compare.html" style="color:#7c5cff">Compare - DXF Drawing Differences</a> &middot; <a href="cad-dxf-preview.html" style="color:#7c5cff">DXF Preview</a> &middot; <a href="cad-ifc-view.html" style="color:#7c5cff">IFC View</a> &middot; <a href="cad-iges-view.html" style="color:#7c5cff">IGES View</a> &middot; <a href="cad-inspect.html" style="color:#7c5cff">DXF Inspect</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

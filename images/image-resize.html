@@ -10,7 +10,17 @@ label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
 input[type=number]{width:110px}.wh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
 #prev{max-width:100%;max-height:320px;border-radius:8px;margin-top:8px}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Resize a photo to exact pixels or a percentage, with aspect-ratio lock. PNG, JPG, WebP and GIF (first frame) supported. Your...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-resize.html">
+<meta property="og:title" content="Image Resize | AItools">
+<meta property="og:description" content="Resize a photo to exact pixels or a percentage, with aspect-ratio lock. PNG, JPG, WebP and GIF (first frame) supported. Your...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-resize.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Image Resize", "description": "Resize a photo to exact pixels or a percentage, with aspect-ratio lock. PNG, JPG, WebP and GIF (first frame) supported. Your...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/images/image-resize.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Image Resize</h1>
 <p class="mu">Resize a photo to exact pixels or a percentage, with aspect-ratio lock. PNG, JPG, WebP and GIF (first frame) supported. Your image never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
@@ -78,4 +88,7 @@ $('#go').onclick=async()=>{if(!IMG)return;const[tw,th]=target();
  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
  $('#result').innerHTML='<div class="card ok">Resized to '+tw+' x '+th+' ('+fmt(blob.size)+') - check your downloads.</div>'};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Image Resize</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="image-rotate-flip.html" style="color:#7c5cff">Image Rotate &amp; Flip</a> &middot; <a href="image-stitch.html" style="color:#7c5cff">Image Stitch</a> &middot; <a href="image-strip-metadata.html" style="color:#7c5cff">Image Strip Metadata</a> &middot; <a href="image-svg-optimize.html" style="color:#7c5cff">SVG Optimizer</a> &middot; <a href="image-svg-rasterize.html" style="color:#7c5cff">SVG Rasterize</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

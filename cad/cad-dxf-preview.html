@@ -14,7 +14,17 @@ th{color:var(--mu);font-weight:600}
 .chip.warn{background:#3a2a10;color:var(--wn)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid #000}
 .kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style><!--seo-head-->
+<meta name="description" content="Open a DXF CAD drawing and see it rendered in your browser, with its drawing version, declared units, true extents, entity...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/cad/cad-dxf-preview.html">
+<meta property="og:title" content="DXF Preview | AItools">
+<meta property="og:description" content="Open a DXF CAD drawing and see it rendered in your browser, with its drawing version, declared units, true extents, entity...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/cad/cad-dxf-preview.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "DXF Preview", "description": "Open a DXF CAD drawing and see it rendered in your browser, with its drawing version, declared units, true extents, entity...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/cad/cad-dxf-preview.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>DXF Preview</h1>
 <p class="mu">Open a DXF CAD drawing and see it rendered in your browser, with its drawing version, declared units, true extents, entity counts and layer table. Lines, circles, arcs, polylines (including bulge segments), ellipses, points, text, solids, 3D faces and block inserts are drawn with their real AutoCAD colors and resolved transforms; nested inserts are followed up to 8 levels deep. Entity types this preview cannot draw (splines, hatches, dimensions and others) are counted and reported by name instead of being silently dropped, and block references with no definition are reported as missing. Extents are computed analytically from the geometry, not from a rasterized image. Binary DXF files are recognized and declined honestly rather than mis-parsed. Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose DXF drawing">Drop a .dxf file here or click to choose<input id="file" type="file" accept=".dxf" hidden></div>
@@ -256,4 +266,7 @@ async function take(f){
  }catch(e){
   $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
   window.__cd={error:String(e.message||e)};window.__ready=true}}
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>DXF Preview</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="cad-ifc-view.html" style="color:#7c5cff">IFC View</a> &middot; <a href="cad-iges-view.html" style="color:#7c5cff">IGES View</a> &middot; <a href="cad-inspect.html" style="color:#7c5cff">DXF Inspect</a> &middot; <a href="cad-layer-export.html" style="color:#7c5cff">Layer Export - Filter DXF Layers</a> &middot; <a href="cad-measure-2d.html" style="color:#7c5cff">DXF Measure 2D</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

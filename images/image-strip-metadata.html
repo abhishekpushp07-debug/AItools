@@ -9,7 +9,17 @@ button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2
 label{display:block;margin:8px 0;font-size:14px}
 label.dis{color:#4a5060}label .mu{font-size:12px;display:block;margin-top:2px}
 button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Remove EXIF, GPS location, XMP, IPTC, color profile or PNG text. JPEG, PNG and WebP are rewritten losslessly: not a single...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-strip-metadata.html">
+<meta property="og:title" content="Image Strip Metadata | AItools">
+<meta property="og:description" content="Remove EXIF, GPS location, XMP, IPTC, color profile or PNG text. JPEG, PNG and WebP are rewritten losslessly: not a single...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-strip-metadata.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Image Strip Metadata", "description": "Remove EXIF, GPS location, XMP, IPTC, color profile or PNG text. JPEG, PNG and WebP are rewritten losslessly: not a single...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/images/image-strip-metadata.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Strip Image Metadata</h1>
 <p class="mu">Remove EXIF, GPS location, XMP, IPTC, color profile or PNG text. JPEG, PNG and WebP are rewritten losslessly: not a single pixel is re-encoded, and we verify that before download. Your image never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
@@ -68,4 +78,7 @@ $('#go').onclick=async()=>{if(!FILE)return;window.__ismDone=null;window.__lastBl
   +fmt(FILE.size)+' &rarr; '+fmt(blob.size)+' | '+(same?'<span class="ok">Pixels verified identical (lossless).</span>':'<span class="er">Pixel check failed; file was still saved.</span>');
  window.__ismDone={bytes:blob.size,before:FILE.size,removed,pixelsIdentical:same}};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Image Strip Metadata</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="image-svg-optimize.html" style="color:#7c5cff">SVG Optimizer</a> &middot; <a href="image-svg-rasterize.html" style="color:#7c5cff">SVG Rasterize</a> &middot; <a href="image-tile.html" style="color:#7c5cff">Image Tile Splitter</a> &middot; <a href="image-watermark.html" style="color:#7c5cff">Image Watermark</a> &middot; <a href="image-animation.html" style="color:#7c5cff">Animation Studio</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

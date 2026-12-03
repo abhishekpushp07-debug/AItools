@@ -12,7 +12,17 @@ button.sm{padding:4px 10px;font-size:13px;margin-left:8px}
 .badge{font-size:12px;padding:2px 8px;border-radius:10px;background:#232733;color:var(--mu)}
 .badge.ok{background:#12351f;color:var(--ok)}.badge.er{background:#3d1a1a;color:var(--er)}.badge.wn{background:#3a2f10;color:var(--wn)}
 #prog{height:8px;background:#232733;border-radius:4px;overflow:hidden}#prog>div{height:100%;background:var(--ac);width:0;transition:width .2s}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Drop a whole stack: PDFs and images together. Each document is processed on its own - PDFs contribute their native text layer...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-batch.html">
+<meta property="og:title" content="Batch OCR - Multiple Files | AItools">
+<meta property="og:description" content="Drop a whole stack: PDFs and images together. Each document is processed on its own - PDFs contribute their native text layer...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-batch.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Batch OCR - Multiple Files", "description": "Drop a whole stack: PDFs and images together. Each document is processed on its own - PDFs contribute their native text layer...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-batch.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Batch OCR</h1>
 <p class="mu">Drop a whole stack: PDFs and images together. Each document is processed on its own - PDFs contribute their native text layer where one exists and OCR only their scanned pages; images are read directly. Every file gets its own outcome: a text download and confidence summary when it succeeds, or the exact reason and a retry button when it fails. One corrupt file never blocks or contaminates the rest of the batch, and retrying a failed file never re-runs the ones that already succeeded. OCR runs entirely on your device with the engine and language data bundled with this site (Tesseract 5, Apache-2.0). Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose files"><span id="droplabel">Drop .pdf / .png / .jpg / .webp / .bmp files here or click to choose (multiple allowed)</span><input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp" multiple hidden><div id="pv"></div></div>
@@ -154,4 +164,7 @@ function syncHook(){
  window.__batch={files:ITEMS.map(i=>({name:i.name,status:i.status,error:i.error,detail:i.detail,chars:i.text?i.text.length:0,text:i.status==='done'?i.text:null}))};
 }
 window.__batch={files:[]};window.__ready=true;
-</script></body></html>
+</script><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Batch OCR - Multiple Files</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="ocr-deskew-clean.html" style="color:#7c5cff">Deskew + Clean Scan</a> &middot; <a href="ocr-form.html" style="color:#7c5cff">OCR Form</a> &middot; <a href="ocr-image-text.html" style="color:#7c5cff">Image to Text - OCR</a> &middot; <a href="ocr-language-auto.html" style="color:#7c5cff">OCR Language Auto-Detect</a> &middot; <a href="ocr-layout-json.html" style="color:#7c5cff">OCR Layout JSON</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

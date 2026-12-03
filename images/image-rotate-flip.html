@@ -11,7 +11,17 @@ button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10
 .ops{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ops button{min-width:52px}
 #recipe{font-size:13px;color:var(--mu);margin:6px 0}#recipe b{color:var(--tx);font-weight:600}
 #view{max-width:100%;border-radius:8px;display:block;background:#0a0c10}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Rotate 90° or 180°, flip horizontally or vertically. Every step is a reversible recipe: preview it, undo it, then export at...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-rotate-flip.html">
+<meta property="og:title" content="Image Rotate &amp; Flip | AItools">
+<meta property="og:description" content="Rotate 90° or 180°, flip horizontally or vertically. Every step is a reversible recipe: preview it, undo it, then export at...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-rotate-flip.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Image Rotate & Flip", "description": "Rotate 90° or 180°, flip horizontally or vertically. Every step is a reversible recipe: preview it, undo it, then export at...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/images/image-rotate-flip.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Image Rotate &amp; Flip</h1>
 <p class="mu">Rotate 90&deg; or 180&deg;, flip horizontally or vertically. Every step is a reversible recipe: preview it, undo it, then export at full quality. Your image never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
@@ -91,4 +101,7 @@ $('#go').onclick=async()=>{if(!IMG)return;window.__irfDone=null;window.__lastBlo
  $('#result').innerHTML='<span class="ok">'+(OPS.length?OPS.join(' then '):'No change')+' | '+cv.width+' x '+cv.height+' px | '+fmt(blob.size)+'</span>';
  window.__irfDone={fmt:f,bytes:blob.size,w:cv.width,h:cv.height,ops:[...OPS]}};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Image Rotate &amp; Flip</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="image-stitch.html" style="color:#7c5cff">Image Stitch</a> &middot; <a href="image-strip-metadata.html" style="color:#7c5cff">Image Strip Metadata</a> &middot; <a href="image-svg-optimize.html" style="color:#7c5cff">SVG Optimizer</a> &middot; <a href="image-svg-rasterize.html" style="color:#7c5cff">SVG Rasterize</a> &middot; <a href="image-tile.html" style="color:#7c5cff">Image Tile Splitter</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

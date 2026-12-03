@@ -8,7 +8,17 @@ button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px s
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
 .card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
 @media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input,select{min-height:40px}}
-</style></head><body><main>
+</style><!--seo-head-->
+<meta name="description" content="Cut one PDF into several. Runs in your browser; your file never leaves your device.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/pdf/split-pdf.html">
+<meta property="og:title" content="Split PDF | AItools">
+<meta property="og:description" content="Cut one PDF into several. Runs in your browser; your file never leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/pdf/split-pdf.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Split PDF", "description": "Cut one PDF into several. Runs in your browser; your file never leaves your device.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/pdf/split-pdf.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Split PDF</h1>
 <p class="mu">Cut one PDF into several. Runs in your browser; your file never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
@@ -77,4 +87,7 @@ $('#go').onclick=async()=>{if(!cur)return;const res=$('#result');res.textContent
    const a=document.createElement('a');a.className='dl';a.download=f.name;a.href=URL.createObjectURL(new Blob([f.bytes],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)})
  }catch(e){$('#msg').className=e.message==='Cancelled'?'':'er';$('#msg').textContent=e.message==='Cancelled'?'Cancelled':'Split failed: '+e.message}
  finally{$('#go').disabled=false;$('#cancel').hidden=true}};
-</script><script src="../lib/vendor.js"></script></main></body></html>
+</script><script src="../lib/vendor.js"></script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Split PDF</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="text-to-pdf.html" style="color:#7c5cff">Text to PDF</a> &middot; <a href="watermark-pdf.html" style="color:#7c5cff">Watermark PDF</a> &middot; <a href="add-margins.html" style="color:#7c5cff">Add Margins</a> &middot; <a href="booklet-pdf.html" style="color:#7c5cff">Booklet</a> &middot; <a href="compress-pdf.html" style="color:#7c5cff">Compress PDF</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

@@ -12,7 +12,17 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;t
 th{color:var(--mu);font-weight:600}td.mono{font-family:ui-monospace,monospace;font-size:12px}
 .kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
 .dep{color:var(--wn);font-size:12px}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Filter a DXF down to the layers you keep, with the dependency mapping made explicit. Kept entities are copied tag-for-tag -...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/cad/cad-layer-export.html">
+<meta property="og:title" content="Layer Export - Filter DXF Layers | AItools">
+<meta property="og:description" content="Filter a DXF down to the layers you keep, with the dependency mapping made explicit. Kept entities are copied tag-for-tag -...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/cad/cad-layer-export.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Layer Export - Filter DXF Layers", "description": "Filter a DXF down to the layers you keep, with the dependency mapping made explicit. Kept entities are copied tag-for-tag -...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/cad/cad-layer-export.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Layer Export</h1>
 <p class="mu">Filter a DXF down to the layers you keep, with the dependency mapping made explicit. Kept entities are copied tag-for-tag - nothing is reinterpreted or rebuilt. If a kept layer inserts a block whose contents live on other layers, those layers are pulled in automatically and listed as dependency additions, so blocks never arrive gutted. Empty layers (declared, no geometry anywhere) are marked; keeping one keeps its declaration only. System layers 0 and Defpoints always stay, because DXF requires them. The layer table is rewritten with correct entry counts, unreferenced blocks are dropped and counted, and BYLAYER/BYBLOCK inherited properties pass through untouched. The receipt lists every kept and removed layer and entity. Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose DXF file">Drop a .dxf file here or click to choose<input id="file" type="file" accept=".dxf" hidden></div>
@@ -573,4 +583,7 @@ async function take(f){
  }catch(e){
   $('result').innerHTML='<p class="er">'+esc(e.message||e)+'</p>';
   window.__lx={error:String(e.message||e)};window.__ready=true}}
-</script></body></html>
+</script><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Layer Export - Filter DXF Layers</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="cad-measure-2d.html" style="color:#7c5cff">DXF Measure 2D</a> &middot; <a href="cad-measure-3d.html" style="color:#7c5cff">Measure 3D</a> &middot; <a href="cad-mesh-convert.html" style="color:#7c5cff">Mesh Convert</a> &middot; <a href="cad-neutral-convert.html" style="color:#7c5cff">Neutral Convert</a> &middot; <a href="cad-plot-pdf.html" style="color:#7c5cff">DXF Plot to PDF</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

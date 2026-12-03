@@ -13,7 +13,17 @@ th{color:var(--mu);font-weight:600}
 #out{white-space:pre-wrap;line-height:1.65;font-size:14px;word-break:break-word;max-height:420px;overflow:auto}
 .pgh{color:var(--mu);font-size:12px;margin-top:12px;border-top:1px solid #232733;padding-top:6px}
 #prog{height:8px;background:#232733;border-radius:4px;overflow:hidden}#prog>div{height:100%;background:var(--ac);width:0;transition:width .2s}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Extract all text from a PDF, page by page, in order. Pages that already carry a real text layer contribute that text directly...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-pdf-text.html">
+<meta property="og:title" content="PDF to Text - OCR + Native | AItools">
+<meta property="og:description" content="Extract all text from a PDF, page by page, in order. Pages that already carry a real text layer contribute that text directly...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-pdf-text.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PDF to Text - OCR + Native", "description": "Extract all text from a PDF, page by page, in order. Pages that already carry a real text layer contribute that text directly...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-pdf-text.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>PDF to Text</h1>
 <p class="mu">Extract all text from a PDF, page by page, in order. Pages that already carry a real text layer contribute that text directly - it is never re-OCR'd, so nothing is ever duplicated. Pages that are just scans are read with OCR (English, Hindi, or mixed, your choice). Every page is labeled with its source: <b>native</b>, <b>ocr</b>, or <b>empty</b>, and the receipt shows what happened where. OCR runs entirely on your device with the engine and language data bundled with this site (Tesseract 5, Apache-2.0). Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose PDF"><span id="droplabel">Drop a .pdf here or click to choose</span><input id="file" type="file" accept=".pdf" hidden><div id="pv"></div></div>
@@ -133,4 +143,7 @@ $('run').onclick=async()=>{
  }
 };
 window.__oit=null;window.__ready=true;
-</script></body></html>
+</script><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>PDF to Text - OCR + Native</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="ocr-region.html" style="color:#7c5cff">Region OCR</a> &middot; <a href="ocr-reviewed-export.html" style="color:#7c5cff">OCR Reviewed Export</a> &middot; <a href="ocr-searchable-pdf.html" style="color:#7c5cff">Searchable PDF - OCR Text Layer</a> &middot; <a href="ocr-sidecar.html" style="color:#7c5cff">OCR Sidecar Export</a> &middot; <a href="ocr-table.html" style="color:#7c5cff">OCR Table</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

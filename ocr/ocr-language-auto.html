@@ -11,7 +11,17 @@ button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:
 .bar{height:14px;background:#2a2f3b;border-radius:7px;overflow:hidden;display:flex;margin:6px 0}.bar i{display:block;height:100%}table.pv{border-collapse:collapse;font-size:13px;margin-top:8px}table.pv td{border:1px solid #2a2f3b;padding:3px 8px;white-space:pre}table.pv td.nm{text-align:right}table.pv td.em{background:#10131a}table.pv td.lo{outline:1px solid var(--wn)}.sc{overflow:auto;max-width:100%}
 canvas#view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:block}
 pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Not sure which language to read a scan in? This page makes a quick trial read with English and Hindi together, counts the...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-language-auto.html">
+<meta property="og:title" content="OCR Language Auto-Detect | AItools">
+<meta property="og:description" content="Not sure which language to read a scan in? This page makes a quick trial read with English and Hindi together, counts the...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-language-auto.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OCR Language Auto-Detect", "description": "Not sure which language to read a scan in? This page makes a quick trial read with English and Hindi together, counts the...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-language-auto.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>OCR Language Auto-Detect</h1>
 <p class="mu">Not sure which language to read a scan in? This page makes a quick trial read with English and Hindi together, counts the letters it finds by script (Latin or Devanagari), and suggests a language with a confidence value. You can always override the suggestion before the final read. Declared rules: Latin letters at 80% or more suggest English; Devanagari at 80% or more suggests Hindi; anything between suggests English + Hindi; a page with no letters (only digits and symbols) is reported as <b>undetermined</b>, because numbers belong to no script, and falls back to English as a default, not a finding. Confidence is the winning script's share of letters multiplied by the engine's average word confidence; for mixed pages it measures how clearly the page is mixed. Very little text (under 8 letters) is flagged. Limits: only English and Hindi are available on this site, so other scripts are counted and warned about but cannot be read; confidence is a guide, not a guarantee, and a page of mostly tiny or damaged text can mislead it. Everything runs on your device; your files never leave it.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
@@ -190,4 +200,7 @@ function prepare(src,rules){
  r.scale=sc;return r;
 }
 
-</script></body></html>
+</script><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>OCR Language Auto-Detect</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="ocr-layout-json.html" style="color:#7c5cff">OCR Layout JSON</a> &middot; <a href="ocr-pdf-text.html" style="color:#7c5cff">PDF to Text - OCR + Native</a> &middot; <a href="ocr-region.html" style="color:#7c5cff">Region OCR</a> &middot; <a href="ocr-reviewed-export.html" style="color:#7c5cff">OCR Reviewed Export</a> &middot; <a href="ocr-searchable-pdf.html" style="color:#7c5cff">Searchable PDF - OCR Text Layer</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

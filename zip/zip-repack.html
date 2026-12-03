@@ -11,7 +11,17 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;t
 th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace}
 #wrap{overflow-x:auto;max-height:340px;overflow-y:auto}
 .st-ok{color:var(--ok)}.st-bad{color:var(--er)}.st-chg{color:#f0b429}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Rebuild an archive with the compression and naming you declare, and get an exact report of everything that changed. Entry...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/zip/zip-repack.html">
+<meta property="og:title" content="ZIP Repack | AItools">
+<meta property="og:description" content="Rebuild an archive with the compression and naming you declare, and get an exact report of everything that changed. Entry...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/zip/zip-repack.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ZIP Repack", "description": "Rebuild an archive with the compression and naming you declare, and get an exact report of everything that changed. Entry...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/zip/zip-repack.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>ZIP Repack</h1>
 <p class="mu">Rebuild an archive with the compression and naming you declare, and get an exact report of everything that changed. Entry contents are never altered - each one is decompressed, CRC-verified against its old header, and re-packed. Transformations (all optional, all declared in the report): compression to Store or Deflate (level), lowercase paths, strip the first path component, add a prefix, and normalize every timestamp to 1980-01-01 (reproducible builds). Unsafe names (zip-slip, drive letters, backslashes) are always cleaned and reported; duplicate results are auto-renamed and reported; encrypted, symlink and undecodable entries are skipped and reported - nothing changes silently. Your archive never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose a ZIP file">Drop a .zip here or click to choose<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden></div>
@@ -137,4 +147,7 @@ $('#go').onclick=async()=>{const go=$('#go');$('#result').textContent='';$('#rep
  }catch(err){$('#result').innerHTML='<p class="er">Repack failed: '+err.message+'</p>'}
  go.disabled=false;go.textContent='Repack and download'};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>ZIP Repack</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="zip-split-create.html" style="color:#7c5cff">ZIP Split - Ordered Part Sets</a> &middot; <a href="zip-test.html" style="color:#7c5cff">ZIP Test - Integrity Check</a> &middot; <a href="../rar/rar-extract.html" style="color:#7c5cff">RAR Extract - Unpack RAR Archives</a> &middot; <a href="../rar/rar-list.html" style="color:#7c5cff">RAR List</a> &middot; <a href="../rar/rar-multipart-open.html" style="color:#7c5cff">RAR Multipart Open</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

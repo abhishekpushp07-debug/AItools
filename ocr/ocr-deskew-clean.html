@@ -13,7 +13,17 @@ button.dl{display:inline-block;background:var(--ac);color:#fff;border:none;borde
 #panes{display:flex;gap:12px;flex-wrap:wrap}#panes>div{flex:1;min-width:260px}
 canvas.view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff}
 label.r{display:block;font-size:13px;margin:6px 0}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Prepare a scanned page or photo for OCR. The tool measures the skew angle itself (projection-profile sweep, reported to...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-deskew-clean.html">
+<meta property="og:title" content="Deskew + Clean Scan | AItools">
+<meta property="og:description" content="Prepare a scanned page or photo for OCR. The tool measures the skew angle itself (projection-profile sweep, reported to...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-deskew-clean.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Deskew + Clean Scan", "description": "Prepare a scanned page or photo for OCR. The tool measures the skew angle itself (projection-profile sweep, reported to...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-deskew-clean.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Deskew + Clean Scan</h1>
 <p class="mu">Prepare a scanned page or photo for OCR. The tool measures the skew angle itself (projection-profile sweep, reported to 0.25&deg;), finds and removes dark scan borders, and normalizes contrast - and shows before and after side by side. Every change is tracked on the receipt and every control is reversible: the original pixels are always kept, each operation is re-applied from the untouched source, and Reset restores the exact original. Clean pages are left alone: a page that is already straight and clean reports angle 0 and is exported unchanged. Optionally verify with OCR that the preparation actually helped. Everything runs on your device; your files never leave it.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden><div id="pv"></div></div>
@@ -250,4 +260,7 @@ $('ocrchk').onclick=async()=>{
  $('ocrchk').disabled=false;$('ocrchk').textContent='Check with OCR';
 };
 window.__prep=null;window.__ready=true;
-</script></body></html>
+</script><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Deskew + Clean Scan</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="ocr-form.html" style="color:#7c5cff">OCR Form</a> &middot; <a href="ocr-image-text.html" style="color:#7c5cff">Image to Text - OCR</a> &middot; <a href="ocr-language-auto.html" style="color:#7c5cff">OCR Language Auto-Detect</a> &middot; <a href="ocr-layout-json.html" style="color:#7c5cff">OCR Layout JSON</a> &middot; <a href="ocr-pdf-text.html" style="color:#7c5cff">PDF to Text - OCR + Native</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

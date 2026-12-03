@@ -10,7 +10,17 @@ button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2
 @media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
 select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px;max-width:100%}label{display:flex;gap:6px;align-items:center}
 #stage{overflow:auto;max-width:100%;border:1px solid #2a2f3b;border-radius:10px;background:#3a4052;text-align:center}#cv{display:block;margin:auto;background:#fff}
-input[type=number]{width:70px}</style></head><body><main>
+input[type=number]{width:70px}</style><!--seo-head-->
+<meta name="description" content="Snap one page exactly as it looks on screen, annotations and all. Pick the page, zoom, download the PNG. Runs in your browser;...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/pdf/pdf-screenshot.html">
+<meta property="og:title" content="PDF Screenshot | AItools">
+<meta property="og:description" content="Snap one page exactly as it looks on screen, annotations and all. Pick the page, zoom, download the PNG. Runs in your browser;...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/pdf/pdf-screenshot.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PDF Screenshot", "description": "Snap one page exactly as it looks on screen, annotations and all. Pick the page, zoom, download the PNG. Runs in your browser;...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/pdf/pdf-screenshot.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>PDF Screenshot</h1>
 <p class="mu">Snap one page exactly as it looks on screen, annotations and all. Pick the page, zoom, download the PNG. Runs in your browser; your file never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
@@ -57,4 +67,7 @@ $('#go').onclick=async()=>{if(!cur){$('#msg').className='er';$('#msg').textConte
  const nm=cur.name+'_page'+(cur.pn||1)+'_'+r.w+'x'+r.h+'.png';
  $('#msg').className='ok';$('#msg').textContent='Saved '+nm+' ('+fmt(b.size)+')';
  try{const a=document.createElement('a');a.download=nm;a.href=URL.createObjectURL(b);document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}catch(e2){}};
-</script><script src="../lib/vendor.js"></script></main></body></html>
+</script><script src="../lib/vendor.js"></script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>PDF Screenshot</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="pdf-sign.html" style="color:#7c5cff">Sign PDF</a> &middot; <a href="pdf-size-analyzer.html" style="color:#7c5cff">PDF Size Analyzer</a> &middot; <a href="pdf-structure.html" style="color:#7c5cff">PDF Structure</a> &middot; <a href="pdf-studio.html" style="color:#7c5cff">PDF Studio</a> &middot; <a href="pdf-to-html.html" style="color:#7c5cff">PDF to HTML</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

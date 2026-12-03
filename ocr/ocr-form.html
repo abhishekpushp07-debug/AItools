@@ -11,7 +11,17 @@ button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:
 textarea{width:100%;min-height:120px;font:13px monospace;color:var(--tx);background:#10131a;border:1px solid #2a2f3b;border-radius:8px;padding:8px}table.pv{border-collapse:collapse;font-size:13px;margin-top:8px}table.pv td{border:1px solid #2a2f3b;padding:3px 8px;white-space:pre}table.pv td.nm{text-align:right}table.pv td.em{background:#10131a}table.pv td.lo{outline:1px solid var(--wn)}.sc{overflow:auto;max-width:100%}
 canvas#view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:block}
 pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Pull values out of a form image into a schema you write. For each field give the label as printed on the form (for example...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-form.html">
+<meta property="og:title" content="OCR Form | AItools">
+<meta property="og:description" content="Pull values out of a form image into a schema you write. For each field give the label as printed on the form (for example...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-form.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OCR Form", "description": "Pull values out of a form image into a schema you write. For each field give the label as printed on the form (for example...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-form.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>OCR Form</h1>
 <p class="mu">Pull values out of a form image into a schema you write. For each field give the label as printed on the form (for example <code>Invoice No</code>) and an optional type. The page reads the words with their positions, finds each label (tolerating one misread letter in words of five or more letters), and takes the value from the same line to the right of the label or, if nothing is there, from the line directly below it. Every value comes with its source: the box on the image, the words it came from and their confidence. Declared rules: a field is never guessed. If the label is found but no value follows, the field is <b>unfilled</b> (null). If the label is not found, it is <b>not found</b> (null). If a label appears twice, the top-most is used and the field is flagged ambiguous. A value that does not fit its declared type (number, date, email, phone) is kept and flagged, not changed or dropped. Evidence coverage reports how many filled fields have a source span. Limits: labels and values must be printed text; values wrapped over several lines are read as the first line only; handwriting is not supported. Everything runs on your device; your files never leave it.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image of a form here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
@@ -291,4 +301,7 @@ $('dljson').onclick=()=>{if(LAST)save(new Blob([JSON.stringify(LAST,null,2)],{ty
 $('dlcsv').onclick=()=>{if(LAST)save(new Blob([toCSV(LAST)],{type:'text/csv;charset=utf-8'}),'form.csv')};
 window.__frmCtl={extract:()=>extract(),setSchema:t=>{$('schema').value=t},setLang:l=>{$('lang').value=l},parse:parseSchema,fields:extractFields,csv:toCSV,curCsv:()=>LAST?toCSV(LAST):null};
 window.__frm=null;window.__ready=true;
-</script></body></html>
+</script><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>OCR Form</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="ocr-image-text.html" style="color:#7c5cff">Image to Text - OCR</a> &middot; <a href="ocr-language-auto.html" style="color:#7c5cff">OCR Language Auto-Detect</a> &middot; <a href="ocr-layout-json.html" style="color:#7c5cff">OCR Layout JSON</a> &middot; <a href="ocr-pdf-text.html" style="color:#7c5cff">PDF to Text - OCR + Native</a> &middot; <a href="ocr-region.html" style="color:#7c5cff">Region OCR</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

@@ -11,7 +11,17 @@ a.dl{display:inline-block;background:var(--ac);color:#fff;border-radius:8px;padd
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
 th{color:var(--mu);font-weight:600}td.mono{font-family:ui-monospace,monospace;font-size:12px}
 .kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Convert 2D wireframe geometry between DXF and STEP (AP214 geometric curve sets), in either direction, with a full receipt....">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/cad/cad-neutral-convert.html">
+<meta property="og:title" content="Neutral Convert | AItools">
+<meta property="og:description" content="Convert 2D wireframe geometry between DXF and STEP (AP214 geometric curve sets), in either direction, with a full receipt....">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/cad/cad-neutral-convert.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Neutral Convert", "description": "Convert 2D wireframe geometry between DXF and STEP (AP214 geometric curve sets), in either direction, with a full receipt....", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/cad/cad-neutral-convert.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Neutral Convert</h1>
 <p class="mu">Convert 2D wireframe geometry between DXF and STEP (AP214 geometric curve sets), in either direction, with a full receipt. Exact mappings: LINE, CIRCLE, ARC (as circle + trimmed curve with exact cartesian trim points, sense preserved), LWPOLYLINE without bulges (as POLYLINE), POINT, and declared units (mm/cm/m both ways). LWPOLYLINE bulge segments are converted to sampled polylines: faithful to the curve but counted on the receipt as approximations, never presented as exact arcs. Everything outside the subset (SPLINE, HATCH, ELLIPSE, 3D solids, unbounded lines, block inserts, text) is counted on the receipt as not converted - nothing is silently dropped. The output is a plain text .stp or .dxf you can inspect. Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose DXF or STEP file">Drop a .dxf, .stp or .step file here or click to choose<input id="file" type="file" accept=".dxf,.stp,.step" hidden></div>
@@ -649,4 +659,7 @@ async function take(f){
  }catch(e){
   $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
   window.__nc={error:String(e.message||e)};window.__ready=true}}
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Neutral Convert</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="cad-plot-pdf.html" style="color:#7c5cff">DXF Plot to PDF</a> &middot; <a href="cad-step-view.html" style="color:#7c5cff">STEP View</a> &middot; <a href="cad-compare.html" style="color:#7c5cff">Compare - DXF Drawing Differences</a> &middot; <a href="cad-dxf-preview.html" style="color:#7c5cff">DXF Preview</a> &middot; <a href="cad-ifc-view.html" style="color:#7c5cff">IFC View</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

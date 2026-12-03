@@ -13,7 +13,17 @@ button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10
 .sw .hex{font:13px ui-monospace,monospace}
 .sw .pct{color:var(--mu);font-size:13px}
 #view{max-width:100%;border-radius:8px;display:block;margin-top:6px;background:#0a0c10}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Dominant colors by deterministic median cut. Declared sampling: every Nth pixel in scan order, N chosen so at most about 40000...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-palette.html">
+<meta property="og:title" content="Image Palette Extractor | AItools">
+<meta property="og:description" content="Dominant colors by deterministic median cut. Declared sampling: every Nth pixel in scan order, N chosen so at most about 40000...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-palette.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Image Palette Extractor", "description": "Dominant colors by deterministic median cut. Declared sampling: every Nth pixel in scan order, N chosen so at most about 40000...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/images/image-palette.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Image Palette Extractor</h1>
 <p class="mu">Dominant colors by deterministic median cut. Declared sampling: every Nth pixel in scan order, N chosen so at most about 40000 samples are read. Declared transparency treatment: pixels with alpha below 128 are excluded; if nothing is opaque enough, the image has no palette. Click a swatch to copy its hex. Your image never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
@@ -86,4 +96,7 @@ $('#go').onclick=()=>{if(!SRC)return;window.__palDone=null;window.__lastBlob=nul
  $('#result').innerHTML='<span class="ok">'+P.colors.length+' colors | '+fmt(blob.size)+'</span>';
  window.__palDone={bytes:blob.size,colors:P.colors.length}};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Image Palette Extractor</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="image-print-prep.html" style="color:#7c5cff">Print Prep (Size, DPI, Bleed)</a> &middot; <a href="image-resize.html" style="color:#7c5cff">Image Resize</a> &middot; <a href="image-rotate-flip.html" style="color:#7c5cff">Image Rotate &amp; Flip</a> &middot; <a href="image-stitch.html" style="color:#7c5cff">Image Stitch</a> &middot; <a href="image-strip-metadata.html" style="color:#7c5cff">Image Strip Metadata</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

@@ -10,7 +10,17 @@ button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:
 .card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
 pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px;white-space:pre}
 #checks div{margin:2px 0;font-size:13px}label{margin-right:10px;white-space:nowrap}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Read a page image and export the words with their positions as an ALTO 4 XML file, an hOCR file or a TSV table. Coordinates...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-sidecar.html">
+<meta property="og:title" content="OCR Sidecar Export | AItools">
+<meta property="og:description" content="Read a page image and export the words with their positions as an ALTO 4 XML file, an hOCR file or a TSV table. Coordinates...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-sidecar.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "OCR Sidecar Export", "description": "Read a page image and export the words with their positions as an ALTO 4 XML file, an hOCR file or a TSV table. Coordinates...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/ocr/ocr-sidecar.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>OCR Sidecar Export</h1>
 <p class="mu">Read a page image and export the words with their positions as an <b>ALTO 4</b> XML file, an <b>hOCR</b> file or a <b>TSV</b> table. Coordinates are original image pixels, origin top-left. Files are UTF-8 (TSV can add a BOM for Excel). Before you download, the page re-reads its own output with a separate parser and checks the word count, text, boxes and Unicode, and shows each check. Text is normalised to NFC by default and any characters XML cannot hold are removed and counted. Only English and Hindi are available. Confidence values are the engine's own guide.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
@@ -280,4 +290,7 @@ $('dl').onclick=()=>{
 };
 window.__sideCtl={extract:()=>extract(),setLang:l=>{$('lang').value=l},setFmt:f=>{$('fmt').value=f;render()},setNorm:n=>{$('norm').value=n;render()},setBom:b=>{$('bom').checked=b;render()},serialize,verify,readBack};
 window.__side=null;window.__ready=true;
-</script></body></html>
+</script><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>OCR Sidecar Export</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="ocr-table.html" style="color:#7c5cff">OCR Table</a> &middot; <a href="ocr-batch.html" style="color:#7c5cff">Batch OCR - Multiple Files</a> &middot; <a href="ocr-deskew-clean.html" style="color:#7c5cff">Deskew + Clean Scan</a> &middot; <a href="ocr-form.html" style="color:#7c5cff">OCR Form</a> &middot; <a href="ocr-image-text.html" style="color:#7c5cff">Image to Text - OCR</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

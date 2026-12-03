@@ -10,7 +10,17 @@ label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
 button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
 #view{max-width:100%;border-radius:8px;display:block;margin-top:8px;background:#0a0c10}
 input.num{width:80px}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style><!--seo-head-->
+<meta name="description" content="Stack images in a row or a column, in the order you picked them. Exact geometry, your spacing and background, alpha kept in...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-stitch.html">
+<meta property="og:title" content="Image Stitch | AItools">
+<meta property="og:description" content="Stack images in a row or a column, in the order you picked them. Exact geometry, your spacing and background, alpha kept in...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-stitch.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Image Stitch", "description": "Stack images in a row or a column, in the order you picked them. Exact geometry, your spacing and background, alpha kept in...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/images/image-stitch.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>Image Stitch</h1>
 <p class="mu">Stack images in a row or a column, in the order you picked them. Exact geometry, your spacing and background, alpha kept in PNG. Output is capped at 40 megapixels. Your images never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose images">Drop images here or click to choose (multiple)<input id="file" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
@@ -90,4 +100,7 @@ $('#go').onclick=async()=>{if(!ITEMS.length)return;window.__stDone=null;window._
  $('#result').innerHTML='<span class="ok">'+ITEMS.length+' images | '+L.W+' x '+L.H+' px | '+fmt(blob.size)+($('#tbg').checked&&f==='png'?' | transparent background kept':'')+'</span>';
  window.__stDone={fmt:f,bytes:blob.size,w:L.W,h:L.H}};
 window.__ready=true;
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>Image Stitch</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="image-strip-metadata.html" style="color:#7c5cff">Image Strip Metadata</a> &middot; <a href="image-svg-optimize.html" style="color:#7c5cff">SVG Optimizer</a> &middot; <a href="image-svg-rasterize.html" style="color:#7c5cff">SVG Rasterize</a> &middot; <a href="image-tile.html" style="color:#7c5cff">Image Tile Splitter</a> &middot; <a href="image-watermark.html" style="color:#7c5cff">Image Watermark</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>

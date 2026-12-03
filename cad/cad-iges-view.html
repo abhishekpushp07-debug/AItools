@@ -11,7 +11,17 @@ th{color:var(--mu);font-weight:600}td.mono{font-family:ui-monospace,monospace;fo
 #stage{background:#0a0c10;border-radius:12px;margin:8px 0;overflow:hidden}
 #stage svg{display:block;width:100%;height:480px}
 .kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
-@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style></head><body><main>
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:320px}}</style><!--seo-head-->
+<meta name="description" content="Open an ASCII IGES file (5.x fixed-format) to see its declared units, entity inventory, import and healing statistics, and a...">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/cad/cad-iges-view.html">
+<meta property="og:title" content="IGES View | AItools">
+<meta property="og:description" content="Open an ASCII IGES file (5.x fixed-format) to see its declared units, entity inventory, import and healing statistics, and a...">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/cad/cad-iges-view.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "IGES View", "description": "Open an ASCII IGES file (5.x fixed-format) to see its declared units, entity inventory, import and healing statistics, and a...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/cad/cad-iges-view.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<!--/seo-head-->
+</head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>IGES View</h1>
 <p class="mu">Open an ASCII IGES file (5.x fixed-format) to see its declared units, entity inventory, import and healing statistics, and a derived isometric wireframe. Supported geometry: lines (110), circular arcs (100), copious-data polylines (106), rational B-spline curves (126, evaluated exactly with de Boor), composite curves (102), B-spline surfaces (128, evaluated on a grid), transformation matrices (124) and subfigure instances (308/408) with scale and translation. The view is a derived rendering: curves are sampled polylines (exact de Boor evaluation drawn as 48-point chords) and surfaces are drawn as derived grids - this is labeled on the page. Unbounded planes (108), surfaces of revolution (120), tabulated cylinders (122), trimmed surfaces (144) and other entity types are counted and disclosed as skipped, never silently dropped. Declared units and coordinate space are preserved; the model scale field is reported but not applied. Binary or malformed files are declined honestly. Your files never leave your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose IGES file">Drop a .igs / .iges file here or click to choose<input id="file" type="file" accept=".igs,.iges" hidden></div>
@@ -283,4 +293,7 @@ async function take(f){
  }catch(e){
   $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
   window.__ig={error:String(e.message||e)};window.__ready=true}}
-</script></main></body></html>
+</script></main><!--seo-foot-->
+<footer style="max-width:1100px;margin:24px auto 0;padding:14px 20px 30px;border-top:1px solid #2a2f3b;color:#8b91a1;font:13px system-ui,sans-serif"><p style="margin:0 0 6px"><b>IGES View</b> is free and has no sign-up. Your files are processed in your browser and are never uploaded.</p><p style="margin:0 0 6px">Related tools: <a href="cad-inspect.html" style="color:#7c5cff">DXF Inspect</a> &middot; <a href="cad-layer-export.html" style="color:#7c5cff">Layer Export - Filter DXF Layers</a> &middot; <a href="cad-measure-2d.html" style="color:#7c5cff">DXF Measure 2D</a> &middot; <a href="cad-measure-3d.html" style="color:#7c5cff">Measure 3D</a> &middot; <a href="cad-mesh-convert.html" style="color:#7c5cff">Mesh Convert</a> &middot; <a href="../" style="color:#7c5cff">All tools</a></p></footer>
+<!--/seo-foot-->
+</body></html>
