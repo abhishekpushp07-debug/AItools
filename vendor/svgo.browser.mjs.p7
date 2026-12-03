@@ -1,0 +1,1447 @@
+f(scale!==1&&node.attributes["vector-effect"]!=="non-scaling-stroke"){node.attributes["stroke-width"]=(strokeWidth||attrsGroupsDefaults.presentation["stroke-width"]).trim().replace(regNumericValues$1,num=>removeLeadingZero(Number(num)*scale))
+node.attributes["stroke-dashoffset"]!=null&&(node.attributes["stroke-dashoffset"]=node.attributes["stroke-dashoffset"].trim().replace(regNumericValues$1,num=>removeLeadingZero(Number(num)*scale)))
+node.attributes["stroke-dasharray"]!=null&&(node.attributes["stroke-dasharray"]=node.attributes["stroke-dasharray"].trim().replace(regNumericValues$1,num=>removeLeadingZero(Number(num)*scale)))}}const pathData=path2js(node)
+applyMatrixToPathData(pathData,matrix.data)
+delete node.attributes.transform}}}}
+const transformAbsolutePoint=(matrix,x,y)=>{const newX=matrix[0]*x+matrix[2]*y+matrix[4]
+const newY=matrix[1]*x+matrix[3]*y+matrix[5]
+return[newX,newY]}
+const transformRelativePoint=(matrix,x,y)=>{const newX=matrix[0]*x+matrix[2]*y
+const newY=matrix[1]*x+matrix[3]*y
+return[newX,newY]}
+const applyMatrixToPathData=(pathData,matrix)=>{const start=[0,0]
+const cursor=[0,0]
+for(const pathItem of pathData){let{command:command,args:args}=pathItem
+if(command==="M"){cursor[0]=args[0]
+cursor[1]=args[1]
+start[0]=cursor[0]
+start[1]=cursor[1]
+const[x,y]=transformAbsolutePoint(matrix,args[0],args[1])
+args[0]=x
+args[1]=y}if(command==="m"){cursor[0]+=args[0]
+cursor[1]+=args[1]
+start[0]=cursor[0]
+start[1]=cursor[1]
+const[x,y]=transformRelativePoint(matrix,args[0],args[1])
+args[0]=x
+args[1]=y}if(command==="H"){command="L"
+args=[args[0],cursor[1]]}if(command==="h"){command="l"
+args=[args[0],0]}if(command==="V"){command="L"
+args=[cursor[0],args[0]]}if(command==="v"){command="l"
+args=[0,args[0]]}if(command==="L"){cursor[0]=args[0]
+cursor[1]=args[1]
+const[x,y]=transformAbsolutePoint(matrix,args[0],args[1])
+args[0]=x
+args[1]=y}if(command==="l"){cursor[0]+=args[0]
+cursor[1]+=args[1]
+const[x,y]=transformRelativePoint(matrix,args[0],args[1])
+args[0]=x
+args[1]=y}if(command==="C"){cursor[0]=args[4]
+cursor[1]=args[5]
+const[x1,y1]=transformAbsolutePoint(matrix,args[0],args[1])
+const[x2,y2]=transformAbsolutePoint(matrix,args[2],args[3])
+const[x,y]=transformAbsolutePoint(matrix,args[4],args[5])
+args[0]=x1
+args[1]=y1
+args[2]=x2
+args[3]=y2
+args[4]=x
+args[5]=y}if(command==="c"){cursor[0]+=args[4]
+cursor[1]+=args[5]
+const[x1,y1]=transformRelativePoint(matrix,args[0],args[1])
+const[x2,y2]=transformRelativePoint(matrix,args[2],args[3])
+const[x,y]=transformRelativePoint(matrix,args[4],args[5])
+args[0]=x1
+args[1]=y1
+args[2]=x2
+args[3]=y2
+args[4]=x
+args[5]=y}if(command==="S"){cursor[0]=args[2]
+cursor[1]=args[3]
+const[x2,y2]=transformAbsolutePoint(matrix,args[0],args[1])
+const[x,y]=transformAbsolutePoint(matrix,args[2],args[3])
+args[0]=x2
+args[1]=y2
+args[2]=x
+args[3]=y}if(command==="s"){cursor[0]+=args[2]
+cursor[1]+=args[3]
+const[x2,y2]=transformRelativePoint(matrix,args[0],args[1])
+const[x,y]=transformRelativePoint(matrix,args[2],args[3])
+args[0]=x2
+args[1]=y2
+args[2]=x
+args[3]=y}if(command==="Q"){cursor[0]=args[2]
+cursor[1]=args[3]
+const[x1,y1]=transformAbsolutePoint(matrix,args[0],args[1])
+const[x,y]=transformAbsolutePoint(matrix,args[2],args[3])
+args[0]=x1
+args[1]=y1
+args[2]=x
+args[3]=y}if(command==="q"){cursor[0]+=args[2]
+cursor[1]+=args[3]
+const[x1,y1]=transformRelativePoint(matrix,args[0],args[1])
+const[x,y]=transformRelativePoint(matrix,args[2],args[3])
+args[0]=x1
+args[1]=y1
+args[2]=x
+args[3]=y}if(command==="T"){cursor[0]=args[0]
+cursor[1]=args[1]
+const[x,y]=transformAbsolutePoint(matrix,args[0],args[1])
+args[0]=x
+args[1]=y}if(command==="t"){cursor[0]+=args[0]
+cursor[1]+=args[1]
+const[x,y]=transformRelativePoint(matrix,args[0],args[1])
+args[0]=x
+args[1]=y}if(command==="A"){transformArc(cursor,args,matrix)
+cursor[0]=args[5]
+cursor[1]=args[6]
+if(Math.abs(args[2])>80){const a=args[0]
+const rotation=args[2]
+args[0]=args[1]
+args[1]=a
+args[2]=rotation+(rotation>0?-90:90)}const[x,y]=transformAbsolutePoint(matrix,args[5],args[6])
+args[5]=x
+args[6]=y}if(command==="a"){transformArc([0,0],args,matrix)
+cursor[0]+=args[5]
+cursor[1]+=args[6]
+if(Math.abs(args[2])>80){const a=args[0]
+const rotation=args[2]
+args[0]=args[1]
+args[1]=a
+args[2]=rotation+(rotation>0?-90:90)}const[x,y]=transformRelativePoint(matrix,args[5],args[6])
+args[5]=x
+args[6]=y}if(command==="z"||command==="Z"){cursor[0]=start[0]
+cursor[1]=start[1]}pathItem.command=command
+pathItem.args=args}}
+const name$r="convertPathData"
+const description$r="optimizes path data: writes in shorter form, applies transformations"
+let roundData
+let precision
+let error
+let arcThreshold
+let arcTolerance
+const fn$r=(root,params)=>{const{applyTransforms:_applyTransforms=true,applyTransformsStroked:applyTransformsStroked=true,makeArcs:makeArcs={threshold:2.5,tolerance:0.5},straightCurves:straightCurves=true,convertToQ:convertToQ=true,lineShorthands:lineShorthands=true,convertToZ:convertToZ=true,curveSmoothShorthands:curveSmoothShorthands=true,floatPrecision:floatPrecision=3,transformPrecision:transformPrecision=5,smartArcRounding:smartArcRounding=true,removeUseless:removeUseless=true,collapseRepeated:collapseRepeated=true,utilizeAbsolute:utilizeAbsolute=true,leadingZero:leadingZero=true,negativeExtraSpace:negativeExtraSpace=true,noSpaceAfterFlags:noSpaceAfterFlags=false,forceAbsolutePath:forceAbsolutePath=false}=params
+const newParams={applyTransforms:_applyTransforms,applyTransformsStroked:applyTransformsStroked,makeArcs:makeArcs,straightCurves:straightCurves,convertToQ:convertToQ,lineShorthands:lineShorthands,convertToZ:convertToZ,curveSmoothShorthands:curveSmoothShorthands,floatPrecision:floatPrecision,transformPrecision:transformPrecision,smartArcRounding:smartArcRounding,removeUseless:removeUseless,collapseRepeated:collapseRepeated,utilizeAbsolute:utilizeAbsolute,leadingZero:leadingZero,negativeExtraSpace:negativeExtraSpace,noSpaceAfterFlags:noSpaceAfterFlags,forceAbsolutePath:forceAbsolutePath}
+_applyTransforms&&visit(root,applyTransforms(root,{transformPrecision:transformPrecision,applyTransformsStroked:applyTransformsStroked}))
+const stylesheet=collectStylesheet(root)
+return{element:{enter:node=>{if(pathElems.has(node.name)&&node.attributes.d!=null){const computedStyle=computeStyle(stylesheet,node)
+precision=floatPrecision
+error=precision!==false?+Math.pow(0.1,precision).toFixed(precision):1e-2
+roundData=precision&&precision>0&&precision<20?strongRound:round
+if(makeArcs){arcThreshold=makeArcs.threshold
+arcTolerance=makeArcs.tolerance}const hasMarkerMid=computedStyle["marker-mid"]!=null
+const maybeHasStroke=computedStyle.stroke&&(computedStyle.stroke.type==="dynamic"||computedStyle.stroke.value!=="none")
+const maybeHasLinecap=computedStyle["stroke-linecap"]&&(computedStyle["stroke-linecap"].type==="dynamic"||computedStyle["stroke-linecap"].value!=="butt")
+const isSafeToUseZ=!maybeHasStroke||computedStyle["stroke-linecap"]?.type==="static"&&computedStyle["stroke-linecap"].value==="round"&&computedStyle["stroke-linejoin"]?.type==="static"&&computedStyle["stroke-linejoin"].value==="round"
+const isSafeToRemove=(isFirstDraw,safeIfNotFirstDraw)=>{if(!maybeHasStroke)return true
+return isFirstDraw?!maybeHasLinecap:safeIfNotFirstDraw}
+let data=path2js(node)
+if(data.length){const includesVertices=data.some(item=>item.command!=="m"&&item.command!=="M")
+convertToRelative(data)
+data=filters(data,newParams,{isSafeToUseZ:isSafeToUseZ,isSafeToRemove:isSafeToRemove,hasMarkerMid:hasMarkerMid})
+utilizeAbsolute&&(data=convertToMixed(data,newParams))
+const hasMarker=node.attributes["marker-start"]!=null||node.attributes["marker-end"]!=null
+const isMarkersOnlyPath=hasMarker&&includesVertices&&data.every(item=>item.command==="m"||item.command==="M")
+isMarkersOnlyPath&&data.push({command:"z",args:[]})
+js2path(node,data,newParams)}}}}}}
+const convertToRelative=pathData=>{const start=[0,0]
+const cursor=[0,0]
+let prevCoords=[0,0]
+for(let i=0;i<pathData.length;i+=1){const pathItem=pathData[i]
+let{command:command,args:args}=pathItem
+if(command==="m"){cursor[0]+=args[0]
+cursor[1]+=args[1]
+start[0]=cursor[0]
+start[1]=cursor[1]}else if(command==="M"){i!==0&&(command="m")
+args[0]-=cursor[0]
+args[1]-=cursor[1]
+cursor[0]+=args[0]
+cursor[1]+=args[1]
+start[0]=cursor[0]
+start[1]=cursor[1]}else if(command==="l"){cursor[0]+=args[0]
+cursor[1]+=args[1]}else if(command==="L"){command="l"
+args[0]-=cursor[0]
+args[1]-=cursor[1]
+cursor[0]+=args[0]
+cursor[1]+=args[1]}else if(command==="h")cursor[0]+=args[0]
+else if(command==="H"){command="h"
+args[0]-=cursor[0]
+cursor[0]+=args[0]}else if(command==="v")cursor[1]+=args[0]
+else if(command==="V"){command="v"
+args[0]-=cursor[1]
+cursor[1]+=args[0]}else if(command==="c"){cursor[0]+=args[4]
+cursor[1]+=args[5]}else if(command==="C"){command="c"
+args[0]-=cursor[0]
+args[1]-=cursor[1]
+args[2]-=cursor[0]
+args[3]-=cursor[1]
+args[4]-=cursor[0]
+args[5]-=cursor[1]
+cursor[0]+=args[4]
+cursor[1]+=args[5]}else if(command==="s"){cursor[0]+=args[2]
+cursor[1]+=args[3]}else if(command==="S"){command="s"
+args[0]-=cursor[0]
+args[1]-=cursor[1]
+args[2]-=cursor[0]
+args[3]-=cursor[1]
+cursor[0]+=args[2]
+cursor[1]+=args[3]}else if(command==="q"){cursor[0]+=args[2]
+cursor[1]+=args[3]}else if(command==="Q"){command="q"
+args[0]-=cursor[0]
+args[1]-=cursor[1]
+args[2]-=cursor[0]
+args[3]-=cursor[1]
+cursor[0]+=args[2]
+cursor[1]+=args[3]}else if(command==="t"){cursor[0]+=args[0]
+cursor[1]+=args[1]}else if(command==="T"){command="t"
+args[0]-=cursor[0]
+args[1]-=cursor[1]
+cursor[0]+=args[0]
+cursor[1]+=args[1]}else if(command==="a"){cursor[0]+=args[5]
+cursor[1]+=args[6]}else if(command==="A"){command="a"
+args[5]-=cursor[0]
+args[6]-=cursor[1]
+cursor[0]+=args[5]
+cursor[1]+=args[6]}else if(command==="Z"||command==="z"){cursor[0]=start[0]
+cursor[1]=start[1]}pathItem.command=command
+pathItem.args=args
+pathItem.base=prevCoords
+pathItem.coords=[cursor[0],cursor[1]]
+prevCoords=pathItem.coords}return pathData}
+function filters(path,params,{isSafeToUseZ:isSafeToUseZ,isSafeToRemove:isSafeToRemove,hasMarkerMid:hasMarkerMid}){const stringify=data2Path.bind(null,params)
+const relSubpoint=[0,0]
+const pathBase=[0,0]
+let prev={}
+let prevQControlPoint
+path=path.filter(function(item,index,path){const qControlPoint=prevQControlPoint
+let command=item.command
+let data=item.args
+let next=path[index+1]
+if(command!=="Z"&&command!=="z"){let sdata=data
+let circle
+if(command==="s"){sdata=[0,0].concat(data)
+const pdata=prev.args
+const n=pdata.length
+sdata[0]=pdata[n-2]-pdata[n-4]
+sdata[1]=pdata[n-1]-pdata[n-3]}if(params.makeArcs&&(command=="c"||command=="s")&&isConvex(sdata)&&(circle=findCircle(sdata))){const r=roundData([circle.radius])[0]
+let angle=findArcAngle(sdata,circle)
+const sweep=sdata[5]*sdata[0]-sdata[4]*sdata[1]>0?1:0
+let arc={command:"a",args:[r,r,0,0,sweep,sdata[4],sdata[5]],coords:item.coords.slice(),base:item.base}
+const output=[arc]
+const relCenter=[circle.center[0]-sdata[4],circle.center[1]-sdata[5]]
+const relCircle={center:relCenter,radius:circle.radius}
+const arcCurves=[item]
+let hasPrev=0
+let suffix=""
+let nextLonghand
+if(prev.command=="c"&&isConvex(prev.args)&&isArcPrev(prev.args,circle)||prev.command=="a"&&prev.sdata&&isArcPrev(prev.sdata,circle)){arcCurves.unshift(prev)
+arc.base=prev.base
+arc.args[5]=arc.coords[0]-arc.base[0]
+arc.args[6]=arc.coords[1]-arc.base[1]
+const prevData=prev.command=="a"?prev.sdata:prev.args
+const prevAngle=findArcAngle(prevData,{center:[prevData[4]+circle.center[0],prevData[5]+circle.center[1]],radius:circle.radius})
+angle+=prevAngle
+angle>Math.PI&&(arc.args[3]=1)
+hasPrev=1}for(var j=index;(next=path[++j])&&(next.command==="c"||next.command==="s");){let nextData=next.args
+if(next.command=="s"){nextLonghand=makeLonghand({command:"s",args:next.args.slice()},path[j-1].args)
+nextData=nextLonghand.args
+nextLonghand.args=nextData.slice(0,2)
+suffix=stringify([nextLonghand])}if(!isConvex(nextData)||!isArc(nextData,relCircle))break
+angle+=findArcAngle(nextData,relCircle)
+if(angle-2*Math.PI>1e-3)break
+angle>Math.PI&&(arc.args[3]=1)
+arcCurves.push(next)
+if(!(2*Math.PI-angle>1e-3)){arc.args[5]=2*(relCircle.center[0]-nextData[4])
+arc.args[6]=2*(relCircle.center[1]-nextData[5])
+arc.coords=[arc.base[0]+arc.args[5],arc.base[1]+arc.args[6]]
+arc={command:"a",args:[r,r,0,0,sweep,next.coords[0]-arc.coords[0],next.coords[1]-arc.coords[1]],coords:next.coords,base:arc.coords}
+output.push(arc)
+j++
+break}arc.coords=next.coords
+arc.args[5]=arc.coords[0]-arc.base[0]
+arc.args[6]=arc.coords[1]-arc.base[1]
+relCenter[0]-=nextData[4]
+relCenter[1]-=nextData[5]}if((stringify(output)+suffix).length<stringify(arcCurves).length){path[j]&&path[j].command=="s"&&makeLonghand(path[j],path[j-1].args)
+if(hasPrev){const prevArc=output.shift()
+roundData(prevArc.args)
+relSubpoint[0]+=prevArc.args[5]-prev.args[prev.args.length-2]
+relSubpoint[1]+=prevArc.args[6]-prev.args[prev.args.length-1]
+prev.command="a"
+prev.args=prevArc.args
+item.base=prev.coords=prevArc.coords}arc=output.shift()
+arcCurves.length==1?item.sdata=sdata.slice():arcCurves.length-1-hasPrev>0&&path.splice(index+1,arcCurves.length-1-hasPrev,...output)
+if(!arc)return false
+command="a"
+data=arc.args
+item.coords=arc.coords}}if(precision!==false){if(command==="m"||command==="l"||command==="t"||command==="q"||command==="s"||command==="c")for(let i=data.length;i--;)data[i]+=item.base[i%2]-relSubpoint[i%2]
+else if(command=="h")data[0]+=item.base[0]-relSubpoint[0]
+else if(command=="v")data[0]+=item.base[1]-relSubpoint[1]
+else if(command=="a"){data[5]+=item.base[0]-relSubpoint[0]
+data[6]+=item.base[1]-relSubpoint[1]}roundData(data)
+if(command=="h")relSubpoint[0]+=data[0]
+else if(command=="v")relSubpoint[1]+=data[0]
+else{relSubpoint[0]+=data[data.length-2]
+relSubpoint[1]+=data[data.length-1]}roundData(relSubpoint)
+if(command==="M"||command==="m"){pathBase[0]=relSubpoint[0]
+pathBase[1]=relSubpoint[1]}}const sagitta=command==="a"?calculateSagitta(data):void 0
+if(params.smartArcRounding&&sagitta!==void 0&&precision)for(let precisionNew=precision;precisionNew>=0;precisionNew--){const radius=toFixed(data[0],precisionNew)
+const sagittaNew=calculateSagitta([radius,radius,...data.slice(2)])
+if(!(Math.abs(sagitta-sagittaNew)<error))break
+data[0]=radius
+data[1]=radius}if(params.straightCurves)if(command==="c"&&isCurveStraightLine(data)||command==="s"&&isCurveStraightLine(sdata)){next&&next.command=="s"&&makeLonghand(next,data)
+command="l"
+data=data.slice(-2)}else if(command==="q"&&isCurveStraightLine(data)||command==="t"&&prev.command!=="q"&&prev.command!=="t"){command=="q"&&next&&next.command=="t"&&makeLonghand(next,data)
+if(command=="t"&&next&&next.command=="t"){next.command="q"
+next.args.unshift(2*item.coords[0]-item.base[0]-item.coords[0],2*item.coords[1]-item.base[1]-item.coords[1])}command="l"
+data=data.slice(-2)}else if(command==="a"&&(data[0]===0||data[1]===0||sagitta!==void 0&&sagitta<error)){command="l"
+data=data.slice(-2)}if(params.convertToQ&&command=="c"){const x1=0.75*(item.base[0]+data[0])-0.25*item.base[0]
+const x2=0.75*(item.base[0]+data[2])-0.25*(item.base[0]+data[4])
+if(Math.abs(x1-x2)<error*2){const y1=0.75*(item.base[1]+data[1])-0.25*item.base[1]
+const y2=0.75*(item.base[1]+data[3])-0.25*(item.base[1]+data[5])
+if(Math.abs(y1-y2)<error*2){const newData=data.slice()
+newData.splice(0,4,x1+x2-item.base[0],y1+y2-item.base[1])
+roundData(newData)
+const originalLength=cleanupOutData(data,params).length
+const newLength=cleanupOutData(newData,params).length
+if(newLength<originalLength){command="q"
+data=newData
+next&&next.command=="s"&&makeLonghand(next,data)}}}}if(params.lineShorthands&&command==="l")if(data[1]===0){command="h"
+data.pop()}else if(data[0]===0){command="v"
+data.shift()}if(params.collapseRepeated&&hasMarkerMid===false&&(command==="m"||command==="h"||command==="v")&&prev.command&&command==prev.command.toLowerCase()&&(command!="h"&&command!="v"||prev.args[0]>=0==data[0]>=0)){prev.args[0]+=data[0]
+command!="h"&&command!="v"&&(prev.args[1]+=data[1])
+prev.coords=item.coords
+path[index]=prev
+return false}if(params.curveSmoothShorthands&&prev.command)if(command==="c"){if(prev.command==="c"&&Math.abs(data[0]- -(prev.args[2]-prev.args[4]))<error&&Math.abs(data[1]- -(prev.args[3]-prev.args[5]))<error){command="s"
+data=data.slice(2)}else if(prev.command==="s"&&Math.abs(data[0]- -(prev.args[0]-prev.args[2]))<error&&Math.abs(data[1]- -(prev.args[1]-prev.args[3]))<error){command="s"
+data=data.slice(2)}else if(prev.command!=="c"&&prev.command!=="s"&&Math.abs(data[0])<error&&Math.abs(data[1])<error){command="s"
+data=data.slice(2)}}else if(command==="q")if(prev.command==="q"&&Math.abs(data[0]-(prev.args[2]-prev.args[0]))<error&&Math.abs(data[1]-(prev.args[3]-prev.args[1]))<error){command="t"
+data=data.slice(2)}else if(prev.command==="t"){const predictedControlPoint=reflectPoint(qControlPoint,item.base)
+const realControlPoint=[data[0]+item.base[0],data[1]+item.base[1]]
+if(Math.abs(predictedControlPoint[0]-realControlPoint[0])<error&&Math.abs(predictedControlPoint[1]-realControlPoint[1])<error){command="t"
+data=data.slice(2)}}if(params.removeUseless&&isSafeToRemove(prev.command=="m"||prev.command=="M",true)){if((command==="l"||command==="h"||command==="v"||command==="q"||command==="t"||command==="c"||command==="s")&&data.every(function(i){return i===0})){path[index]=prev
+return false}if(command==="a"&&data[5]===0&&data[6]===0){path[index]=prev
+return false}}if(params.convertToZ&&(isSafeToUseZ||next?.command==="Z"||next?.command==="z")&&(command==="l"||command==="h"||command==="v")&&Math.abs(pathBase[0]-item.coords[0])<error&&Math.abs(pathBase[1]-item.coords[1])<error){command="z"
+data=[]}item.command=command
+item.args=data}else{relSubpoint[0]=pathBase[0]
+relSubpoint[1]=pathBase[1]
+if(prev.command==="Z"||prev.command==="z")return false}if((command==="Z"||command==="z")&&params.removeUseless&&isSafeToRemove(prev.command=="m"||prev.command=="M",isSafeToUseZ)&&Math.abs(item.base[0]-item.coords[0])<error/10&&Math.abs(item.base[1]-item.coords[1])<error/10)return false
+prevQControlPoint=command==="q"?[data[0]+item.base[0],data[1]+item.base[1]]:command==="t"?qControlPoint?reflectPoint(qControlPoint,item.base):item.coords:void 0
+prev=item
+return true})
+return path}function convertToMixed(path,params){let prev=path[0]
+path=path.filter(function(item,index){if(index==0)return true
+if(item.command==="Z"||item.command==="z"){prev=item
+return true}const command=item.command
+const data=item.args
+const adata=data.slice()
+const rdata=data.slice()
+if(command==="m"||command==="l"||command==="t"||command==="q"||command==="s"||command==="c")for(let i=adata.length;i--;)adata[i]+=item.base[i%2]
+else if(command=="h")adata[0]+=item.base[0]
+else if(command=="v")adata[0]+=item.base[1]
+else if(command=="a"){adata[5]+=item.base[0]
+adata[6]+=item.base[1]}roundData(adata)
+roundData(rdata)
+const absoluteDataStr=cleanupOutData(adata,params)
+const relativeDataStr=cleanupOutData(rdata,params)
+if(params.forceAbsolutePath||absoluteDataStr.length<relativeDataStr.length&&!(params.negativeExtraSpace&&command==prev.command&&prev.command.charCodeAt(0)>96&&absoluteDataStr.length==relativeDataStr.length-1&&(data[0]<0||Math.floor(data[0])===0&&!Number.isInteger(data[0])&&prev.args[prev.args.length-1]%1))){item.command=command.toUpperCase()
+item.args=adata}prev=item
+return true})
+return path}function isConvex(data){const center=getIntersection([0,0,data[2],data[3],data[0],data[1],data[4],data[5]])
+return center!=null&&data[2]<center[0]==center[0]<0&&data[3]<center[1]==center[1]<0&&data[4]<center[0]==center[0]<data[0]&&data[5]<center[1]==center[1]<data[1]}function getIntersection(coords){const a1=coords[1]-coords[3]
+const b1=coords[2]-coords[0]
+const c1=coords[0]*coords[3]-coords[2]*coords[1]
+const a2=coords[5]-coords[7]
+const b2=coords[6]-coords[4]
+const c2=coords[4]*coords[7]-coords[5]*coords[6]
+const denom=a1*b2-a2*b1
+if(!denom)return
+const cross=[(b1*c2-b2*c1)/denom,(a1*c2-a2*c1)/-denom]
+if(!isNaN(cross[0])&&!isNaN(cross[1])&&isFinite(cross[0])&&isFinite(cross[1]))return cross}function strongRound(data){const precisionNum=precision||0
+for(let i=data.length;i-- >0;){const fixed=toFixed(data[i],precisionNum)
+if(fixed!==data[i]){const rounded=toFixed(data[i],precisionNum-1)
+data[i]=toFixed(Math.abs(rounded-data[i]),precisionNum+1)>=error?fixed:rounded}}return data}function round(data){for(let i=data.length;i-- >0;)data[i]=Math.round(data[i])
+return data}function isCurveStraightLine(data){let i=data.length-2
+const a=-data[i+1]
+const b=data[i]
+const d=1/(a*a+b*b)
+if(i<=1||!isFinite(d))return false
+while((i-=2)>=0)if(Math.sqrt(Math.pow(a*data[i]+b*data[i+1],2)*d)>error)return false
+return true}function calculateSagitta(data){if(data[3]===1)return
+const[rx,ry]=data
+if(Math.abs(rx-ry)>error)return
+const chord=Math.hypot(data[5],data[6])
+if(chord>rx*2)return
+return rx-Math.sqrt(rx**2-0.25*chord**2)}function makeLonghand(item,data){switch(item.command){case"s":item.command="c"
+break
+case"t":item.command="q"
+break}item.args.unshift(data[data.length-2]-data[data.length-4],data[data.length-1]-data[data.length-3])
+return item}function getDistance(point1,point2){return Math.hypot(point1[0]-point2[0],point1[1]-point2[1])}function reflectPoint(controlPoint,base){return[2*base[0]-controlPoint[0],2*base[1]-controlPoint[1]]}function getCubicBezierPoint(curve,t){const sqrT=t*t
+const cubT=sqrT*t
+const mt=1-t
+const sqrMt=mt*mt
+return[3*sqrMt*t*curve[0]+3*mt*sqrT*curve[2]+cubT*curve[4],3*sqrMt*t*curve[1]+3*mt*sqrT*curve[3]+cubT*curve[5]]}function findCircle(curve){const midPoint=getCubicBezierPoint(curve,.5)
+const m1=[midPoint[0]/2,midPoint[1]/2]
+const m2=[(midPoint[0]+curve[4])/2,(midPoint[1]+curve[5])/2]
+const center=getIntersection([m1[0],m1[1],m1[0]+m1[1],m1[1]-m1[0],m2[0],m2[1],m2[0]+(m2[1]-midPoint[1]),m2[1]-(m2[0]-midPoint[0])])
+const radius=center&&getDistance([0,0],center)
+const tolerance=Math.min(arcThreshold*error,arcTolerance*radius/100)
+if(center&&radius<1e15&&[1/4,3/4].every(function(point){return Math.abs(getDistance(getCubicBezierPoint(curve,point),center)-radius)<=tolerance}))return{center:center,radius:radius}}function isArc(curve,circle){const tolerance=Math.min(arcThreshold*error,arcTolerance*circle.radius/100)
+return[0,1/4,.5,3/4,1].every(function(point){return Math.abs(getDistance(getCubicBezierPoint(curve,point),circle.center)-circle.radius)<=tolerance})}function isArcPrev(curve,circle){return isArc(curve,{center:[circle.center[0]+curve[4],circle.center[1]+curve[5]],radius:circle.radius})}function findArcAngle(curve,relCircle){const x1=-relCircle.center[0]
+const y1=-relCircle.center[1]
+const x2=curve[4]-relCircle.center[0]
+const y2=curve[5]-relCircle.center[1]
+return Math.acos((x1*x2+y1*y2)/Math.sqrt((x1*x1+y1*y1)*(x2*x2+y2*y2)))}function data2Path(params,pathData){return pathData.reduce(function(pathString,item){let strData=""
+item.args&&(strData=cleanupOutData(roundData(item.args.slice()),params))
+return pathString+item.command+strData},"")}var convertPathData=Object.freeze({__proto__:null,description:description$r,fn:fn$r,name:name$r})
+const name$q="convertTransform"
+const description$q="collapses multiple transformations and optimizes it"
+const fn$q=(_root,params)=>{const{convertToShorts:convertToShorts=true,degPrecision:degPrecision,floatPrecision:floatPrecision=3,transformPrecision:transformPrecision=5,matrixToTransform:matrixToTransform=true,shortTranslate:shortTranslate=true,shortScale:shortScale=true,shortRotate:shortRotate=true,removeUseless:removeUseless=true,collapseIntoOne:collapseIntoOne=true,leadingZero:leadingZero=true,negativeExtraSpace:negativeExtraSpace=false}=params
+const newParams={convertToShorts:convertToShorts,degPrecision:degPrecision,floatPrecision:floatPrecision,transformPrecision:transformPrecision,matrixToTransform:matrixToTransform,shortTranslate:shortTranslate,shortScale:shortScale,shortRotate:shortRotate,removeUseless:removeUseless,collapseIntoOne:collapseIntoOne,leadingZero:leadingZero,negativeExtraSpace:negativeExtraSpace}
+return{element:{enter:node=>{node.attributes.transform!=null&&convertTransform(node,"transform",newParams)
+node.attributes.gradientTransform!=null&&convertTransform(node,"gradientTransform",newParams)
+node.attributes.patternTransform!=null&&convertTransform(node,"patternTransform",newParams)}}}}
+const convertTransform=(item,attrName,params)=>{let data=transform2js(item.attributes[attrName])
+params=definePrecision(data,params)
+params.collapseIntoOne&&data.length>1&&(data=[transformsMultiply(data)])
+params.convertToShorts?data=convertToShorts(data,params):data.forEach(item=>roundTransform(item,params))
+params.removeUseless&&(data=removeUseless(data))
+data.length?item.attributes[attrName]=js2transform(data,params):delete item.attributes[attrName]}
+const definePrecision=(data,{...newParams})=>{const matrixData=[]
+for(const item of data)item.name=="matrix"&&matrixData.push(...item.data.slice(0,4))
+let numberOfDigits=newParams.transformPrecision
+if(matrixData.length){newParams.transformPrecision=Math.min(newParams.transformPrecision,Math.max.apply(Math,matrixData.map(floatDigits))||newParams.transformPrecision)
+numberOfDigits=Math.max.apply(Math,matrixData.map(n=>n.toString().replace(/\D+/g,"").length))}newParams.degPrecision==null&&(newParams.degPrecision=Math.max(0,Math.min(newParams.floatPrecision,numberOfDigits-2)))
+return newParams}
+const floatDigits=n=>{const str=n.toString()
+return str.slice(str.indexOf(".")).length-1}
+const convertToShorts=(transforms,params)=>{for(let i=0;i<transforms.length;i++){let transform=transforms[i]
+if(params.matrixToTransform&&transform.name==="matrix"){const decomposed=matrixToTransform(transform,params)
+js2transform(decomposed,params).length<=js2transform([transform],params).length&&transforms.splice(i,1,...decomposed)
+transform=transforms[i]}roundTransform(transform,params)
+params.shortTranslate&&transform.name==="translate"&&transform.data.length===2&&!transform.data[1]&&transform.data.pop()
+params.shortScale&&transform.name==="scale"&&transform.data.length===2&&transform.data[0]===transform.data[1]&&transform.data.pop()
+if(params.shortRotate&&transforms[i-2]?.name==="translate"&&transforms[i-1].name==="rotate"&&transforms[i].name==="translate"&&transforms[i-2].data[0]===-transforms[i].data[0]&&transforms[i-2].data[1]===-transforms[i].data[1]){transforms.splice(i-2,3,{name:"rotate",data:[transforms[i-1].data[0],transforms[i-2].data[0],transforms[i-2].data[1]]})
+i-=2}}return transforms}
+const removeUseless=transforms=>transforms.filter(transform=>{if(["translate","rotate","skewX","skewY"].indexOf(transform.name)>-1&&(transform.data.length==1||transform.name=="rotate")&&!transform.data[0]||transform.name=="translate"&&!transform.data[0]&&!transform.data[1]||transform.name=="scale"&&transform.data[0]==1&&(transform.data.length<2||transform.data[1]==1)||transform.name=="matrix"&&transform.data[0]==1&&transform.data[3]==1&&!(transform.data[1]||transform.data[2]||transform.data[4]||transform.data[5]))return false
+return true})
+var convertTransform$1=Object.freeze({__proto__:null,description:description$q,fn:fn$q,name:name$q})
+const name$p="removeEmptyAttrs"
+const description$p="removes empty attributes"
+const fn$p=()=>({element:{enter:node=>{for(const[name,value]of Object.entries(node.attributes))value!==""||attrsGroups.conditionalProcessing.has(name)||delete node.attributes[name]}}})
+var removeEmptyAttrs=Object.freeze({__proto__:null,description:description$p,fn:fn$p,name:name$p})
+const name$o="removeEmptyContainers"
+const description$o="removes empty container elements"
+const fn$o=root=>{const stylesheet=collectStylesheet(root)
+const removedIds=new Set
+const usesById=new Map
+return{element:{enter:(node,parentNode)=>{if(node.name==="use")for(const[name,value]of Object.entries(node.attributes)){const ids=findReferences(name,value)
+for(const id of ids){let references=usesById.get(id)
+if(references===void 0){references=[]
+usesById.set(id,references)}references.push({node:node,parent:parentNode})}}},exit:(node,parentNode)=>{if(node.name==="svg"||!elemsGroups.container.has(node.name)||node.children.length!==0)return
+if(node.name==="pattern"&&Object.keys(node.attributes).length!==0)return
+if(node.name==="mask"&&node.attributes.id!=null)return
+if(parentNode.type==="element"&&parentNode.name==="switch")return
+if(node.name==="g"&&(node.attributes.filter!=null||computeStyle(stylesheet,node).filter))return
+detachNodeFromParent(node,parentNode)
+node.attributes.id&&removedIds.add(node.attributes.id)}},root:{exit:()=>{for(const id of removedIds){const uses=usesById.get(id)
+if(uses)for(const use of uses)detachNodeFromParent(use.node,use.parent)}}}}}
+var removeEmptyContainers=Object.freeze({__proto__:null,description:description$o,fn:fn$o,name:name$o})
+const name$n="mergePaths"
+const description$n="merges multiple paths in one if possible"
+function elementHasUrl(computedStyle,attName){const style=computedStyle[attName]
+if(style?.type==="static")return includesUrlReference(style.value)
+return false}const fn$n=(root,params)=>{const{force:force=false,floatPrecision:floatPrecision=3,noSpaceAfterFlags:noSpaceAfterFlags=false}=params
+const stylesheet=collectStylesheet(root)
+return{element:{enter:node=>{if(node.children.length<=1)return
+const elementsToRemove=new Set
+let prevChild=node.children[0]
+let prevPathData=null
+const updatePreviousPath=(child,pathData)=>{js2path(child,pathData,{floatPrecision:floatPrecision,noSpaceAfterFlags:noSpaceAfterFlags})
+prevPathData=null}
+for(let i=1;i<node.children.length;i++){const child=node.children[i]
+if(prevChild.type!=="element"||prevChild.name!=="path"||prevChild.children.length!==0||prevChild.attributes.d==null){prevPathData&&prevChild.type==="element"&&updatePreviousPath(prevChild,prevPathData)
+prevChild=child
+continue}if(child.type!=="element"||child.name!=="path"||child.children.length!==0||child.attributes.d==null){prevPathData&&updatePreviousPath(prevChild,prevPathData)
+prevChild=child
+continue}const computedStyle=computeStyle(stylesheet,child)
+if(computedStyle["marker-start"]||computedStyle["marker-mid"]||computedStyle["marker-end"]||computedStyle["clip-path"]||computedStyle["mask"]||computedStyle["mask-image"]||["fill","filter","stroke"].some(attName=>elementHasUrl(computedStyle,attName))){prevPathData&&updatePreviousPath(prevChild,prevPathData)
+prevChild=child
+continue}const childAttrs=Object.keys(child.attributes)
+if(childAttrs.length!==Object.keys(prevChild.attributes).length){prevPathData&&updatePreviousPath(prevChild,prevPathData)
+prevChild=child
+continue}const areAttrsEqual=childAttrs.some(attr=>attr!=="d"&&prevChild.type==="element"&&prevChild.attributes[attr]!==child.attributes[attr])
+if(areAttrsEqual){prevPathData&&updatePreviousPath(prevChild,prevPathData)
+prevChild=child
+continue}const hasPrevPath=prevPathData!=null
+const currentPathData=path2js(child)
+prevPathData=prevPathData??path2js(prevChild)
+if(force||!intersects(prevPathData,currentPathData)){prevPathData.push(...currentPathData)
+elementsToRemove.add(child)
+continue}hasPrevPath&&updatePreviousPath(prevChild,prevPathData)
+prevChild=child
+prevPathData=null}prevPathData&&prevChild.type==="element"&&updatePreviousPath(prevChild,prevPathData)
+node.children=node.children.filter(child=>!elementsToRemove.has(child))}}}}
+var mergePaths=Object.freeze({__proto__:null,description:description$n,fn:fn$n,name:name$n})
+const name$m="removeUnusedNS"
+const description$m="removes unused namespaces declaration"
+const fn$m=()=>{const unusedNamespaces=new Set
+return{element:{enter:(node,parentNode)=>{if(node.name==="svg"&&parentNode.type==="root")for(const name of Object.keys(node.attributes))if(name.startsWith("xmlns:")){const local=name.slice(6)
+unusedNamespaces.add(local)}if(unusedNamespaces.size!==0){if(node.name.includes(":")){const[ns]=node.name.split(":")
+unusedNamespaces.has(ns)&&unusedNamespaces.delete(ns)}for(const name of Object.keys(node.attributes))if(name.includes(":")){const[ns]=name.split(":")
+unusedNamespaces.delete(ns)}}},exit:(node,parentNode)=>{if(node.name==="svg"&&parentNode.type==="root")for(const name of unusedNamespaces)delete node.attributes[`xmlns:${name}`]}}}}
+var removeUnusedNS=Object.freeze({__proto__:null,description:description$m,fn:fn$m,name:name$m})
+const name$l="sortAttrs"
+const description$l="Sort element attributes for better compression"
+const fn$l=(_root,params)=>{const{order:order=["id","width","height","x","x1","x2","y","y1","y2","cx","cy","r","fill","stroke","marker","d","points"],xmlnsOrder:xmlnsOrder="front"}=params
+const getNsPriority=name=>{if(xmlnsOrder==="front"){if(name==="xmlns")return 3
+if(name.startsWith("xmlns:"))return 2}if(name.includes(":"))return 1
+return 0}
+const compareAttrs=([aName],[bName])=>{const aPriority=getNsPriority(aName)
+const bPriority=getNsPriority(bName)
+const priorityNs=bPriority-aPriority
+if(priorityNs!==0)return priorityNs
+const[aPart]=aName.split("-")
+const[bPart]=bName.split("-")
+if(aPart!==bPart){const aInOrderFlag=order.includes(aPart)?1:0
+const bInOrderFlag=order.includes(bPart)?1:0
+if(aInOrderFlag===1&&bInOrderFlag===1)return order.indexOf(aPart)-order.indexOf(bPart)
+const priorityOrder=bInOrderFlag-aInOrderFlag
+if(priorityOrder!==0)return priorityOrder}return aName<bName?-1:1}
+return{element:{enter:node=>{const attrs=Object.entries(node.attributes)
+attrs.sort(compareAttrs)
+const sortedAttributes={}
+for(const[name,value]of attrs)sortedAttributes[name]=value
+node.attributes=sortedAttributes}}}}
+var sortAttrs=Object.freeze({__proto__:null,description:description$l,fn:fn$l,name:name$l})
+const name$k="sortDefsChildren"
+const description$k="Sorts children of <defs> to improve compression"
+const fn$k=()=>({element:{enter:node=>{if(node.name==="defs"){const frequencies=new Map
+for(const child of node.children)if(child.type==="element"){const frequency=frequencies.get(child.name)
+frequency==null?frequencies.set(child.name,1):frequencies.set(child.name,frequency+1)}node.children.sort((a,b)=>{if(a.type!=="element"||b.type!=="element")return 0
+const aFrequency=frequencies.get(a.name)
+const bFrequency=frequencies.get(b.name)
+if(aFrequency!=null&&bFrequency!=null){const frequencyComparison=bFrequency-aFrequency
+if(frequencyComparison!==0)return frequencyComparison}const lengthComparison=b.name.length-a.name.length
+if(lengthComparison!==0)return lengthComparison
+if(a.name!==b.name)return a.name>b.name?-1:1
+return 0})}}}})
+var sortDefsChildren=Object.freeze({__proto__:null,description:description$k,fn:fn$k,name:name$k})
+const name$j="removeDesc"
+const description$j="removes <desc>"
+const standardDescs=/^(Created with|Created using)/
+const fn$j=(root,params)=>{const{removeAny:removeAny=false}=params
+return{element:{enter:(node,parentNode)=>{node.name==="desc"&&(removeAny||node.children.length===0||node.children[0].type==="text"&&standardDescs.test(node.children[0].value))&&detachNodeFromParent(node,parentNode)}}}}
+var removeDesc=Object.freeze({__proto__:null,description:description$j,fn:fn$j,name:name$j})
+const presetDefault=createPreset({name:"preset-default",plugins:[removeDoctype,removeXMLProcInst,removeComments,removeDeprecatedAttrs,removeMetadata,removeEditorsNSData,cleanupAttrs,mergeStyles,inlineStyles,minifyStyles,cleanupIds,removeUselessDefs,cleanupNumericValues,convertColors,removeUnknownsAndDefaults,removeNonInheritableGroupAttrs,removeUselessStrokeAndFill,cleanupEnableBackground,removeHiddenElems,removeEmptyText,convertShapeToPath,convertEllipseToCircle,moveElemsAttrsToGroup,moveGroupAttrsToElems,collapseGroups,convertPathData,convertTransform$1,removeEmptyAttrs,removeEmptyContainers,mergePaths,removeUnusedNS,sortAttrs,sortDefsChildren,removeDesc]})
+const name$i="addAttributesToSVGElement"
+const description$i="adds attributes to an outer <svg> element"
+const ENOCLS$1='Error in plugin "addAttributesToSVGElement": absent parameters.\nIt should have a list of "attributes" or one "attribute".\nConfig example:\n\nplugins: [\n  {\n    name: \'addAttributesToSVGElement\',\n    params: {\n      attribute: "mySvg"\n    }\n  }\n]\n\nplugins: [\n  {\n    name: \'addAttributesToSVGElement\',\n    params: {\n      attributes: ["mySvg", "size-big"]\n    }\n  }\n]\n\nplugins: [\n  {\n    name: \'addAttributesToSVGElement\',\n    params: {\n      attributes: [\n        {\n          focusable: false\n        },\n        {\n          \'data-image\': icon\n        }\n      ]\n    }\n  }\n]\n'
+const fn$i=(root,params)=>{if(!Array.isArray(params.attributes)&&!params.attribute){console.error(ENOCLS$1)
+return null}const attributes=params.attributes||[params.attribute]
+return{element:{enter:(node,parentNode)=>{if(node.name==="svg"&&parentNode.type==="root")for(const attribute of attributes){typeof attribute==="string"&&node.attributes[attribute]==null&&(node.attributes[attribute]=void 0)
+if(typeof attribute==="object")for(const key of Object.keys(attribute))node.attributes[key]==null&&(node.attributes[key]=attribute[key])}}}}}
+var addAttributesToSVGElement=Object.freeze({__proto__:null,description:description$i,fn:fn$i,name:name$i})
+const name$h="addClassesToSVGElement"
+const description$h="adds classnames to an outer <svg> element"
+const ENOCLS='Error in plugin "addClassesToSVGElement": absent parameters.\nIt should have a list of classes in "classNames" or one "className".\nConfig example:\n\nplugins: [\n  {\n    name: "addClassesToSVGElement",\n    params: {\n      className: "mySvg"\n    }\n  }\n]\n\nplugins: [\n  {\n    name: "addClassesToSVGElement",\n    params: {\n      classNames: ["mySvg", "size-big"]\n    }\n  }\n]\n'
+const fn$h=(root,params,info)=>{if(!(Array.isArray(params.classNames)&&params.classNames.length!==0)&&!params.className){console.error(ENOCLS)
+return null}const classNames=params.classNames||[params.className]
+return{element:{enter:(node,parentNode)=>{if(node.name==="svg"&&parentNode.type==="root"){const classList=new Set(node.attributes.class==null?null:node.attributes.class.split(" "))
+for(const className of classNames)if(className!=null){const classToAdd=typeof className==="string"?className:className(node,info)
+classList.add(classToAdd)}node.attributes.class=Array.from(classList).join(" ")}}}}}
+var addClassesToSVGElement=Object.freeze({__proto__:null,description:description$h,fn:fn$h,name:name$h})
+const name$g="cleanupListOfValues"
+const description$g="rounds list of values to the fixed precision"
+const regNumericValues=/^([-+]?\d*\.?\d+([eE][-+]?\d+)?)(px|pt|pc|mm|cm|m|in|ft|em|ex|%)?$/
+const regSeparator=/\s+,?\s*|,\s*/
+const absoluteLengths={cm:96/2.54,mm:96/25.4,in:96,pt:4/3,pc:16,px:1}
+const fn$g=(_root,params)=>{const{floatPrecision:floatPrecision=3,leadingZero:leadingZero=true,defaultPx:defaultPx=true,convertToPx:convertToPx=true}=params
+const roundValues=lists=>{const roundedList=[]
+for(const elem of lists.split(regSeparator)){const match=elem.match(regNumericValues)
+const matchNew=elem.match(/new/)
+if(match){let num=Number(Number(match[1]).toFixed(floatPrecision))
+const matchedUnit=match[3]||""
+let units=matchedUnit
+if(convertToPx&&units&&units in absoluteLengths){const pxNum=Number((absoluteLengths[units]*Number(match[1])).toFixed(floatPrecision))
+if(pxNum.toString().length<match[0].length){num=pxNum
+units="px"}}let str
+str=leadingZero?removeLeadingZero(num):num.toString()
+defaultPx&&units==="px"&&(units="")
+roundedList.push(str+units)}else matchNew?roundedList.push("new"):elem&&roundedList.push(elem)}return roundedList.join(" ")}
+return{element:{enter:node=>{node.attributes.points!=null&&(node.attributes.points=roundValues(node.attributes.points))
+node.attributes["enable-background"]!=null&&(node.attributes["enable-background"]=roundValues(node.attributes["enable-background"]))
+node.attributes.viewBox!=null&&(node.attributes.viewBox=roundValues(node.attributes.viewBox))
+node.attributes["stroke-dasharray"]!=null&&(node.attributes["stroke-dasharray"]=roundValues(node.attributes["stroke-dasharray"]))
+node.attributes.dx!=null&&(node.attributes.dx=roundValues(node.attributes.dx))
+node.attributes.dy!=null&&(node.attributes.dy=roundValues(node.attributes.dy))
+node.attributes.x!=null&&(node.attributes.x=roundValues(node.attributes.x))
+node.attributes.y!=null&&(node.attributes.y=roundValues(node.attributes.y))}}}}
+var cleanupListOfValues=Object.freeze({__proto__:null,description:description$g,fn:fn$g,name:name$g})
+const name$f="convertOneStopGradients"
+const description$f="converts one-stop (single color) gradients to a plain color"
+const fn$f=root=>{const stylesheet=collectStylesheet(root)
+const effectedDefs=new Set
+const allDefs=new Map
+const gradientsToDetach=new Map
+let xlinkHrefCount=0
+return{element:{enter:(node,parentNode)=>{node.attributes["xlink:href"]!=null&&xlinkHrefCount++
+if(node.name==="defs"){allDefs.set(node,parentNode)
+return}if(node.name!=="linearGradient"&&node.name!=="radialGradient")return
+const stops=node.children.filter(child=>child.type==="element"&&child.name==="stop")
+const href=node.attributes["xlink:href"]||node.attributes["href"]
+const effectiveNode=stops.length===0&&href!=null&&href.startsWith("#")?querySelector(root,href):node
+if(effectiveNode==null||effectiveNode.type!=="element"){gradientsToDetach.set(node,parentNode)
+return}const effectiveStops=effectiveNode.children.filter(child=>child.type==="element"&&child.name==="stop")
+if(effectiveStops.length!==1||effectiveStops[0].type!=="element")return
+parentNode.type==="element"&&parentNode.name==="defs"&&effectedDefs.add(parentNode)
+gradientsToDetach.set(node,parentNode)
+let color
+const style=computeStyle(stylesheet,effectiveStops[0])["stop-color"]
+style!=null&&style.type==="static"&&(color=style.value)
+const selectorVal=`url(#${node.attributes.id})`
+const selector=[...colorsProps].map(attr=>`[${attr}="${selectorVal}"]`).join(",")
+const elements=querySelectorAll(root,selector)
+for(const element of elements){if(element.type!=="element")continue
+for(const attr of colorsProps){if(element.attributes[attr]!==selectorVal)continue
+color!=null?element.attributes[attr]=color:delete element.attributes[attr]}}const styledElements=querySelectorAll(root,`[style*=${selectorVal}]`)
+for(const element of styledElements){if(element.type!=="element")continue
+element.attributes.style=element.attributes.style.replace(selectorVal,color||attrsGroupsDefaults.presentation["stop-color"])}},exit:node=>{if(node.name==="svg"){for(const[gradient,parent]of gradientsToDetach.entries()){gradient.attributes["xlink:href"]!=null&&xlinkHrefCount--
+detachNodeFromParent(gradient,parent)}xlinkHrefCount===0&&delete node.attributes["xmlns:xlink"]
+for(const[defs,parent]of allDefs.entries())effectedDefs.has(defs)&&defs.children.length===0&&detachNodeFromParent(defs,parent)}}}}}
+var convertOneStopGradients=Object.freeze({__proto__:null,description:description$f,fn:fn$f,name:name$f})
+const name$e="convertStyleToAttrs"
+const description$e="converts style to attributes"
+const g=(...args)=>"(?:"+args.join("|")+")"
+const stylingProps=attrsGroups.presentation
+const rEscape="\\\\(?:[0-9a-f]{1,6}\\s?|\\r\\n|.)"
+const rAttr="\\s*("+g("[^:;\\\\]",rEscape)+"*?)\\s*"
+const rSingleQuotes="'(?:[^'\\n\\r\\\\]|"+rEscape+")*?(?:'|$)"
+const rQuotes='"(?:[^"\\n\\r\\\\]|'+rEscape+')*?(?:"|$)'
+const rQuotedString=new RegExp("^"+g(rSingleQuotes,rQuotes)+"$")
+const rParenthesis="\\("+g("[^'\"()\\\\]+",rEscape,rSingleQuotes,rQuotes)+"*?\\)"
+const rValue="\\s*("+g("[^!'\"();\\\\]+?",rEscape,rSingleQuotes,rQuotes,rParenthesis,"[^;]*?")+"*?)"
+const rDeclEnd="\\s*(?:;\\s*|$)"
+const rImportant="(\\s*!important(?![-(\\w]))?"
+const regDeclarationBlock=new RegExp(rAttr+":"+rValue+rImportant+rDeclEnd,"ig")
+const regStripComments=new RegExp(g(rEscape,rSingleQuotes,rQuotes,"/\\*[^]*?\\*/"),"ig")
+const fn$e=(_root,params)=>{const{keepImportant:keepImportant=false}=params
+return{element:{enter:node=>{if(node.attributes.style!=null){let styles=[]
+const newAttributes={}
+const styleValue=node.attributes.style.replace(regStripComments,match=>match[0]=="/"?"":match[0]=="\\"&&/[-g-z]/i.test(match[1])?match[1]:match)
+regDeclarationBlock.lastIndex=0
+for(var rule;rule=regDeclarationBlock.exec(styleValue);)keepImportant&&rule[3]||styles.push([rule[1],rule[2]])
+if(styles.length){styles=styles.filter(function(style){if(style[0]){const prop=style[0].toLowerCase()
+let val=style[1]
+rQuotedString.test(val)&&(val=val.slice(1,-1))
+if(stylingProps.has(prop)){newAttributes[prop]=val
+return false}}return true})
+Object.assign(node.attributes,newAttributes)
+styles.length?node.attributes.style=styles.map(declaration=>declaration.join(":")).join(";"):delete node.attributes.style}}}}}}
+var convertStyleToAttrs=Object.freeze({__proto__:null,description:description$e,fn:fn$e,name:name$e})
+const name$d="prefixIds"
+const description$d="prefix IDs"
+const getBasename=path=>{const matched=/[/\\]?([^/\\]+)$/.exec(path)
+if(matched)return matched[1]
+return""}
+const escapeIdentifierName=str=>str.replace(/[. ]/g,"_")
+const unquote=string=>{if(string.startsWith('"')&&string.endsWith('"')||string.startsWith("'")&&string.endsWith("'"))return string.slice(1,-1)
+return string}
+const prefixId=(prefixGenerator,body)=>{const prefix=prefixGenerator(body)
+if(body.startsWith(prefix))return body
+return prefix+body}
+const prefixReference=(prefixGenerator,reference)=>{if(reference.startsWith("#"))return"#"+prefixId(prefixGenerator,reference.slice(1))
+return null}
+const generatePrefix=(body,node,info,prefixGenerator,delim,history)=>{if(typeof prefixGenerator==="function"){let prefix=history.get(body)
+if(prefix!=null)return prefix
+prefix=prefixGenerator(node,info)+delim
+history.set(body,prefix)
+return prefix}if(typeof prefixGenerator==="string")return prefixGenerator+delim
+if(prefixGenerator===false)return""
+if(info.path!=null&&info.path.length>0)return escapeIdentifierName(getBasename(info.path))+delim
+return"prefix"+delim}
+const fn$d=(_root,params,info)=>{const{delim:delim="__",prefix:prefix,prefixIds:prefixIds=true,prefixClassNames:prefixClassNames=true}=params
+const prefixMap=new Map
+return{element:{enter:node=>{const prefixGenerator=id=>generatePrefix(id,node,info,prefix,delim,prefixMap)
+if(node.name==="style"){if(node.children.length===0)return
+for(const child of node.children){if(child.type!=="text"&&child.type!=="cdata")continue
+const cssText=child.value
+let cssAst
+try{cssAst=parse$I(cssText,{parseValue:true,parseCustomProperty:false})}catch{return}walk$3(cssAst,node=>{if(prefixIds&&node.type==="IdSelector"||prefixClassNames&&node.type==="ClassSelector"){node.name=prefixId(prefixGenerator,node.name)
+return}if(node.type==="Url"&&node.value.length>0){const prefixed=prefixReference(prefixGenerator,unquote(node.value))
+prefixed!=null&&(node.value=prefixed)}})
+child.value=generate$I(cssAst)}}prefixIds&&node.attributes.id!=null&&node.attributes.id.length!==0&&(node.attributes.id=prefixId(prefixGenerator,node.attributes.id))
+prefixClassNames&&node.attributes.class!=null&&node.attributes.class.length!==0&&(node.attributes.class=node.attributes.class.split(/\s+/).map(name=>prefixId(prefixGenerator,name)).join(" "))
+for(const name of["href","xlink:href"])if(node.attributes[name]!=null&&node.attributes[name].length!==0){const prefixed=prefixReference(prefixGenerator,node.attributes[name])
+prefixed!=null&&(node.attributes[name]=prefixed)}for(const name of referencesProps)node.attributes[name]!=null&&node.attributes[name].length!==0&&(node.attributes[name]=node.attributes[name].replace(/\burl\((["'])?(#.+?)\1\)/gi,(match,_,url)=>{const prefixed=prefixReference(prefixGenerator,url)
+if(prefixed==null)return match
+return`url(${prefixed})`}))
+for(const name of["begin","end"])if(node.attributes[name]!=null&&node.attributes[name].length!==0){const parts=node.attributes[name].split(/\s*;\s+/).map(val=>{if(val.endsWith(".end")||val.endsWith(".start")){const[id,postfix]=val.split(".")
+return`${prefixId(prefixGenerator,id)}.${postfix}`}return val})
+node.attributes[name]=parts.join("; ")}}}}}
+var prefixIds=Object.freeze({__proto__:null,description:description$d,fn:fn$d,name:name$d})
+const name$c="removeAttributesBySelector"
+const description$c="removes attributes of elements that match a css selector"
+const ENOATTRS$1='Warning: The plugin "removeAttributesBySelector" is missing parameters.\nIt should have a list of "selectors", or one "selector" and one "attributes".\nWithout either, the plugin is a noop.'
+const fn$c=(root,params)=>{if(!Array.isArray(params.selectors)&&(!params.selector||!params.attributes)){console.warn(ENOATTRS$1)
+return null}const selectors=Array.isArray(params.selectors)?params.selectors:[params]
+for(const{selector:selector,attributes:attributes}of selectors){const nodes=querySelectorAll(root,selector)
+for(const node of nodes)if(node.type==="element")if(Array.isArray(attributes))for(const name of attributes)delete node.attributes[name]
+else delete node.attributes[attributes]}return{}}
+var removeAttributesBySelector=Object.freeze({__proto__:null,description:description$c,fn:fn$c,name:name$c})
+const name$b="removeAttrs"
+const description$b="removes specified attributes"
+const DEFAULT_SEPARATOR=":"
+const ENOATTRS='Warning: The plugin "removeAttrs" requires the "attrs" parameter.\nIt should have a pattern to remove, otherwise the plugin is a noop.\nConfig example:\n\nplugins: [\n  {\n    name: "removeAttrs",\n    params: {\n      attrs: "(fill|stroke)"\n    }\n  }\n]\n'
+const fn$b=(root,params)=>{if(typeof params.attrs=="undefined"){console.warn(ENOATTRS)
+return null}const elemSeparator=typeof params.elemSeparator=="string"?params.elemSeparator:DEFAULT_SEPARATOR
+const preserveCurrentColor=typeof params.preserveCurrentColor=="boolean"&&params.preserveCurrentColor
+const attrs=Array.isArray(params.attrs)?params.attrs:[params.attrs]
+return{element:{enter:node=>{for(let pattern of attrs){pattern.includes(elemSeparator)?pattern.split(elemSeparator).length<3&&(pattern=[pattern,".*"].join(elemSeparator)):pattern=[".*",pattern,".*"].join(elemSeparator)
+const list=pattern.split(elemSeparator).map(value=>{value==="*"&&(value=".*")
+return new RegExp(["^",value,"$"].join(""),"i")})
+if(list[0].test(node.name))for(const[name,value]of Object.entries(node.attributes)){const isCurrentColor=value.toLowerCase()==="currentcolor"
+const isFillCurrentColor=preserveCurrentColor&&name=="fill"&&isCurrentColor
+const isStrokeCurrentColor=preserveCurrentColor&&name=="stroke"&&isCurrentColor
+!isFillCurrentColor&&!isStrokeCurrentColor&&list[1].test(name)&&list[2].test(value)&&delete node.attributes[name]}}}}}}
+var removeAttrs=Object.freeze({__proto__:null,description:description$b,fn:fn$b,name:name$b})
+const name$a="removeDimensions"
+const description$a="removes width and height in presence of viewBox (opposite to removeViewBox)"
+const fn$a=()=>({element:{enter:node=>{if(node.name==="svg")if(node.attributes.viewBox!=null){delete node.attributes.width
+delete node.attributes.height}else if(node.attributes.width!=null&&node.attributes.height!=null&&Number.isNaN(Number(node.attributes.width))===false&&Number.isNaN(Number(node.attributes.height))===false){const width=Number(node.attributes.width)
+const height=Number(node.attributes.height)
+node.attributes.viewBox=`0 0 ${width} ${height}`
+delete node.attributes.width
+delete node.attributes.height}}}})
+var removeDimensions=Object.freeze({__proto__:null,description:description$a,fn:fn$a,name:name$a})
+const name$9="removeElementsByAttr"
+const description$9="removes arbitrary elements by ID or className"
+const fn$9=(root,params)=>{const ids=params.id==null?[]:Array.isArray(params.id)?params.id:[params.id]
+const classes=params.class==null?[]:Array.isArray(params.class)?params.class:[params.class]
+return{element:{enter:(node,parentNode)=>{node.attributes.id!=null&&ids.length!==0&&ids.includes(node.attributes.id)&&detachNodeFromParent(node,parentNode)
+if(node.attributes.class&&classes.length!==0){const classList=node.attributes.class.split(" ")
+for(const item of classes)if(classList.includes(item)){detachNodeFromParent(node,parentNode)
+break}}}}}}
+var removeElementsByAttr=Object.freeze({__proto__:null,description:description$9,fn:fn$9,name:name$9})
+const name$8="removeOffCanvasPaths"
+const description$8="removes elements that are drawn outside of the viewBox"
+const fn$8=()=>{let viewBoxData=null
+return{element:{enter:(node,parentNode)=>{if(node.name==="svg"&&parentNode.type==="root"){let viewBox=""
+node.attributes.viewBox!=null?viewBox=node.attributes.viewBox:node.attributes.height!=null&&node.attributes.width!=null&&(viewBox=`0 0 ${node.attributes.width} ${node.attributes.height}`)
+viewBox=viewBox.replace(/[,+]|px/g," ").replace(/\s+/g," ").replace(/^\s*|\s*$/g,"")
+const m=/^(-?\d*\.?\d+) (-?\d*\.?\d+) (\d*\.?\d+) (\d*\.?\d+)$/.exec(viewBox)
+if(m==null)return
+const left=Number.parseFloat(m[1])
+const top=Number.parseFloat(m[2])
+const width=Number.parseFloat(m[3])
+const height=Number.parseFloat(m[4])
+viewBoxData={left:left,top:top,right:left+width,bottom:top+height,width:width,height:height}}if(node.attributes.transform!=null)return visitSkip
+if(node.name==="path"&&node.attributes.d!=null&&viewBoxData!=null){const pathData=parsePathData(node.attributes.d)
+let visible=false
+for(const pathDataItem of pathData)if(pathDataItem.command==="M"){const[x,y]=pathDataItem.args
+x>=viewBoxData.left&&x<=viewBoxData.right&&y>=viewBoxData.top&&y<=viewBoxData.bottom&&(visible=true)}if(visible)return
+pathData.length===2&&pathData.push({command:"z",args:[]})
+const{left:left,top:top,width:width,height:height}=viewBoxData
+const viewBoxPathData=[{command:"M",args:[left,top]},{command:"h",args:[width]},{command:"v",args:[height]},{command:"H",args:[left]},{command:"z",args:[]}]
+intersects(viewBoxPathData,pathData)===false&&detachNodeFromParent(node,parentNode)}}}}}
+var removeOffCanvasPaths=Object.freeze({__proto__:null,description:description$8,fn:fn$8,name:name$8})
+const name$7="removeRasterImages"
+const description$7="removes raster images"
+const fn$7=()=>({element:{enter:(node,parentNode)=>{node.name==="image"&&node.attributes["xlink:href"]!=null&&/(\.|image\/)(jpe?g|png|gif)/.test(node.attributes["xlink:href"])&&detachNodeFromParent(node,parentNode)}}})
+var removeRasterImages=Object.freeze({__proto__:null,description:description$7,fn:fn$7,name:name$7})
+const name$6="removeScripts"
+const description$6="removes scripts"
+const eventAttrs=[...attrsGroups.animationEvent,...attrsGroups.documentEvent,...attrsGroups.documentElementEvent,...attrsGroups.globalEvent,...attrsGroups.graphicalEvent]
+const SVG_NAMESPACE="http://www.w3.org/2000/svg"
+const FOREIGN_OBJECT_NAMESPACES=[SVG_NAMESPACE]
+const ANCHOR_NAMESPACES=[SVG_NAMESPACE]
+const SCRIPT_NAMESPACES=[SVG_NAMESPACE,"http://www.w3.org/1999/xhtml"]
+const HTML_URL_ATTRS=new Set(["action","data","formaction","href","src"])
+function isNamespaceAwareElem(elem,targetElem,prefixes,targetNamespaces){if(elem===targetElem)return true
+if(elem.includes(":")){const[prefix,effectiveTag]=elem.split(":",2)
+if(targetElem===effectiveTag){const namespaces=prefixes.get(prefix)
+const namespace=namespaces[namespaces.length-1]
+return targetNamespaces.includes(namespace)}}return false}const fn$6=()=>{const prefixes=new Map
+let foreignObjectDepth=0
+return{element:{enter:(node,parentNode)=>{for(const[k,v]of Object.entries(node.attributes)){if(!k.startsWith("xmlns:"))continue
+const prefix=k.slice(6)
+prefixes.has(prefix)?prefixes.get(prefix).push(v):prefixes.set(prefix,[v])}isNamespaceAwareElem(node.name,"foreignObject",prefixes,FOREIGN_OBJECT_NAMESPACES)&&(foreignObjectDepth+=1)
+if(isNamespaceAwareElem(node.name,"script",prefixes,SCRIPT_NAMESPACES)){detachNodeFromParent(node,parentNode)
+return}for(const[attr,value]of Object.entries(node.attributes)){const localAttr=attr.slice(attr.lastIndexOf(":")+1).toLowerCase()
+const isEventAttr=eventAttrs.includes(attr)||foreignObjectDepth>0&&localAttr.startsWith("on")
+const isEmbeddedDocumentAttr=foreignObjectDepth>0&&localAttr==="srcdoc"
+const isExecutableHtmlUrl=foreignObjectDepth>0&&HTML_URL_ATTRS.has(localAttr)&&isExecutableUrl(value);(isEventAttr||isEmbeddedDocumentAttr||isExecutableHtmlUrl)&&delete node.attributes[attr]}},exit:(node,parentNode)=>{const isForeignObject=isNamespaceAwareElem(node.name,"foreignObject",prefixes,FOREIGN_OBJECT_NAMESPACES)
+const isAnchor=isNamespaceAwareElem(node.name,"a",prefixes,ANCHOR_NAMESPACES)
+for(const k of Object.keys(node.attributes)){if(!k.startsWith("xmlns:"))continue
+const prefix=k.slice(6)
+prefixes.get(prefix).pop()}if(isAnchor)for(const attr of Object.keys(node.attributes))if(attr==="href"||attr.endsWith(":href")){if(node.attributes[attr]==null||!isExecutableUrl(node.attributes[attr]))continue
+const index=parentNode.children.indexOf(node)
+const usefulChildren=node.children.filter(child=>child.type!=="text")
+parentNode.children.splice(index,1,...usefulChildren)}isForeignObject&&(foreignObjectDepth-=1)}}}}
+var removeScripts=Object.freeze({__proto__:null,description:description$6,fn:fn$6,name:name$6})
+const name$5="removeStyleElement"
+const description$5="removes <style> element"
+const fn$5=()=>({element:{enter:(node,parentNode)=>{node.name==="style"&&detachNodeFromParent(node,parentNode)}}})
+var removeStyleElement=Object.freeze({__proto__:null,description:description$5,fn:fn$5,name:name$5})
+const name$4="removeTitle"
+const description$4="removes <title>"
+const fn$4=()=>({element:{enter:(node,parentNode)=>{node.name==="title"&&detachNodeFromParent(node,parentNode)}}})
+var removeTitle=Object.freeze({__proto__:null,description:description$4,fn:fn$4,name:name$4})
+const name$3="removeViewBox"
+const description$3="removes viewBox attribute when possible"
+const viewBoxElems=new Set(["pattern","svg","symbol"])
+const fn$3=()=>({element:{enter:(node,parentNode)=>{if(viewBoxElems.has(node.name)&&node.attributes.viewBox!=null&&node.attributes.width!=null&&node.attributes.height!=null){if(node.name==="svg"&&parentNode.type!=="root")return
+const numbers=node.attributes.viewBox.split(/[ ,]+/g)
+numbers[0]==="0"&&numbers[1]==="0"&&node.attributes.width.replace(/px$/,"")===numbers[2]&&node.attributes.height.replace(/px$/,"")===numbers[3]&&delete node.attributes.viewBox}}}})
+var removeViewBox=Object.freeze({__proto__:null,description:description$3,fn:fn$3,name:name$3})
+const name$2="removeXlink"
+const description$2="remove xlink namespace and replaces attributes with the SVG 2 equivalent where applicable"
+const XLINK_NAMESPACE="http://www.w3.org/1999/xlink"
+const SHOW_TO_TARGET={new:"_blank",replace:"_self"}
+const LEGACY_ELEMENTS=new Set(["cursor","filter","font-face-uri","glyphRef","tref"])
+const findPrefixedAttrs=(node,prefixes,attr)=>prefixes.map(prefix=>`${prefix}:${attr}`).filter(attr=>node.attributes[attr]!=null)
+const fn$2=(_,params)=>{const{includeLegacy:includeLegacy}=params
+const xlinkPrefixes=[]
+const overriddenPrefixes=[]
+const usedInLegacyElement=[]
+return{element:{enter:node=>{for(const[key,value]of Object.entries(node.attributes))if(key.startsWith("xmlns:")){const prefix=key.split(":",2)[1]
+if(value===XLINK_NAMESPACE){xlinkPrefixes.push(prefix)
+continue}xlinkPrefixes.includes(prefix)&&overriddenPrefixes.push(prefix)}if(overriddenPrefixes.some(prefix=>xlinkPrefixes.includes(prefix)))return
+const showAttrs=findPrefixedAttrs(node,xlinkPrefixes,"show")
+let showHandled=node.attributes.target!=null
+for(let i=showAttrs.length-1;i>=0;i--){const attr=showAttrs[i]
+const value=node.attributes[attr]
+const mapping=SHOW_TO_TARGET[value]
+if(showHandled||mapping==null){delete node.attributes[attr]
+continue}mapping!==elems[node.name]?.defaults?.target&&(node.attributes.target=mapping)
+delete node.attributes[attr]
+showHandled=true}const titleAttrs=findPrefixedAttrs(node,xlinkPrefixes,"title")
+for(let i=titleAttrs.length-1;i>=0;i--){const attr=titleAttrs[i]
+const value=node.attributes[attr]
+const hasTitle=node.children.filter(child=>child.type==="element"&&child.name==="title")
+if(hasTitle.length>0){delete node.attributes[attr]
+continue}const titleTag={type:"element",name:"title",attributes:{},children:[{type:"text",value:value}]}
+Object.defineProperty(titleTag,"parentNode",{writable:true,value:node})
+node.children.unshift(titleTag)
+delete node.attributes[attr]}const hrefAttrs=findPrefixedAttrs(node,xlinkPrefixes,"href")
+if(hrefAttrs.length>0&&LEGACY_ELEMENTS.has(node.name)&&!includeLegacy){hrefAttrs.map(attr=>attr.split(":",1)[0]).forEach(prefix=>usedInLegacyElement.push(prefix))
+return}for(let i=hrefAttrs.length-1;i>=0;i--){const attr=hrefAttrs[i]
+const value=node.attributes[attr]
+if(node.attributes.href!=null){delete node.attributes[attr]
+continue}node.attributes.href=value
+delete node.attributes[attr]}},exit:node=>{for(const[key,value]of Object.entries(node.attributes)){const[prefix,attr]=key.split(":",2)
+if(xlinkPrefixes.includes(prefix)&&!overriddenPrefixes.includes(prefix)&&!usedInLegacyElement.includes(prefix)&&!includeLegacy){delete node.attributes[key]
+continue}if(key.startsWith("xmlns:")&&!usedInLegacyElement.includes(attr)){if(value===XLINK_NAMESPACE){const index=xlinkPrefixes.indexOf(attr)
+xlinkPrefixes.splice(index,1)
+delete node.attributes[key]
+continue}if(overriddenPrefixes.includes(prefix)){const index=overriddenPrefixes.indexOf(attr)
+overriddenPrefixes.splice(index,1)}}}}}}}
+var removeXlink=Object.freeze({__proto__:null,description:description$2,fn:fn$2,name:name$2})
+const name$1="removeXMLNS"
+const description$1="removes xmlns attribute (for inline svg)"
+const fn$1=()=>({element:{enter:node=>{node.name==="svg"&&delete node.attributes.xmlns}}})
+var removeXMLNS=Object.freeze({__proto__:null,description:description$1,fn:fn$1,name:name$1})
+const name="reusePaths"
+const description="Finds <path> elements with the same d, fill, and stroke, and converts them to <use> elements referencing a single <path> def."
+const fn=root=>{const stylesheet=collectStylesheet(root)
+const paths=new Map
+let svgDefs
+const hrefs=new Set
+return{element:{enter:(node,parentNode)=>{if(node.name==="path"&&node.attributes.d!=null){const d=node.attributes.d
+const fill=node.attributes.fill||""
+const stroke=node.attributes.stroke||""
+const key=d+";s:"+stroke+";f:"+fill
+let list=paths.get(key)
+if(list==null){list=[]
+paths.set(key,list)}list.push(node)}svgDefs==null&&node.name==="defs"&&parentNode.type==="element"&&parentNode.name==="svg"&&(svgDefs=node)
+if(node.name==="use")for(const name of["href","xlink:href"]){const href=node.attributes[name]
+href!=null&&href.startsWith("#")&&href.length>1&&hrefs.add(href.slice(1))}},exit:(node,parentNode)=>{if(node.name==="svg"&&parentNode.type==="root"){let defsTag=svgDefs
+defsTag==null&&(defsTag={type:"element",name:"defs",attributes:{},children:[]})
+let index=0
+for(const list of paths.values())if(list.length>1){const reusablePath={type:"element",name:"path",attributes:{},children:[]}
+for(const attr of["fill","stroke","d"])list[0].attributes[attr]!=null&&(reusablePath.attributes[attr]=list[0].attributes[attr])
+const originalId=list[0].attributes.id
+if(originalId==null||hrefs.has(originalId)||stylesheet.rules.some(rule=>rule.selector===`#${originalId}`))reusablePath.attributes.id="reuse-"+index++
+else{reusablePath.attributes.id=originalId
+delete list[0].attributes.id}defsTag.children.push(reusablePath)
+for(const pathNode of list){delete pathNode.attributes.d
+delete pathNode.attributes.stroke
+delete pathNode.attributes.fill
+if(defsTag.children.includes(pathNode)&&pathNode.children.length===0){if(Object.keys(pathNode.attributes).length===0){detachNodeFromParent(pathNode,defsTag)
+continue}if(Object.keys(pathNode.attributes).length===1&&pathNode.attributes.id!=null){detachNodeFromParent(pathNode,defsTag)
+const selector=`[xlink\\:href=#${pathNode.attributes.id}], [href=#${pathNode.attributes.id}]`
+for(const child of querySelectorAll(node,selector)){if(child.type!=="element")continue
+for(const name of["href","xlink:href"])child.attributes[name]!=null&&(child.attributes[name]="#"+reusablePath.attributes.id)}continue}}pathNode.name="use"
+pathNode.attributes["xlink:href"]="#"+reusablePath.attributes.id}}if(defsTag.children.length!==0){node.attributes["xmlns:xlink"]==null&&(node.attributes["xmlns:xlink"]="http://www.w3.org/1999/xlink")
+svgDefs==null&&node.children.unshift(defsTag)}}}}}}
+var reusePaths=Object.freeze({__proto__:null,description:description,fn:fn,name:name})
+const builtinPlugins=Object.freeze([presetDefault,addAttributesToSVGElement,addClassesToSVGElement,cleanupAttrs,cleanupEnableBackground,cleanupIds,cleanupListOfValues,cleanupNumericValues,collapseGroups,convertColors,convertEllipseToCircle,convertOneStopGradients,convertPathData,convertShapeToPath,convertStyleToAttrs,convertTransform$1,inlineStyles,mergePaths,mergeStyles,minifyStyles,moveElemsAttrsToGroup,moveGroupAttrsToElems,prefixIds,removeAttributesBySelector,removeAttrs,removeComments,removeDeprecatedAttrs,removeDesc,removeDimensions,removeDoctype,removeEditorsNSData,removeElementsByAttr,removeEmptyAttrs,removeEmptyContainers,removeEmptyText,removeHiddenElems,removeMetadata,removeNonInheritableGroupAttrs,removeOffCanvasPaths,removeRasterImages,removeScripts,removeStyleElement,removeTitle,removeUnknownsAndDefaults,removeUnusedNS,removeUselessDefs,removeUselessStrokeAndFill,removeViewBox,removeXlink,removeXMLNS,removeXMLProcInst,reusePaths,sortAttrs,sortDefsChildren])
+var sax={}
+var hasRequiredSax
+function requireSax(){if(hasRequiredSax)return sax
+hasRequiredSax=1;(function(exports){(function(sax){sax.parser=function(strict,opt){return new SAXParser(strict,opt)}
+sax.SAXParser=SAXParser
+sax.MAX_BUFFER_LENGTH=65536
+var buffers=["comment","sgmlDecl","textNode","tagName","doctype","procInstName","procInstBody","entity","attribName","attribValue","cdata","script"]
+sax.EVENTS=["text","processinginstruction","sgmldeclaration","doctype","comment","opentagstart","attribute","opentag","closetag","opencdata","cdata","closecdata","error","end","ready","script","opennamespace","closenamespace"]
+function SAXParser(strict,opt){if(!(this instanceof SAXParser))return new SAXParser(strict,opt)
+var parser=this
+clearBuffers(parser)
+parser.q=parser.c=""
+parser.bufferCheckPosition=sax.MAX_BUFFER_LENGTH
+parser.encoding=null
+parser.opt=opt||{}
+parser.opt.lowercase=parser.opt.lowercase||parser.opt.lowercasetags
+parser.looseCase=parser.opt.lowercase?"toLowerCase":"toUpperCase"
+parser.opt.maxEntityCount=parser.opt.maxEntityCount||512
+parser.opt.maxEntityDepth=parser.opt.maxEntityDepth||4
+parser.entityCount=parser.entityDepth=0
+parser.tags=[]
+parser.closed=parser.closedRoot=parser.sawRoot=false
+parser.tag=parser.error=null
+parser.strict=!!strict
+parser.noscript=!!(strict||parser.opt.noscript)
+parser.state=S.BEGIN
+parser.strictEntities=parser.opt.strictEntities
+parser.ENTITIES=parser.strictEntities?Object.create(sax.XML_ENTITIES):Object.create(sax.ENTITIES)
+parser.attribList=[]
+parser.opt.xmlns&&(parser.ns=Object.create(rootNS))
+parser.opt.unquotedAttributeValues===void 0&&(parser.opt.unquotedAttributeValues=!strict)
+parser.trackPosition=parser.opt.position!==false
+parser.trackPosition&&(parser.position=parser.line=parser.column=0)
+emit(parser,"onready")}Object.create||(Object.create=function(o){function F(){}F.prototype=o
+var newf=new F
+return newf})
+Object.keys||(Object.keys=function(o){var a=[]
+for(var i in o)o.hasOwnProperty(i)&&a.push(i)
+return a})
+function checkBufferLength(parser){var maxAllowed=Math.max(sax.MAX_BUFFER_LENGTH,10)
+var maxActual=0
+for(var i=0,l=buffers.length;i<l;i++){var len=parser[buffers[i]].length
+if(len>maxAllowed)switch(buffers[i]){case"textNode":closeText(parser)
+break
+case"cdata":emitNode(parser,"oncdata",parser.cdata)
+parser.cdata=""
+break
+case"script":emitNode(parser,"onscript",parser.script)
+parser.script=""
+break
+default:error(parser,"Max buffer length exceeded: "+buffers[i])}maxActual=Math.max(maxActual,len)}var m=sax.MAX_BUFFER_LENGTH-maxActual
+parser.bufferCheckPosition=m+parser.position}function clearBuffers(parser){for(var i=0,l=buffers.length;i<l;i++)parser[buffers[i]]=""}function flushBuffers(parser){closeText(parser)
+if(parser.cdata!==""){emitNode(parser,"oncdata",parser.cdata)
+parser.cdata=""}if(parser.script!==""){emitNode(parser,"onscript",parser.script)
+parser.script=""}}SAXParser.prototype={end:function(){end(this)},write:write,resume:function(){this.error=null
+return this},close:function(){return this.write(null)},flush:function(){flushBuffers(this)}}
+var CDATAre=/^\[CDATA\[$/i
+var DOCTYPEre=/^DOCTYPE$/i
+var XML_NAMESPACE="http://www.w3.org/XML/1998/namespace"
+var XMLNS_NAMESPACE="http://www.w3.org/2000/xmlns/"
+var rootNS={xml:XML_NAMESPACE,xmlns:XMLNS_NAMESPACE}
+var nameStart=/[:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/
+var nameBody=/[:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u00B7\u0300-\u036F\u203F-\u2040.\d-]/
+var entityStart=/[#:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD]/
+var entityBody=/[#:_A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u00B7\u0300-\u036F\u203F-\u2040.\d-]/
+function isWhitespace(c){return c===" "||c==="\n"||c==="\r"||c==="\t"}function isQuote(c){return c==='"'||c==="'"}function isAttribEnd(c){return c===">"||isWhitespace(c)}function isMatch(regex,c){return regex.test(c)}function notMatch(regex,c){return!isMatch(regex,c)}var S=0
+sax.STATE={BEGIN:S++,BEGIN_WHITESPACE:S++,TEXT:S++,TEXT_ENTITY:S++,OPEN_WAKA:S++,SGML_DECL:S++,SGML_DECL_QUOTED:S++,DOCTYPE:S++,DOCTYPE_QUOTED:S++,DOCTYPE_DTD:S++,DOCTYPE_DTD_QUOTED:S++,COMMENT_STARTING:S++,COMMENT:S++,COMMENT_ENDING:S++,COMMENT_ENDED:S++,CDATA:S++,CDATA_ENDING:S++,CDATA_ENDING_2:S++,PROC_INST:S++,PROC_INST_BODY:S++,PROC_INST_ENDING:S++,OPEN_TAG:S++,OPEN_TAG_SLASH:S++,ATTRIB:S++,ATTRIB_NAME:S++,ATTRIB_NAME_SAW_WHITE:S++,ATTRIB_VALUE:S++,ATTRIB_VALUE_QUOTED:S++,ATTRIB_VALUE_CLOSED:S++,ATTRIB_VALUE_UNQUOTED:S++,ATTRIB_VALUE_ENTITY_Q:S++,ATTRIB_VALUE_ENTITY_U:S++,CLOSE_TAG:S++,CLOSE_TAG_SAW_WHITE:S++,SCRIPT:S++,SCRIPT_ENDING:S++}
+sax.XML_ENTITIES=Object.assign(Object.create(null),{amp:"&",gt:">",lt:"<",quot:'"',apos:"'"})
+sax.ENTITIES=Object.assign(Object.create(null),{amp:"&",gt:">",lt:"<",quot:'"',apos:"'",AElig:198,Aacute:193,Acirc:194,Agrave:192,Aring:197,Atilde:195,Auml:196,Ccedil:199,ETH:208,Eacute:201,Ecirc:202,Egrave:200,Euml:203,Iacute:205,Icirc:206,Igrave:204,Iuml:207,Ntilde:209,Oacute:211,Ocirc:212,Ograve:210,Oslash:216,Otilde:213,Ouml:214,THORN:222,Uacute:218,Ucirc:219,Ugrave:217,Uuml:220,Yacute:221,aacute:225,acirc:226,aelig:230,agrave:224,aring:229,atilde:227,auml:228,ccedil:231,eacute:233,ecirc:234,egrave:232,eth:240,euml:235,iacute:237,icirc:238,igrave:236,iuml:239,ntilde:241,oacute:243,ocirc:244,ograve:242,oslash:248,otilde:245,ouml:246,szlig:223,thorn:254,uacute:250,ucirc:251,ugrave:249,uuml:252,yacute:253,yuml:255,copy:169,reg:174,nbsp:160,iexcl:161,cent:162,pound:163,curren:164,yen:165,brvbar:166,sect:167,uml:168,ordf:170,laquo:171,not:172,shy:173,macr:175,deg:176,plusmn:177,sup1:185,sup2:178,sup3:179,acute:180,micro:181,para:182,middot:183,cedil:184,ordm:186,raquo:187,frac14:188,frac12:189,frac34:190,iquest:191,times:215,divide:247,OElig:338,oelig:339,Scaron:352,scaron:353,Yuml:376,fnof:402,circ:710,tilde:732,Alpha:913,Beta:914,Gamma:915,Delta:916,Epsilon:917,Zeta:918,Eta:919,Theta:920,Iota:921,Kappa:922,Lambda:923,Mu:924,Nu:925,Xi:926,Omicron:927,Pi:928,Rho:929,Sigma:931,Tau:932,Upsilon:933,Phi:934,Chi:935,Psi:936,Omega:937,alpha:945,beta:946,gamma:947,delta:948,epsilon:949,zeta:950,eta:951,theta:952,iota:953,kappa:954,lambda:955,mu:956,nu:957,xi:958,omicron:959,pi:960,rho:961,sigmaf:962,sigma:963,tau:964,upsilon:965,phi:966,chi:967,psi:968,omega:969,thetasym:977,upsih:978,piv:982,ensp:8194,emsp:8195,thinsp:8201,zwnj:8204,zwj:8205,lrm:8206,rlm:8207,ndash:8211,mdash:8212,lsquo:8216,rsquo:8217,sbquo:8218,ldquo:8220,rdquo:8221,bdquo:8222,dagger:8224,Dagger:8225,bull:8226,hellip:8230,permil:8240,prime:8242,Prime:8243,lsaquo:8249,rsaquo:8250,oline:8254,frasl:8260,euro:8364,image:8465,weierp:8472,real:8476,trade:8482,alefsym:8501,larr:8592,uarr:8593,rarr:8594,darr:8595,harr:8596,crarr:8629,lArr:8656,uArr:8657,rArr:8658,dArr:8659,hArr:8660,forall:8704,part:8706,exist:8707,empty:8709,nabla:8711,isin:8712,notin:8713,ni:8715,prod:8719,sum:8721,minus:8722,lowast:8727,radic:8730,prop:8733,infin:8734,ang:8736,and:8743,or:8744,cap:8745,cup:8746,int:8747,there4:8756,sim:8764,cong:8773,asymp:8776,ne:8800,equiv:8801,le:8804,ge:8805,sub:8834,sup:8835,nsub:8836,sube:8838,supe:8839,oplus:8853,otimes:8855,perp:8869,sdot:8901,lceil:8968,rceil:8969,lfloor:8970,rfloor:8971,lang:9001,rang:9002,loz:9674,spades:9824,clubs:9827,hearts:9829,diams:9830})
+Object.keys(sax.ENTITIES).forEach(function(key){var e=sax.ENTITIES[key]
+var s=typeof e==="number"?String.fromCharCode(e):e
+sax.ENTITIES[key]=s})
+for(var s in sax.STATE)sax.STATE[sax.STATE[s]]=s
+S=sax.STATE
+function emit(parser,event,data){parser[event]&&parser[event](data)}function getDeclaredEncoding(body){var match=body&&body.match(/(?:^|\s)encoding\s*=\s*(['"])([^'"]+)\1/i)
+return match?match[2]:null}function normalizeEncodingName(encoding){if(!encoding)return null
+return encoding.toLowerCase().replace(/[^a-z0-9]/g,"")}function encodingsMatch(detectedEncoding,declaredEncoding){const detected=normalizeEncodingName(detectedEncoding)
+const declared=normalizeEncodingName(declaredEncoding)
+if(!detected||!declared)return true
+if(declared==="utf16")return detected==="utf16le"||detected==="utf16be"
+return detected===declared}function validateXmlDeclarationEncoding(parser,data){if(!parser.strict||!parser.encoding||!data||data.name!=="xml")return
+var declaredEncoding=getDeclaredEncoding(data.body)
+declaredEncoding&&!encodingsMatch(parser.encoding,declaredEncoding)&&strictFail(parser,"XML declaration encoding "+declaredEncoding+" does not match detected stream encoding "+parser.encoding.toUpperCase())}function emitNode(parser,nodeType,data){parser.textNode&&closeText(parser)
+emit(parser,nodeType,data)}function closeText(parser){parser.textNode=textopts(parser.opt,parser.textNode)
+parser.textNode&&emit(parser,"ontext",parser.textNode)
+parser.textNode=""}function textopts(opt,text){opt.trim&&(text=text.trim())
+opt.normalize&&(text=text.replace(/\s+/g," "))
+return text}function error(parser,er){closeText(parser)
+parser.trackPosition&&(er+="\nLine: "+parser.line+"\nColumn: "+parser.column+"\nChar: "+parser.c)
+er=new Error(er)
+parser.error=er
+emit(parser,"onerror",er)
+return parser}function end(parser){parser.sawRoot&&!parser.closedRoot&&strictFail(parser,"Unclosed root tag")
+parser.state!==S.BEGIN&&parser.state!==S.BEGIN_WHITESPACE&&parser.state!==S.TEXT&&error(parser,"Unexpected end")
+closeText(parser)
+parser.c=""
+parser.closed=true
+emit(parser,"onend")
+SAXParser.call(parser,parser.strict,parser.opt)
+return parser}function strictFail(parser,message){if(typeof parser!=="object"||!(parser instanceof SAXParser))throw new Error("bad call to strictFail")
+parser.strict&&error(parser,message)}function newTag(parser){parser.strict||(parser.tagName=parser.tagName[parser.looseCase]())
+var parent=parser.tags[parser.tags.length-1]||parser
+var tag=parser.tag={name:parser.tagName,attributes:{}}
+parser.opt.xmlns&&(tag.ns=parent.ns)
+parser.attribList.length=0
+emitNode(parser,"onopentagstart",tag)}function qname(name,attribute){var i=name.indexOf(":")
+var qualName=i<0?["",name]:name.split(":")
+var prefix=qualName[0]
+var local=qualName[1]
+if(attribute&&name==="xmlns"){prefix="xmlns"
+local=""}return{prefix:prefix,local:local}}function attrib(parser){parser.strict||(parser.attribName=parser.attribName[parser.looseCase]())
+if(parser.attribList.indexOf(parser.attribName)!==-1||parser.tag.attributes.hasOwnProperty(parser.attribName)){parser.attribName=parser.attribValue=""
+return}if(parser.opt.xmlns){var qn=qname(parser.attribName,true)
+var prefix=qn.prefix
+var local=qn.local
+if(prefix==="xmlns")if(local==="xml"&&parser.attribValue!==XML_NAMESPACE)strictFail(parser,"xml: prefix must be bound to "+XML_NAMESPACE+"\nActual: "+parser.attribValue)
+else if(local==="xmlns"&&parser.attribValue!==XMLNS_NAMESPACE)strictFail(parser,"xmlns: prefix must be bound to "+XMLNS_NAMESPACE+"\nActual: "+parser.attribValue)
+else{var tag=parser.tag
+var parent=parser.tags[parser.tags.length-1]||parser
+tag.ns===parent.ns&&(tag.ns=Object.create(parent.ns))
+tag.ns[local]=parser.attribValue}parser.attribList.push([parser.attribName,parser.attribValue])}else{parser.tag.attributes[parser.attribName]=parser.attribValue
+emitNode(parser,"onattribute",{name:parser.attribName,value:parser.attribValue})}parser.attribName=parser.attribValue=""}function openTag(parser,selfClosing){if(parser.opt.xmlns){var tag=parser.tag
+var qn=qname(parser.tagName)
+tag.prefix=qn.prefix
+tag.local=qn.local
+tag.uri=tag.ns[qn.prefix]||""
+if(tag.prefix&&!tag.uri){strictFail(parser,"Unbound namespace prefix: "+JSON.stringify(parser.tagName))
+tag.uri=qn.prefix}var parent=parser.tags[parser.tags.length-1]||parser
+tag.ns&&parent.ns!==tag.ns&&Object.keys(tag.ns).forEach(function(p){emitNode(parser,"onopennamespace",{prefix:p,uri:tag.ns[p]})})
+for(var i=0,l=parser.attribList.length;i<l;i++){var nv=parser.attribList[i]
+var name=nv[0]
+var value=nv[1]
+var qualName=qname(name,true)
+var prefix=qualName.prefix
+var local=qualName.local
+var uri=prefix===""?"":tag.ns[prefix]||""
+var a={name:name,value:value,prefix:prefix,local:local,uri:uri}
+if(prefix&&prefix!=="xmlns"&&!uri){strictFail(parser,"Unbound namespace prefix: "+JSON.stringify(prefix))
+a.uri=prefix}parser.tag.attributes[name]=a
+emitNode(parser,"onattribute",a)}parser.attribList.length=0}parser.tag.isSelfClosing=!!selfClosing
+parser.sawRoot=true
+parser.tags.push(parser.tag)
+emitNode(parser,"onopentag",parser.tag)
+if(!selfClosing){parser.noscript||parser.tagName.toLowerCase()!=="script"?parser.state=S.TEXT:parser.state=S.SCRIPT
+parser.tag=null
+parser.tagName=""}parser.attribName=parser.attribValue=""
+parser.attribList.length=0}function closeTag(parser){if(!parser.tagName){strictFail(parser,"Weird empty close tag.")
+parser.textNode+="</>"
+parser.state=S.TEXT
+return}if(parser.script){if(parser.tagName!=="script"){parser.script+="</"+parser.tagName+">"
+parser.tagName=""
+parser.state=S.SCRIPT
+return}emitNode(parser,"onscript",parser.script)
+parser.script=""}var t=parser.tags.length
+var tagName=parser.tagName
+parser.strict||(tagName=tagName[parser.looseCase]())
+var closeTo=tagName
+while(t--){var close=parser.tags[t]
+if(close.name===closeTo)break
+strictFail(parser,"Unexpected close tag")}if(t<0){strictFail(parser,"Unmatched closing tag: "+parser.tagName)
+parser.textNode+="</"+parser.tagName+">"
+parser.state=S.TEXT
+return}parser.tagName=tagName
+var s=parser.tags.length
+while(s-- >t){var tag=parser.tag=parser.tags.pop()
+parser.tagName=parser.tag.name
+emitNode(parser,"onclosetag",parser.tagName)
+var x={}
+for(var i in tag.ns)x[i]=tag.ns[i]
+var parent=parser.tags[parser.tags.length-1]||parser
+parser.opt.xmlns&&tag.ns!==parent.ns&&Object.keys(tag.ns).forEach(function(p){var n=tag.ns[p]
+emitNode(parser,"onclosenamespace",{prefix:p,uri:n})})}t===0&&(parser.closedRoot=true)
+parser.tagName=parser.attribValue=parser.attribName=""
+parser.attribList.length=0
+parser.state=S.TEXT}function parseEntity(parser){var entity=parser.entity
+var entityLC=entity.toLowerCase()
+var num
+var numStr=""
+if(parser.ENTITIES[entity])return parser.ENTITIES[entity]
+if(parser.ENTITIES[entityLC])return parser.ENTITIES[entityLC]
+entity=entityLC
+if(entity.charAt(0)==="#")if(entity.charAt(1)==="x"){entity=entity.slice(2)
+num=parseInt(entity,16)
+numStr=num.toString(16)}else{entity=entity.slice(1)
+num=parseInt(entity,10)
+numStr=num.toString(10)}entity=entity.replace(/^0+/,"")
+if(isNaN(num)||numStr.toLowerCase()!==entity||num<0||num>0x10ffff||!isXmlChar(num)){strictFail(parser,"Invalid character entity")
+return"&"+parser.entity+";"}return String.fromCodePoint(num)}function isXmlChar(num){return num===0x9||num===0xa||num===0xd||num>=0x20&&num<=0xd7ff||num>=0xe000&&num<=0xfffd||num>=0x10000&&num<=0x10ffff}function beginWhiteSpace(parser,c){if(c==="<"){parser.state=S.OPEN_WAKA
+parser.startTagPosition=parser.position}else if(!isWhitespace(c)){strictFail(parser,"Non-whitespace before first tag.")
+parser.textNode=c
+parser.state=S.TEXT}}function charAt(chunk,i){var result=""
+i<chunk.length&&(result=chunk.charAt(i))
+return result}function write(chunk){var parser=this
+if(this.error)throw this.error
+if(parser.closed)return error(parser,"Cannot write after close. Assign an onready handler.")
+if(chunk===null)return end(parser)
+typeof chunk==="object"&&(chunk=chunk.toString())
+var i=0
+var c=""
+while(true){c=charAt(chunk,i++)
+parser.c=c
+if(!c)break
+if(parser.trackPosition){parser.position++
+if(c==="\n"){parser.line++
+parser.column=0}else parser.column++}switch(parser.state){case S.BEGIN:parser.state=S.BEGIN_WHITESPACE
+if(c==="\ufeff")continue
+beginWhiteSpace(parser,c)
+continue
+case S.BEGIN_WHITESPACE:beginWhiteSpace(parser,c)
+continue
+case S.TEXT:if(parser.sawRoot&&!parser.closedRoot){var starti=i-1
+while(c&&c!=="<"&&c!=="&"){c=charAt(chunk,i++)
+if(c&&parser.trackPosition){parser.position++
+if(c==="\n"){parser.line++
+parser.column=0}else parser.column++}}parser.textNode+=chunk.substring(starti,i-1)}if(c!=="<"||parser.sawRoot&&parser.closedRoot&&!parser.strict){isWhitespace(c)||parser.sawRoot&&!parser.closedRoot||strictFail(parser,"Text data outside of root node.")
+c==="&"?parser.state=S.TEXT_ENTITY:parser.textNode+=c}else{parser.state=S.OPEN_WAKA
+parser.startTagPosition=parser.position}continue
+case S.SCRIPT:c==="<"?parser.state=S.SCRIPT_ENDING:parser.script+=c
+continue
+case S.SCRIPT_ENDING:if(c==="/")parser.state=S.CLOSE_TAG
+else{parser.script+="<"+c
+parser.state=S.SCRIPT}continue
+case S.OPEN_WAKA:if(c==="!"){parser.state=S.SGML_DECL
+parser.sgmlDecl=""}else if(isWhitespace(c));else if(isMatch(nameStart,c)){parser.state=S.OPEN_TAG
+parser.tagName=c}else if(c==="/"){parser.state=S.CLOSE_TAG
+parser.tagName=""}else if(c==="?"){parser.state=S.PROC_INST
+parser.procInstName=parser.procInstBody=""}else{strictFail(parser,"Unencoded <")
+if(parser.startTagPosition+1<parser.position){var pad=parser.position-parser.startTagPosition
+c=new Array(pad).join(" ")+c}parser.textNode+="<"+c
+parser.state=S.TEXT}continue
+case S.SGML_DECL:if(parser.sgmlDecl+c==="--"){parser.state=S.COMMENT
+parser.comment=""
+parser.sgmlDecl=""
+continue}if(parser.doctype&&parser.doctype!==true&&parser.sgmlDecl){parser.state=S.DOCTYPE_DTD
+parser.doctype+="<!"+parser.sgmlDecl+c
+parser.sgmlDecl=""}else if(CDATAre.test(parser.sgmlDecl+c)){emitNode(parser,"onopencdata")
+parser.state=S.CDATA
+parser.sgmlDecl=""
+parser.cdata=""}else if(DOCTYPEre.test(parser.sgmlDecl+c)){parser.state=S.DOCTYPE;(parser.doctype||parser.sawRoot)&&strictFail(parser,"Inappropriately located doctype declaration")
+parser.doctype=""
+parser.sgmlDecl=""}else if(c===">"){emitNode(parser,"onsgmldeclaration",parser.sgmlDecl)
+parser.sgmlDecl=""
+parser.state=S.TEXT}else if(isQuote(c)){parser.state=S.SGML_DECL_QUOTED
+parser.sgmlDecl+=c}else parser.sgmlDecl+=c
+continue
+case S.SGML_DECL_QUOTED:if(c===parser.q){parser.state=S.SGML_DECL
+parser.q=""}parser.sgmlDecl+=c
+continue
+case S.DOCTYPE:if(c===">"){parser.state=S.TEXT
+emitNode(parser,"ondoctype",parser.doctype)
+parser.doctype=true}else{parser.doctype+=c
+if(c==="[")parser.state=S.DOCTYPE_DTD
+else if(isQuote(c)){parser.state=S.DOCTYPE_QUOTED
+parser.q=c}}continue
+case S.DOCTYPE_QUOTED:parser.doctype+=c
+if(c===parser.q){parser.q=""
+parser.state=S.DOCTYPE}continue
+case S.DOCTYPE_DTD:if(c==="]"){parser.doctype+=c
+parser.state=S.DOCTYPE}else if(c==="<"){parser.state=S.OPEN_WAKA
+parser.startTagPosition=parser.position}else if(isQuote(c)){parser.doctype+=c
+parser.state=S.DOCTYPE_DTD_QUOTED
+parser.q=c}else parser.doctype+=c
+continue
+case S.DOCTYPE_DTD_QUOTED:parser.doctype+=c
+if(c===parser.q){parser.state=S.DOCTYPE_DTD
+parser.q=""}continue
+case S.COMMENT:c==="-"?parser.state=S.COMMENT_ENDING:parser.comment+=c
+continue
+case S.COMMENT_ENDING:if(c==="-"){parser.state=S.COMMENT_ENDED
+parser.comment=textopts(parser.opt,parser.comment)
+parser.comment&&emitNode(parser,"oncomment",parser.comment)
+parser.comment=""}else{parser.comment+="-"+c
+parser.state=S.COMMENT}continue
+case S.COMMENT_ENDED:if(c!==">"){strictFail(parser,"Malformed comment")
+parser.comment+="--"+c
+parser.state=S.COMMENT}else parser.doctype&&parser.doctype!==true?parser.state=S.DOCTYPE_DTD:parser.state=S.TEXT
+continue
+case S.CDATA:var starti=i-1
+while(c&&c!=="]"){c=charAt(chunk,i++)
+if(c&&parser.trackPosition){parser.position++
+if(c==="\n"){parser.line++
+parser.column=0}else parser.column++}}parser.cdata+=chunk.substring(starti,i-1)
+c==="]"&&(parser.state=S.CDATA_ENDING)
+continue
+case S.CDATA_ENDING:if(c==="]")parser.state=S.CDATA_ENDING_2
+else{parser.cdata+="]"+c
+parser.state=S.CDATA}continue
+case S.CDATA_ENDING_2:if(c===">"){parser.cdata&&emitNode(parser,"oncdata",parser.cdata)
+emitNode(parser,"onclosecdata")
+parser.cdata=""
+parser.state=S.TEXT}else if(c==="]")parser.cdata+="]"
+else{parser.cdata+="]]"+c
+parser.state=S.CDATA}continue
+case S.PROC_INST:c==="?"?parser.state=S.PROC_INST_ENDING:isWhitespace(c)?parser.state=S.PROC_INST_BODY:parser.procInstName+=c
+continue
+case S.PROC_INST_BODY:if(!parser.procInstBody&&isWhitespace(c))continue
+c==="?"?parser.state=S.PROC_INST_ENDING:parser.procInstBody+=c
+continue
+case S.PROC_INST_ENDING:if(c===">"){const procInstEndData={name:parser.procInstName,body:parser.procInstBody}
+validateXmlDeclarationEncoding(parser,procInstEndData)
+emitNode(parser,"onprocessinginstruction",procInstEndData)
+parser.procInstName=parser.procInstBody=""
+parser.state=S.TEXT}else{parser.procInstBody+="?"+c
+parser.state=S.PROC_INST_BODY}continue
+case S.OPEN_TAG:if(isMatch(nameBody,c))parser.tagName+=c
+else{newTag(parser)
+if(c===">")openTag(parser)
+else if(c==="/")parser.state=S.OPEN_TAG_SLASH
+else{isWhitespace(c)||strictFail(parser,"Invalid character in tag name")
+parser.state=S.ATTRIB}}continue
+case S.OPEN_TAG_SLASH:if(c===">"){openTag(parser,true)
+closeTag(parser)}else{strictFail(parser,"Forward-slash in opening tag not followed by >")
+parser.state=S.ATTRIB}continue
+case S.ATTRIB:if(isWhitespace(c))continue
+if(c===">")openTag(parser)
+else if(c==="/")parser.state=S.OPEN_TAG_SLASH
+else if(isMatch(nameStart,c)){parser.attribName=c
+parser.attribValue=""
+parser.state=S.ATTRIB_NAME}else strictFail(parser,"Invalid attribute name")
+continue
+case S.ATTRIB_NAME:if(c==="=")parser.state=S.ATTRIB_VALUE
+else if(c===">"){strictFail(parser,"Attribute without value")
+parser.attribValue=parser.attribName
+attrib(parser)
+openTag(parser)}else isWhitespace(c)?parser.state=S.ATTRIB_NAME_SAW_WHITE:isMatch(nameBody,c)?parser.attribName+=c:strictFail(parser,"Invalid attribute name")
+continue
+case S.ATTRIB_NAME_SAW_WHITE:if(c==="=")parser.state=S.ATTRIB_VALUE
+else{if(isWhitespace(c))continue
+strictFail(parser,"Attribute without value")
+parser.tag.attributes[parser.attribName]=""
+parser.attribValue=""
+emitNode(parser,"onattribute",{name:parser.attribName,value:""})
+parser.attribName=""
+if(c===">")openTag(parser)
+else if(isMatch(nameStart,c)){parser.attribName=c
+parser.state=S.ATTRIB_NAME}else{strictFail(parser,"Invalid attribute name")
+parser.state=S.ATTRIB}}continue
+case S.ATTRIB_VALUE:if(isWhitespace(c))continue
+if(isQuote(c)){parser.q=c
+parser.state=S.ATTRIB_VALUE_QUOTED}else{parser.opt.unquotedAttributeValues||error(parser,"Unquoted attribute value")
+parser.state=S.ATTRIB_VALUE_UNQUOTED
+parser.attribValue=c}continue
+case S.ATTRIB_VALUE_QUOTED:if(c!==parser.q){c==="&"?parser.state=S.ATTRIB_VALUE_ENTITY_Q:parser.attribValue+=c
+continue}attrib(parser)
+parser.q=""
+parser.state=S.ATTRIB_VALUE_CLOSED
+continue
+case S.ATTRIB_VALUE_CLOSED:if(isWhitespace(c))parser.state=S.ATTRIB
+else if(c===">")openTag(parser)
+else if(c==="/")parser.state=S.OPEN_TAG_SLASH
+else if(isMatch(nameStart,c)){strictFail(parser,"No whitespace between attributes")
+parser.attribName=c
+parser.attribValue=""
+parser.state=S.ATTRIB_NAME}else strictFail(parser,"Invalid attribute name")
+continue
+case S.ATTRIB_VALUE_UNQUOTED:if(!isAttribEnd(c)){c==="&"?parser.state=S.ATTRIB_VALUE_ENTITY_U:parser.attribValue+=c
+continue}attrib(parser)
+c===">"?openTag(parser):parser.state=S.ATTRIB
+continue
+case S.CLOSE_TAG:if(parser.tagName)if(c===">")closeTag(parser)
+else if(isMatch(nameBody,c))parser.tagName+=c
+else if(parser.script){parser.script+="</"+parser.tagName+c
+parser.tagName=""
+parser.state=S.SCRIPT}else{isWhitespace(c)||strictFail(parser,"Invalid tagname in closing tag")
+parser.state=S.CLOSE_TAG_SAW_WHITE}else{if(isWhitespace(c))continue
+if(notMatch(nameStart,c))if(parser.script){parser.script+="</"+c
+parser.state=S.SCRIPT}else strictFail(parser,"Invalid tagname in closing tag.")
+else parser.tagName=c}continue
+case S.CLOSE_TAG_SAW_WHITE:if(isWhitespace(c))continue
+c===">"?closeTag(parser):strictFail(parser,"Invalid characters in closing tag")
+continue
+case S.TEXT_ENTITY:case S.ATTRIB_VALUE_ENTITY_Q:case S.ATTRIB_VALUE_ENTITY_U:var returnState
+var buffer
+switch(parser.state){case S.TEXT_ENTITY:returnState=S.TEXT
+buffer="textNode"
+break
+case S.ATTRIB_VALUE_ENTITY_Q:returnState=S.ATTRIB_VALUE_QUOTED
+buffer="attribValue"
+break
+case S.ATTRIB_VALUE_ENTITY_U:returnState=S.ATTRIB_VALUE_UNQUOTED
+buffer="attribValue"
+break}if(c===";"){var parsedEntity=parseEntity(parser)
+if(parser.opt.unparsedEntities&&!Object.values(sax.XML_ENTITIES).includes(parsedEntity)){(parser.entityCount+=1)>parser.opt.maxEntityCount&&error(parser,"Parsed entity count exceeds max entity count");(parser.entityDepth+=1)>parser.opt.maxEntityDepth&&error(parser,"Parsed entity depth exceeds max entity depth")
+parser.entity=""
+parser.state=returnState
+parser.write(parsedEntity)
+parser.entityDepth-=1}else{parser[buffer]+=parsedEntity
+parser.entity=""
+parser.state=returnState}}else if(isMatch(parser.entity.length?entityBody:entityStart,c))parser.entity+=c
+else{strictFail(parser,"Invalid character in entity name")
+parser[buffer]+="&"+parser.entity+c
+parser.entity=""
+parser.state=returnState}continue
+default:throw new Error(parser,"Unknown state: "+parser.state)}}parser.position>=parser.bufferCheckPosition&&checkBufferLength(parser)
+return parser}String.fromCodePoint||function(){var stringFromCharCode=String.fromCharCode
+var floor=Math.floor
+var fromCodePoint=function(){var MAX_SIZE=0x4000
+var codeUnits=[]
+var highSurrogate
+var lowSurrogate
+var index=-1
+var length=arguments.length
+if(!length)return""
+var result=""
+while(++index<length){var codePoint=Number(arguments[index])
+if(!isFinite(codePoint)||codePoint<0||codePoint>0x10ffff||floor(codePoint)!==codePoint)throw RangeError("Invalid code point: "+codePoint)
+if(codePoint<=0xffff)codeUnits.push(codePoint)
+else{codePoint-=0x10000
+highSurrogate=0xd800+(codePoint>>10)
+lowSurrogate=codePoint%0x400+0xdc00
+codeUnits.push(highSurrogate,lowSurrogate)}if(index+1===length||codeUnits.length>MAX_SIZE){result+=stringFromCharCode.apply(null,codeUnits)
+codeUnits.length=0}}return result}
+Object.defineProperty?Object.defineProperty(String,"fromCodePoint",{value:fromCodePoint,configurable:true,writable:true}):String.fromCodePoint=fromCodePoint}()})(exports)})(sax)
+return sax}var saxExports=requireSax()
+var SAX=getDefaultExportFromCjs(saxExports)
+class SvgoParserError extends Error{constructor(message,line,column,source,file){super(message)
+this.name="SvgoParserError"
+this.message=`${file||"<input>"}:${line}:${column}: ${message}`
+this.reason=message
+this.line=line
+this.column=column
+this.source=source
+Error.captureStackTrace&&Error.captureStackTrace(this,SvgoParserError)}toString(){const lines=this.source.split(/\r?\n/)
+const startLine=Math.max(this.line-3,0)
+const endLine=Math.min(this.line+2,lines.length)
+const lineNumberWidth=String(endLine).length
+const startColumn=Math.max(this.column-54,0)
+const endColumn=Math.max(this.column+20,80)
+const code=lines.slice(startLine,endLine).map((line,index)=>{const lineSlice=line.slice(startColumn,endColumn)
+let ellipsisPrefix=""
+let ellipsisSuffix=""
+startColumn!==0&&(ellipsisPrefix=startColumn>line.length-1?" ":"…")
+endColumn<line.length-1&&(ellipsisSuffix="…")
+const number=startLine+1+index
+const gutter=` ${number.toString().padStart(lineNumberWidth)} | `
+if(number===this.line){const gutterSpacing=gutter.replace(/[^|]/g," ")
+const lineSpacing=(ellipsisPrefix+line.slice(startColumn,this.column-1)).replace(/[^\t]/g," ")
+const spacing=gutterSpacing+lineSpacing
+return`>${gutter}${ellipsisPrefix}${lineSlice}${ellipsisSuffix}\n ${spacing}^`}return` ${gutter}${ellipsisPrefix}${lineSlice}${ellipsisSuffix}`}).join("\n")
+return`${this.name}: ${this.message}\n\n${code}\n`}}const entityDeclaration=/<!ENTITY\s+(\S+)\s+(?:'([^']+)'|"([^"]+)")\s*>/g
+const config={strict:true,trim:false,normalize:false,lowercase:true,xmlns:true,position:true,unparsedEntities:true}
+const parseSvg=(data,from)=>{const sax=SAX.parser(config.strict,config)
+const root={type:"root",children:[]}
+let current=root
+const stack=[root]
+const pushToContent=node=>{current.children.push(node)}
+sax.ondoctype=doctype=>{const node={type:"doctype",name:"svg",data:{doctype:doctype}}
+pushToContent(node)
+const subsetStart=doctype.indexOf("[")
+if(subsetStart>=0){entityDeclaration.lastIndex=subsetStart
+let entityMatch=entityDeclaration.exec(data)
+while(entityMatch!=null){sax.ENTITIES[entityMatch[1]]=entityMatch[2]||entityMatch[3]
+entityMatch=entityDeclaration.exec(data)}}}
+sax.onprocessinginstruction=data=>{const node={type:"instruction",name:data.name,value:data.body}
+pushToContent(node)}
+sax.oncomment=comment=>{const node={type:"comment",value:comment.trim()}
+pushToContent(node)}
+sax.oncdata=cdata=>{const node={type:"cdata",value:cdata}
+pushToContent(node)}
+sax.onopentag=data=>{const element={type:"element",name:data.name,attributes:{},children:[]}
+for(const[name,attr]of Object.entries(data.attributes))element.attributes[name]=attr.value
+pushToContent(element)
+current=element
+stack.push(element)}
+sax.ontext=text=>{if(current.type==="element")if(textElems.has(current.name)){const node={type:"text",value:text}
+pushToContent(node)}else{const value=text.trim()
+if(value!==""){const node={type:"text",value:value}
+pushToContent(node)}}}
+sax.onclosetag=()=>{stack.pop()
+current=stack[stack.length-1]}
+sax.onerror=e=>{const reason=e.message.split("\n")[0]
+const error=new SvgoParserError(reason,sax.line+1,sax.column,data,from)
+if(e.message.indexOf("Unexpected end")===-1)throw error}
+sax.write(data).close()
+return root}
+const encodeEntity=char=>entities[char]
+const defaults={doctypeStart:"<!DOCTYPE",doctypeEnd:">",procInstStart:"<?",procInstEnd:"?>",tagOpenStart:"<",tagOpenEnd:">",tagCloseStart:"</",tagCloseEnd:">",tagShortStart:"<",tagShortEnd:"/>",attrStart:'="',attrEnd:'"',commentStart:"\x3c!--",commentEnd:"--\x3e",cdataStart:"<![CDATA[",cdataEnd:"]]>",textStart:"",textEnd:"",indent:4,regEntities:/[&'"<>]/g,regValEntities:/[&"<>]/g,encodeEntity:encodeEntity,pretty:false,useShortTags:true,eol:"lf",finalNewline:false}
+const entities={"&":"&amp;","'":"&apos;",'"':"&quot;",">":"&gt;","<":"&lt;"}
+const stringifySvg=(data,userOptions={})=>{const config={...defaults,...userOptions}
+const indent=config.indent
+let newIndent="    "
+typeof indent==="number"&&Number.isNaN(indent)===false?newIndent=indent<0?"\t":" ".repeat(indent):typeof indent==="string"&&(newIndent=indent)
+const state={indent:newIndent,textContext:null,indentLevel:0}
+const eol=config.eol==="crlf"?"\r\n":"\n"
+if(config.pretty){config.doctypeEnd+=eol
+config.procInstEnd+=eol
+config.commentEnd+=eol
+config.cdataEnd+=eol
+config.tagShortEnd+=eol
+config.tagOpenEnd+=eol
+config.tagCloseEnd+=eol
+config.textEnd+=eol}let svg=stringifyNode(data,config,state)
+config.finalNewline&&svg.length>0&&!svg.endsWith("\n")&&(svg+=eol)
+return svg}
+const stringifyNode=(data,config,state)=>{let svg=""
+state.indentLevel++
+for(const item of data.children)switch(item.type){case"element":svg+=stringifyElement(item,config,state)
+break
+case"text":svg+=stringifyText(item,config,state)
+break
+case"doctype":svg+=stringifyDoctype(item,config)
+break
+case"instruction":svg+=stringifyInstruction(item,config)
+break
+case"comment":svg+=stringifyComment(item,config)
+break
+case"cdata":svg+=stringifyCdata(item,config,state)}state.indentLevel--
+return svg}
+const createIndent=(config,state)=>{let indent=""
+config.pretty&&state.textContext==null&&(indent=state.indent.repeat(state.indentLevel-1))
+return indent}
+const stringifyDoctype=(node,config)=>config.doctypeStart+node.data.doctype+config.doctypeEnd
+const stringifyInstruction=(node,config)=>config.procInstStart+node.name+" "+node.value+config.procInstEnd
+const stringifyComment=(node,config)=>config.commentStart+node.value+config.commentEnd
+const stringifyCdata=(node,config,state)=>createIndent(config,state)+config.cdataStart+node.value+config.cdataEnd
+const stringifyElement=(node,config,state)=>{if(node.children.length===0){if(config.useShortTags)return createIndent(config,state)+config.tagShortStart+node.name+stringifyAttributes(node,config)+config.tagShortEnd
+return createIndent(config,state)+config.tagShortStart+node.name+stringifyAttributes(node,config)+config.tagOpenEnd+config.tagCloseStart+node.name+config.tagCloseEnd}let tagOpenStart=config.tagOpenStart
+let tagOpenEnd=config.tagOpenEnd
+let tagCloseStart=config.tagCloseStart
+let tagCloseEnd=config.tagCloseEnd
+let openIndent=createIndent(config,state)
+let closeIndent=createIndent(config,state)
+if(state.textContext){tagOpenStart=defaults.tagOpenStart
+tagOpenEnd=defaults.tagOpenEnd
+tagCloseStart=defaults.tagCloseStart
+tagCloseEnd=defaults.tagCloseEnd
+openIndent=""}else if(textElems.has(node.name)){tagOpenEnd=defaults.tagOpenEnd
+tagCloseStart=defaults.tagCloseStart
+closeIndent=""
+state.textContext=node}const children=stringifyNode(node,config,state)
+state.textContext===node&&(state.textContext=null)
+return openIndent+tagOpenStart+node.name+stringifyAttributes(node,config)+tagOpenEnd+children+closeIndent+tagCloseStart+node.name+tagCloseEnd}
+const stringifyAttributes=(node,config)=>{let attrs=""
+for(const[name,value]of Object.entries(node.attributes)){attrs+=" "+name
+if(value!==void 0){const encodedValue=value.toString().replace(config.regValEntities,config.encodeEntity)
+attrs+=config.attrStart+encodedValue+config.attrEnd}}return attrs}
+const stringifyText=(node,config,state)=>createIndent(config,state)+config.textStart+node.value.replace(config.regEntities,config.encodeEntity)+(state.textContext?"":config.textEnd)
+const VERSION="4.1.0"
+const pluginsMap=new Map
+for(const plugin of builtinPlugins)pluginsMap.set(plugin.name,plugin)
+function getPlugin(name){if(name==="removeScriptElement"){console.warn("Warning: removeScriptElement has been renamed to removeScripts, please update your SVGO config")
+return pluginsMap.get("removeScripts")}return pluginsMap.get(name)}const resolvePluginConfig=plugin=>{if(typeof plugin==="string"){const builtinPlugin=getPlugin(plugin)
+if(builtinPlugin==null)throw Error(`Unknown builtin plugin "${plugin}" specified.`)
+return{name:plugin,params:{},fn:builtinPlugin.fn}}if(typeof plugin==="object"&&plugin!=null){if(plugin.name==null)throw Error("Plugin name must be specified")
+let fn=plugin.fn
+if(fn==null){const builtinPlugin=getPlugin(plugin.name)
+if(builtinPlugin==null)throw Error(`Unknown builtin plugin "${plugin.name}" specified.`)
+fn=builtinPlugin.fn}return{name:plugin.name,params:plugin.params,fn:fn}}return null}
+const optimize=(input,config)=>{config==null&&(config={})
+if(typeof config!=="object")throw Error("Config should be an object")
+const maxPassCount=config.multipass?10:1
+let prevResultSize=Number.POSITIVE_INFINITY
+let output=""
+const info={}
+config.path!=null&&(info.path=config.path)
+for(let i=0;i<maxPassCount;i+=1){info.multipassCount=i
+const ast=parseSvg(input,config.path)
+const plugins=config.plugins||["preset-default"]
+if(!Array.isArray(plugins))throw Error("malformed config, `plugins` property must be an array.\nSee more info here: https://github.com/svg/svgo#configuration")
+const resolvedPlugins=plugins.filter(plugin=>plugin!=null).map(resolvePluginConfig)
+resolvedPlugins.length<plugins.length&&console.warn("Warning: plugins list includes null or undefined elements, these will be ignored.")
+const globalOverrides={}
+config.floatPrecision!=null&&(globalOverrides.floatPrecision=config.floatPrecision)
+invokePlugins(ast,info,resolvedPlugins,null,globalOverrides)
+output=stringifySvg(ast,config.js2svg)
+if(!(output.length<prevResultSize))break
+input=output
+prevResultSize=output.length}config.datauri&&(output=encodeSVGDatauri(output,config.datauri))
+return{data:output}}
+export{VERSION,_collections,builtinPlugins,mapNodesToParents,optimize,querySelector,querySelectorAll}
