@@ -1,0 +1,336 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCR Table - Extract Table to CSV and XLSX | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+table.pv{border-collapse:collapse;font-size:13px;margin-top:8px}table.pv td{border:1px solid #2a2f3b;padding:3px 8px;white-space:pre}table.pv td.nm{text-align:right}table.pv td.em{background:#10131a}table.pv td.lo{outline:1px solid var(--wn)}.sc{overflow:auto;max-width:100%}
+canvas#view{max-width:100%;border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:block}
+pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>OCR Table</h1>
+<p class="mu">Turn a picture of a table into a spreadsheet. The page reads the words with their positions, groups them into rows, finds column boundaries from the vertical white space that every row respects, and lets you download CSV, XLSX or JSON. Declared rules: an empty cell stays empty (never dropped or filled in); a cell whose text crosses several columns is kept once, in its first column, and exported as a merged cell in XLSX with blanks to its right in CSV; a row that has fewer cells than the table is padded with empty cells and listed under warnings; the first row is not assumed to be a header; in XLSX, plain numbers become numeric cells (thousands commas removed) while codes with leading zeros, currency and percent values stay text. Ruling lines are erased before reading, and small images are enlarged 2x; text touching a line can lose a pixel or two. Look-alike characters (0 and O, 1 and l) can still be misread, so check cells flagged low confidence. Limits: text wrapped over several lines inside one cell becomes several rows, vertical merges are not detected, and columns closer than about one text height merge. Everything runs on your device; your files never leave it.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image of a table here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
+<div class="card" id="ctrl" hidden>
+ <label>Language: <select id="lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">English + Hindi</option></select></label>
+ <label><input type="checkbox" id="rules" checked> remove ruling lines before reading</label>
+ <label><input type="checkbox" id="numx" checked> numbers as numbers in XLSX</label>
+ <label><input type="checkbox" id="fsafe" checked> neutralise spreadsheet formulas in CSV</label>
+ <button class="go" id="go">Extract table</button> <span class="mu" id="busy"></span>
+</div>
+<div class="card" id="viewcard" hidden><canvas id="view"></canvas></div>
+<div class="card" id="outcard" hidden>
+ <div id="summary" class="mu"></div><div id="warn" class="wn"></div>
+ <div class="sc" id="pv"></div>
+ <button class="dl" id="dlcsv">Download table.csv</button> <button class="dl" id="dlxlsx">Download table.xlsx</button> <button class="dl" id="dljson">Download table.json</button>
+</div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file'),view=$('view');
+let IMG=null,W=0,H=0,workers={},busy=false,LAST=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function hideOut(){$('outcard').hidden=true;LAST=null}
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';
+ IMG=null;hideOut();$('ctrl').hidden=true;$('viewcard').hidden=true;
+ window.__tbl={error:kind||'refused'};window.__ready=true;
+}
+function setFile(f){
+ $('result').innerHTML='';window.__tbl=null;window.__ready=false;hideOut();
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name))return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  URL.revokeObjectURL(url);
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return fail('Could not read this image - the file appears to be corrupt.','corrupt');
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
+  IMG=c;W=w;H=h;
+  $('droplabel').textContent=f.name+' loaded - click to replace';
+  $('ctrl').hidden=false;$('viewcard').hidden=false;
+  draw(null);
+  window.__tbl={loaded:true,page:{w:W,h:H}};window.__ready=true;
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);fail('Could not read this image - the file appears to be corrupt.','corrupt')};
+ img.src=url;
+}
+function draw(doc){
+ view.width=W;view.height=H;
+ const ctx=view.getContext('2d');ctx.drawImage(IMG,0,0);
+ if(!doc||!doc.table)return;
+ const t=doc.table;ctx.lineWidth=Math.max(1,W/600);
+ ctx.strokeStyle='#7c5cff';
+ t.columns.forEach(c=>ctx.strokeRect(c.x0,t.bbox.y,c.x1-c.x0,t.bbox.h));
+ ctx.strokeStyle='#ef4444';ctx.globalAlpha=.6;
+ t.rowBands.forEach(r=>ctx.strokeRect(t.bbox.x,r.y0,t.bbox.w,r.y1-r.y0));ctx.globalAlpha=1;
+}
+// ---- table structure (pure: words in, grid out) ----
+const med=a=>{if(!a.length)return 0;const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};
+function buildTable(words){
+ const ws=words.filter(w=>w&&w.text&&String(w.text).trim()&&w.bbox).map(w=>({text:String(w.text).trim(),conf:w.conf==null?100:w.conf,x0:w.bbox.x,y0:w.bbox.y,x1:w.bbox.x+w.bbox.w,y1:w.bbox.y+w.bbox.h}));
+ if(ws.length<2)return{error:'no-table',reason:'Not enough text to form a table.'};
+ const th=med(ws.map(w=>w.y1-w.y0))||20;
+ // rows
+ ws.sort((a,b)=>(a.y0+a.y1)-(b.y0+b.y1));
+ const rows=[];
+ ws.forEach(w=>{
+  const cy=(w.y0+w.y1)/2,r=rows[rows.length-1];
+  if(r&&Math.abs(cy-r.cy)<=th*0.6){r.w.push(w);r.cy=r.w.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/r.w.length}
+  else rows.push({w:[w],cy});
+ });
+ const GAP=th*1.0;
+ // candidates (cells before column assignment)
+ rows.forEach(r=>{
+  r.w.sort((a,b)=>a.x0-b.x0);
+  r.c=[];let cur=null;
+  r.w.forEach(w=>{
+   if(cur&&w.x0-cur.x1<=GAP){cur.x1=Math.max(cur.x1,w.x1);cur.y0=Math.min(cur.y0,w.y0);cur.y1=Math.max(cur.y1,w.y1);cur.words.push(w)}
+   else{cur={x0:w.x0,x1:w.x1,y0:w.y0,y1:w.y1,words:[w]};r.c.push(cur)}
+  });
+  r.y0=Math.min(...r.w.map(w=>w.y0));r.y1=Math.max(...r.w.map(w=>w.y1));
+ });
+ const nR=rows.length;
+ if(nR<2)return{error:'no-table',reason:'Only one row of text was found, so there is no table structure.'};
+ const minX=Math.floor(Math.min(...ws.map(w=>w.x0))),maxX=Math.ceil(Math.max(...ws.map(w=>w.x1)));
+ const span=maxX-minX+1,cover=new Int32Array(span);
+ rows.forEach(r=>{const seen=new Uint8Array(span);r.c.forEach(c=>{for(let x=Math.floor(c.x0)-minX;x<=Math.ceil(c.x1)-minX;x++)seen[x]=1});for(let x=0;x<span;x++)cover[x]+=seen[x]});
+ const T=Math.floor(0.34*nR);
+ // low-coverage runs; candidates fully inside a run are a sparse column, candidates leaving it are spans
+ const gaps=[];
+ let x=0;
+ while(x<span){
+  if(cover[x]>T){x++;continue}
+  let e=x;while(e+1<span&&cover[e+1]<=T)e++;
+  const rx0=x+minX,rx1=e+minX;
+  const occ=[];
+  rows.forEach(r=>r.c.forEach(c=>{
+   const a=Math.floor(c.x0),b=Math.ceil(c.x1);
+   if(a>=rx0&&b<=rx1)occ.push([a,b]);
+  }));
+  occ.sort((p,q)=>p[0]-q[0]);
+  let pos=rx0;
+  const push=(a,b)=>{if(b-a>GAP)gaps.push([a,b])};
+  occ.forEach(o=>{if(o[0]>pos)push(pos,o[0]);pos=Math.max(pos,o[1])});
+  if(rx1>=pos)push(pos,rx1);
+  x=e+1;
+ }
+ gaps.sort((p,q)=>p[0]-q[0]);
+ // gaps touching the table edge are margins, not separators
+ const cuts=gaps.filter(g=>g[0]>minX&&g[1]<maxX);
+ const cols=[];let start=minX;
+ cuts.forEach(g=>{cols.push({x0:start,x1:g[0]});start=g[1]});
+ cols.push({x0:start,x1:maxX});
+ const nC=cols.length;
+ if(nC<2)return{error:'no-table',reason:'Only one column of text was found, so there is no table structure.'};
+ const colOf=(a,b)=>{const hit=[];cols.forEach((c,i)=>{if(Math.min(b,c.x1)-Math.max(a,c.x0)>0)hit.push(i)});return hit};
+ const grid=[],cells=[],merges=[],warnings=[],rowMeta=[];
+ rows.forEach((r,ri)=>{
+  const row=new Array(nC).fill(''),cr=new Array(nC).fill(null);
+  r.c.forEach(c=>{
+   const hit=colOf(c.x0,c.x1);if(!hit.length)return;
+   const c0=hit[0],txt=c.words.map(w=>w.text).join(' ');
+   const conf=c.words.reduce((s,w)=>s+w.conf,0)/c.words.length;
+   if(row[c0]){row[c0]+=' '+txt}else row[c0]=txt;
+   const m=cr[c0];
+   cr[c0]={text:row[c0],confidence:Math.round(((m?m.confidence:conf)+conf)/(m?2:1)*10)/10,colspan:Math.max(m?m.colspan:1,hit.length),bbox:{x:Math.round(c.x0),y:Math.round(c.y0),w:Math.round(c.x1-c.x0),h:Math.round(c.y1-c.y0)}};
+   if(hit.length>1)merges.push({row:ri+1,col:c0+1,rowspan:1,colspan:hit.length});
+  });
+  grid.push(row);cells.push(cr);
+  const spans=cr.reduce((s,c)=>s+(c?c.colspan:0),0);
+  const filled=cr.filter(Boolean).length;
+  if(filled<nC&&!(filled===1&&cr.some(c=>c&&c.colspan===nC)))rowMeta.push({row:ri+1,filled,blanks:nC-spans<0?0:nC-spans});
+ });
+ // blanks are only those not covered by a span
+ const blanks=[];
+ grid.forEach((row,ri)=>{
+  const covered=new Array(nC).fill(false);
+  cells[ri].forEach((c,ci)=>{if(c)for(let k=0;k<c.colspan;k++)covered[ci+k]=true});
+  covered.forEach((cv,ci)=>{if(!cv)blanks.push({row:ri+1,col:ci+1})});
+ });
+ const incomplete=[];
+ grid.forEach((row,ri)=>{
+  const covered=new Array(nC).fill(false);
+  cells[ri].forEach((c,ci)=>{if(c)for(let k=0;k<c.colspan;k++)covered[ci+k]=true});
+  const missing=covered.filter(v=>!v).length;
+  if(missing>0){
+   let last=-1;covered.forEach((v,i)=>{if(v)last=i});
+   const trailing=covered.slice(last+1).length;
+   incomplete.push({row:ri+1,filledColumns:nC-missing,columns:nC,trailingMissing:trailing});
+  }
+ });
+ incomplete.forEach(i=>warnings.push('Row '+i.row+' has '+i.filledColumns+' of '+i.columns+' cells; the missing '+(i.columns-i.filledColumns)+' exported as empty.'));
+ const low=[];
+ cells.forEach((cr,ri)=>cr.forEach((c,ci)=>{if(c&&c.confidence<60)low.push({row:ri+1,col:ci+1,confidence:c.confidence})}));
+ low.forEach(l=>warnings.push('Low confidence ('+l.confidence+') in row '+l.row+', column '+l.col+': check this cell.'));
+ const bx0=Math.min(...rows.map(r=>Math.min(...r.w.map(w=>w.x0)))),by0=Math.min(...rows.map(r=>r.y0)),by1=Math.max(...rows.map(r=>r.y1));
+ return{
+  rows:nR,cols:nC,grid,cells,merges,blanks,incomplete,warnings,
+  columns:cols,rowBands:rows.map(r=>({y0:Math.round(r.y0),y1:Math.round(r.y1)})),
+  bbox:{x:Math.round(bx0),y:Math.round(by0),w:Math.round(maxX-bx0),h:Math.round(by1-by0)}
+ };
+}
+// ---- exporters ----
+const NUM=/^-?(?:(?:0|[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*)(?:\.\d+)?|0\.\d+)$/;
+function numVal(s){
+ if(!NUM.test(s))return null;
+ const v=s.replace(/,/g,'');
+ if(v.replace(/[-.]/g,'').length>15)return null;
+ return v;
+}
+function csvCell(s,safe){
+ s=String(s);
+ if(safe&&/^[=@]/.test(s)||safe&&/^[+-]/.test(s)&&!numVal(s)&&!/^[+-]?[\d.]/.test(s))s="'"+s;
+ return /[",\r\n]/.test(s)||/^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function toCSV(grid,safe){return grid.map(r=>r.map(c=>csvCell(c,safe)).join(',')).join('\r\n')+'\r\n'}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+ files.forEach(f=>{
+  const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+  const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0)]);
+  parts.push(lh,nm,d);
+  cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+  off+=lh.length+nm.length+d.length;
+ });
+ let cdl=0;cd.forEach(c=>cdl+=c.length);
+ const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdl),...u32(off),...u16(0)]);
+ const all=[...parts,...cd,end];let tot=0;all.forEach(a=>tot+=a.length);
+ const out=new Uint8Array(tot);let p=0;all.forEach(a=>{out.set(a,p);p+=a.length});return out;
+}
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function colName(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function toXLSX(grid,merges,numbers){
+ let sd='';
+ grid.forEach((row,ri)=>{
+  sd+='<row r="'+(ri+1)+'">';
+  row.forEach((v,ci)=>{
+   if(v==='')return;
+   const ref=colName(ci)+(ri+1),n=numbers?numVal(v):null;
+   if(n!==null)sd+='<c r="'+ref+'"><v>'+n+'</v></c>';
+   else sd+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';
+  });
+  sd+='</row>';
+ });
+ const mc=merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+colName(m.col-1)+m.row+':'+colName(m.col-1+m.colspan-1)+(m.row+m.rowspan-1)+'"/>').join('')+'</mergeCells>':'';
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+ return zipStore([
+  {name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+  {name:'_rels/.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:'xl/workbook.xml',data:X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Table" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+  {name:'xl/_rels/workbook.xml.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+  {name:'xl/styles.xml',data:X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+  {name:'xl/worksheets/sheet1.xml',data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+sd+'</sheetData>'+mc+'</worksheet>'}
+ ]);
+}
+// ---- OCR ----
+async function getWorker(lang){
+ if(workers[lang])return workers[lang];
+ const base=new URL('../assets/ocr/',location.href).href;
+ const w=await Tesseract.createWorker(lang,Tesseract.OEM.LSTM_ONLY,{
+  workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+ workers[lang]=w;return w;
+}
+// ---- input preparation: ruling-line removal and upscaling of small scans ----
+function stripRules(src){
+ const w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(src,0,0);
+ const im=x.getImageData(0,0,w,h),d=im.data,dark=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++)dark[i]=(d[i*4]*0.3+d[i*4+1]*0.59+d[i*4+2]*0.11)<170?1:0;
+ const kill=new Uint8Array(w*h),LH=Math.max(40,Math.round(w*0.12)),LV=Math.max(40,Math.round(h*0.12));
+ let n=0;
+ for(let y=0;y<h;y++){let x0=-1;for(let xx=0;xx<=w;xx++){const v=xx<w&&dark[y*w+xx];if(v&&x0<0)x0=xx;if(!v&&x0>=0){if(xx-x0>=LH){for(let k=x0;k<xx;k++)kill[y*w+k]=1;n++}x0=-1}}}
+ for(let xx=0;xx<w;xx++){let y0=-1;for(let y=0;y<=h;y++){const v=y<h&&dark[y*w+xx];if(v&&y0<0)y0=y;if(!v&&y0>=0){if(y-y0>=LV){for(let k=y0;k<y;k++)kill[k*w+xx]=1;n++}y0=-1}}}
+ if(!n)return{canvas:src,removed:0};
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){
+  let k=kill[y*w+xx];
+  if(!k){ // grow by one pixel so anti-aliased edges of a line go too
+   if(xx>0&&kill[y*w+xx-1]&&dark[y*w+xx]||xx<w-1&&kill[y*w+xx+1]&&dark[y*w+xx]||y>0&&kill[(y-1)*w+xx]&&dark[y*w+xx]||y<h-1&&kill[(y+1)*w+xx]&&dark[y*w+xx])k=1;
+  }
+  if(k){const o=(y*w+xx)*4;d[o]=d[o+1]=d[o+2]=255}
+ }
+ x.putImageData(im,0,0);return{canvas:c,removed:n};
+}
+function prepare(src,rules){
+ let r={canvas:src,removed:0};
+ if(rules)r=stripRules(src);
+ let sc=1;const m=Math.max(src.width,src.height);
+ if(m<1600){sc=Math.min(2,3000/m)}
+ if(sc>1){const c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(r.canvas,0,0,c.width,c.height);r.canvas=c}
+ r.scale=sc;return r;
+}
+function render(doc){
+ const t=doc.table;
+ let h='<table class="pv">';
+ const skip=t.grid.map(()=>new Array(t.cols).fill(false));
+ t.grid.forEach((row,ri)=>{
+  h+='<tr>';
+  for(let ci=0;ci<t.cols;ci++){
+   if(skip[ri][ci])continue;
+   const c=t.cells[ri][ci],v=row[ci];
+   let cs=1;
+   if(c&&c.colspan>1){cs=c.colspan;for(let k=1;k<cs;k++)skip[ri][ci+k]=true}
+   const cls=(v===''?'em':'')+(numVal(v)!==null?' nm':'')+(c&&c.confidence<60?' lo':'');
+   h+='<td'+(cs>1?' colspan="'+cs+'"':'')+' class="'+cls+'">'+esc(v)+'</td>';
+  }
+  h+='</tr>';
+ });
+ $('pv').innerHTML=h+'</table>';
+ $('summary').textContent=t.rows+' row(s) x '+t.cols+' column(s), '+t.merges.length+' merged cell(s), '+t.blanks.length+' empty cell(s).';
+ $('warn').innerHTML=t.warnings.map(w=>'<div>'+esc(w)+'</div>').join('');
+}
+function makeDoc(tbl,lang){
+ return{schema:'aitools.ocr-table',version:1,
+  coordinateSpace:{unit:'pixel',origin:'top-left',x:'right',y:'down',reference:'original image'},
+  page:{width:W,height:H},language:lang,
+  assumptions:['empty cells stay empty','merged cell kept once in its first column','first row is not assumed to be a header','vertical merges not detected','text wrapped inside a cell becomes several rows'],
+  table:tbl,grid:tbl.grid};
+}
+async function extract(){
+ if(!IMG||busy)return;
+ busy=true;$('go').disabled=true;$('busy').textContent='reading table...';$('result').innerHTML='';hideOut();
+ const lang=$('lang').value;
+ try{
+  const wk=await getWorker(lang);
+  const pre=prepare(IMG,$('rules').checked),S=pre.scale;
+  const res=await wk.recognize(pre.canvas,{},{blocks:true,text:true,hocr:false,tsv:false});
+  const words=(res.data.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox).map(w=>({text:w.text,conf:w.confidence,bbox:{x:w.bbox.x0/S,y:w.bbox.y0/S,w:(w.bbox.x1-w.bbox.x0)/S,h:(w.bbox.y1-w.bbox.y0)/S}}));
+  const tbl=buildTable(words);
+  if(tbl.error){
+   $('result').innerHTML='<p class="wn">'+esc(tbl.reason)+' Nothing was exported.</p>';
+   draw(null);window.__tbl={done:true,none:true,reason:tbl.error};
+  }else{
+   LAST=makeDoc(tbl,lang);LAST.preprocessing={rulingLineRuns:pre.removed,upscale:S};
+   draw(LAST);render(LAST);$('outcard').hidden=false;
+   window.__tbl={done:true,doc:LAST};
+  }
+ }catch(e){
+  $('result').innerHTML='<p class="er">Table extraction failed: '+esc(e.message||'engine error')+'</p>';
+  window.__tbl={error:'ocr-failed'};
+ }
+ $('busy').textContent='';busy=false;$('go').disabled=false;
+}
+$('go').onclick=extract;
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const csvOut=()=>toCSV(LAST.grid,$('fsafe').checked);
+const xlsxOut=()=>toXLSX(LAST.grid,LAST.table.merges,$('numx').checked);
+$('dlcsv').onclick=()=>{if(LAST)save(new Blob([csvOut()],{type:'text/csv;charset=utf-8'}),'table.csv')};
+$('dlxlsx').onclick=()=>{if(LAST)save(new Blob([xlsxOut()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'table.xlsx')};
+$('dljson').onclick=()=>{if(LAST)save(new Blob([JSON.stringify(LAST,null,2)],{type:'application/json'}),'table.json')};
+window.__tblCtl={extract:()=>extract(),setLang:l=>{$('lang').value=l},build:buildTable,csv:(g,s)=>toCSV(g,s),xlsx:(g,m,n)=>Array.from(toXLSX(g,m,n)),numVal,
+ curCsv:()=>LAST?csvOut():null,curXlsx:()=>LAST?Array.from(xlsxOut()):null};
+window.__tbl=null;window.__ready=true;
+</script></body></html>
