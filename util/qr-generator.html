@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Code Generator - PNG and SVG, No Upload | AItools</title>
+<meta name="description" content="Make a QR code from any text or link: error correction level, size, colors, quiet zone, download as PNG or SVG. Built-in encoder, versions 1 to 40. Runs in your browser; your content is never uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/qr-generator.html"><meta property="og:title" content="QR Code Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/qr-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"QR Code Generator","description":"Make QR codes in your browser, download PNG or SVG.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/qr-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+textarea{width:100%;min-height:90px;resize:vertical}input[type=color]{padding:2px;width:44px;height:36px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+#pv{background:#fff;border-radius:12px;padding:12px;text-align:center}#cv{max-width:100%;height:auto;image-rendering:pixelated}
+.er{color:var(--er)}.warn{color:#f0b429}@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>QR Code Generator</h1>
+<p class="mu">Turn text or a link into a QR code. Runs in your browser; your content never leaves your device.</p>
+<textarea id="t" spellcheck="false" aria-label="Text or link" placeholder="https://example.com"></textarea>
+<div class="row">
+<label>Error correction <select id="e"><option value="L">L (7%)</option><option value="M" selected>M (15%)</option><option value="Q">Q (25%)</option><option value="H">H (30%)</option></select></label>
+<label>Pixels per module <input id="s" type="number" min="1" max="40" value="8" style="width:70px"></label>
+<label>Quiet zone <input id="m" type="number" min="0" max="16" value="4" style="width:70px"></label>
+<label>Dark <input id="fg" type="color" value="#000000"></label><label>Light <input id="bg" type="color" value="#ffffff"></label>
+</div>
+<div id="st" class="card" role="status" aria-live="polite">Type something to make a QR code.</div>
+<div id="pv"><canvas id="cv" width="1" height="1" aria-label="QR code preview"></canvas></div>
+<div class="row"><button id="dp">Download PNG</button><button id="ds">Download SVG</button></div>
+<footer class="mu"><p>Related: <a href="../dev/encode-hash.html">Base64, Hash and JWT</a> &middot; <a href="../dev/regex-tester.html">Regex Tester</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+// ---- QR encoder (ISO/IEC 18004), byte mode, versions 1-40 ----
+const ECC=[[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+[-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+[-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+const NB=[[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+[-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+[-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+const LV={L:0,M:1,Q:2,H:3},FMT={L:1,M:0,Q:3,H:2};
+function rawModules(v){let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r}
+function dataCw(v,l){return Math.floor(rawModules(v)/8)-ECC[l][v]*NB[l][v]}
+const EXP=new Uint8Array(512),LOG=new Uint8Array(256);
+(function(){let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11D}for(let i=255;i<512;i++)EXP[i]=EXP[i-255]})();
+const gmul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+function rsGen(d){let g=[1];for(let i=0;i<d;i++){const n=new Array(g.length+1).fill(0);for(let j=0;j<g.length;j++){n[j]^=g[j];n[j+1]^=gmul(g[j],EXP[i])}g=n}return g}
+function rsRem(data,d){const g=rsGen(d),r=new Array(d).fill(0);
+  for(const b of data){const f=b^r.shift();r.push(0);for(let i=0;i<d;i++)r[i]^=gmul(g[i+1],f)}return r}
+function utf8(s){return Array.from(new TextEncoder().encode(s))}
+function encode(text,ecl){
+  const l=LV[ecl];if(l===undefined)throw new Error("Bad error-correction level");
+  const bytes=utf8(text);let ver=0;
+  for(let v=1;v<=40;v++){const cc=v<=9?8:16;const bits=4+cc+bytes.length*8;if(bits<=dataCw(v,l)*8&&bytes.length<(1<<cc)){ver=v;break}}
+  if(!ver)throw new Error("Too much data for a QR code ("+bytes.length+" bytes; the most at level "+ecl+" is "+maxBytes(ecl)+")");
+  const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,ver<=9?8:16);bytes.forEach(b=>put(b,8));
+  const cap=dataCw(ver,l)*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+  for(let pad=0xEC;bits.length<cap;pad^=0xEC^0x11)put(pad,8);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+  // blocks
+  const nb=NB[l][ver],el=ECC[l][ver],raw=Math.floor(rawModules(ver)/8),ns=nb-raw%nb,sl=Math.floor(raw/nb);
+  const blocks=[];for(let i=0,k=0;i<nb;i++){const dat=data.slice(k,k+sl-el+(i<ns?0:1));k+=dat.length;const ec=rsRem(dat,el);if(i<ns)dat.push(0);blocks.push(dat.concat(ec))}
+  const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)all.push(b[i])});
+  // matrix
+  const size=ver*4+17;const M=Array.from({length:size},()=>new Array(size).fill(false)),F=Array.from({length:size},()=>new Array(size).fill(false));
+  const setF=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+  for(let i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0)}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)setF(x,y,d!==2&&d!==4)}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  if(ver>1){const n=Math.floor(ver/7)+2,step=ver===32?26:Math.ceil((ver*4+4)/(n*2-2))*2;const pos=[6];for(let p=size-7;pos.length<n;p-=step)pos.splice(1,0,p);
+    for(let a=0;a<n;a++)for(let b=0;b<n;b++){if((a===0&&b===0)||(a===0&&b===n-1)||(a===n-1&&b===0))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(pos[a]+dx,pos[b]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}}
+  const fmtArea=(mask)=>{const d=(FMT[ecl]<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const bits=((d<<10)|r)^0x5412;const bit=i=>((bits>>>i)&1)!==0;
+    for(let i=0;i<=5;i++)setF(8,i,bit(i));setF(8,7,bit(6));setF(8,8,bit(7));setF(7,8,bit(8));for(let i=9;i<15;i++)setF(14-i,8,bit(i));
+    for(let i=0;i<8;i++)setF(size-1-i,8,bit(i));for(let i=8;i<15;i++)setF(8,size-15+i,bit(i));setF(8,size-8,true)};
+  fmtArea(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const bits=(ver<<12)|r;for(let i=0;i<18;i++){const b=((bits>>>i)&1)!==0,a=size-11+i%3,c=Math.floor(i/3);setF(a,c,b);setF(c,a,b)}}
+  // data
+  let k=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+    if(!F[y][x]&&k<all.length*8){M[y][x]=((all[k>>>3]>>>(7-(k&7)))&1)!==0;k++}}}
+  const MASK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MASK[m](x,y))M[y][x]=!M[y][x]};
+  let best=0,bp=Infinity;
+  for(let m=0;m<8;m++){apply(m);fmtArea(m);const p=penalty(M,size);if(p<bp){bp=p;best=m}apply(m)}
+  apply(best);fmtArea(best);
+  return {version:ver,size,mask:best,ecl,bytes:bytes.length,modules:M};
+}
+function maxBytes(ecl){const l=LV[ecl];let m=0;for(let v=40;v>=1;v--){const cc=v<=9?8:16;const c=Math.floor((dataCw(v,l)*8-4-cc)/8);if(v===40)return c}return m}
+function penalty(M,n){let p=0;
+  for(let y=0;y<n;y++){let run=1;for(let x=1;x<=n;x++){if(x<n&&M[y][x]===M[y][x-1])run++;else{if(run>=5)p+=3+run-5;run=1}}}
+  for(let x=0;x<n;x++){let run=1;for(let y=1;y<=n;y++){if(y<n&&M[y][x]===M[y-1][x])run++;else{if(run>=5)p+=3+run-5;run=1}}}
+  for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+  const A=[1,0,1,1,1,0,1,0,0,0,0],B=[0,0,0,0,1,0,1,1,1,0,1];
+  const hit=(get)=>{for(let i=0;i+11<=n;i++){let a=true,b=true;for(let k=0;k<11;k++){const v=get(i+k)?1:0;if(v!==A[k])a=false;if(v!==B[k])b=false}if(a)p+=40;if(b)p+=40}};
+  for(let y=0;y<n;y++)hit(x=>M[y][x]);for(let x=0;x<n;x++)hit(y=>M[y][x]);
+  let dark=0;for(const r of M)for(const c of r)if(c)dark++;const tot=n*n;p+=(Math.ceil(Math.abs(dark*20-tot*10)/tot)-1)*10;return p}
+function toSvg(q,margin,fg,bg){const n=q.size+margin*2;let d="";
+  for(let y=0;y<q.size;y++){let x=0;while(x<q.size){if(q.modules[y][x]){let e=x;while(e<q.size&&q.modules[y][e])e++;d+="M"+(x+margin)+" "+(y+margin)+"h"+(e-x)+"v1h-"+(e-x)+"z";x=e}else x++}}
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+" "+n+'" shape-rendering="crispEdges"><rect width="'+n+'" height="'+n+'" fill="'+bg+'"/><path d="'+d+'" fill="'+fg+'"/></svg>'}
+window.__qr={encode,toSvg,maxBytes};
+// ---- UI ----
+let cur=null;
+function lum(h){const n=parseInt(h.slice(1),16);const c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function draw(){
+  const t=$("t").value,st=$("st"),cv=$("cv");cur=null;
+  if(!t){st.className="card";st.textContent="Type something to make a QR code.";cv.width=cv.height=1;cv.getContext("2d").clearRect(0,0,1,1);return}
+  let q;try{q=encode(t,$("e").value)}catch(e){st.className="card er";st.textContent=e.message;cv.width=cv.height=1;return}
+  const s=Math.max(1,Math.min(40,+$("s").value||8)),m=Math.max(0,Math.min(16,+$("m").value||0)),fg=$("fg").value,bg=$("bg").value;
+  const n=q.size+m*2;cv.width=cv.height=n*s;const c=cv.getContext("2d");c.fillStyle=bg;c.fillRect(0,0,n*s,n*s);c.fillStyle=fg;
+  for(let y=0;y<q.size;y++)for(let x=0;x<q.size;x++)if(q.modules[y][x])c.fillRect((x+m)*s,(y+m)*s,s,s);
+  cur={q,s,m,fg,bg};
+  let msg="Version "+q.version+" ("+q.size+"x"+q.size+" modules), mask "+q.mask+", "+q.bytes+" bytes. Image "+n*s+"x"+n*s+" px.";
+  const warn=[];if(lum(fg)>=lum(bg))warn.push("Dark modules should be darker than the light background, or many scanners will fail.");
+  if(m<4)warn.push("A quiet zone under 4 modules can stop some scanners.");
+  st.className="card"+(warn.length?" warn":"");st.textContent=msg+(warn.length?" "+warn.join(" "):"")}
+["t","e","s","m","fg","bg"].forEach(id=>$(id).addEventListener("input",draw));
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("dp").onclick=()=>{if(!cur)return;$("cv").toBlob(b=>dl(b,"qr.png"),"image/png")};
+$("ds").onclick=()=>{if(!cur)return;dl(new Blob([toSvg(cur.q,cur.m,cur.fg,cur.bg)],{type:"image/svg+xml"}),"qr.svg")};
+})();
+</script></body></html>
