@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N-up Pages | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>N-up Pages</h1>
+<p class="mu">Put 2, 4, 6 or 9 pages on each sheet. Pages are scaled to fit, never stretched. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><label>Pages per sheet <select id="n"><option>2</option><option selected>4</option><option>6</option><option>9</option></select></label><label>Sheet <select id="size"><option value="a4">A4</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="a3">A3</option></select></label><label>Orientation <select id="ori"><option value="p">Portrait</option><option value="l">Landscape</option></select></label><label>Gap (pt) <input id="gap" type="number" min="0" max="100" value="8" style="width:70px"></label><label><input id="bd" type="checkbox"> Draw borders</label></div><div class="row"><button id="go" class="p">Create PDF</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+// visual (u,v) on the displayed page -> page-space (x,y) + text angle, honoring /Rotate
+const place=(page,u,v)=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;
+ if(r===90)return{x:W-v,y:u,a:90};if(r===180)return{x:W-u,y:H-v,a:180};if(r===270)return{x:v,y:H-u,a:270};return{x:u,y:v,a:0}};
+const vsize=page=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;return r===90||r===270?{w:H,h:W}:{w:W,h:H}};
+const AITN=window.AITN={};
+AITN.SIZES={a4:[595.28,841.89],letter:[612,792],legal:[612,1008],a3:[841.89,1190.55]};
+AITN.grid=(n,land)=>{if(n===2)return land?[2,1]:[1,2];if(n===4)return[2,2];if(n===6)return land?[3,2]:[2,3];if(n===9)return[3,3];throw new Error('Choose 2, 4, 6 or 9')};
+AITN.run=async(bytes,o)=>{const {PDFDocument,degrees,rgb}=await AITV.pdfLib();const src=await PDFDocument.load(bytes);const out=await PDFDocument.create();
+ const t=AITN.SIZES[o.size];if(!t)throw new Error('Unknown size');const land=o.ori==='l';const W=land?t[1]:t[0],H=land?t[0]:t[1];const [cols,rows]=AITN.grid(o.n,land);const g=o.gap;
+ const cw=(W-g*(cols+1))/cols,ch=(H-g*(rows+1))/rows;if(cw<=10||ch<=10)throw new Error('Gap is too large');
+ const pages=src.getPages();let np=null;
+ for(let i=0;i<pages.length;i++){const slot=i%(cols*rows);if(slot===0)np=out.addPage([W,H]);const p=pages[i];
+  const cb=p.getCropBox();const w=cb.width,h=cb.height;const r=((p.getRotation().angle%360)+360)%360;const sw=r===90||r===270;const vw=sw?h:w,vh=sw?w:h;
+  const k=Math.min(cw/vw,ch/vh);const col=slot%cols,row=Math.floor(slot/cols);const cx=g+col*(cw+g),cy=H-g-(row+1)*ch-row*g;
+  const ox=cx+(cw-vw*k)/2,oy=cy+(ch-vh*k)/2;
+  const emb=await out.embedPage(p,{left:cb.x,bottom:cb.y,right:cb.x+w,top:cb.y+h});
+  const A=r===90?{x:ox,y:oy+w*k}:r===180?{x:ox+w*k,y:oy+h*k}:r===270?{x:ox+h*k,y:oy}:{x:ox,y:oy};
+  np.drawPage(emb,{x:A.x,y:A.y,xScale:k,yScale:k,rotate:degrees(-r)});
+  if(o.border)np.drawRectangle({x:ox,y:oy,width:vw*k,height:vh*k,borderWidth:0.5,borderColor:rgb(0.4,0.4,0.4)})}
+ return out.save()};
+$('#go').onclick=async()=>{if(!cur)return;$('#msg').className='';const gap=parseFloat($('#gap').value);if(!(gap>=0&&gap<=100)){$('#msg').className='er';$('#msg').textContent='Gap must be 0 to 100 points';return}
+ $('#go').disabled=true;$('#msg').textContent='Working ...';window.__lastOut=null;try{const n=+$('#n').value;const out=await AITN.run(cur.bytes,{n,size:$('#size').value,ori:$('#ori').value,gap,border:$('#bd').checked});$('#msg').className='ok';$('#msg').textContent='Done';offer(out,n+'up',Math.ceil(cur.n/n)+' sheets')}catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
