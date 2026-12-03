@@ -1,0 +1,283 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OCR Sidecar Export - ALTO, hOCR, TSV | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+pre{background:#10131a;border-radius:8px;padding:10px;overflow:auto;max-height:340px;font-size:12px;white-space:pre}
+#checks div{margin:2px 0;font-size:13px}label{margin-right:10px;white-space:nowrap}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>OCR Sidecar Export</h1>
+<p class="mu">Read a page image and export the words with their positions as an <b>ALTO 4</b> XML file, an <b>hOCR</b> file or a <b>TSV</b> table. Coordinates are original image pixels, origin top-left. Files are UTF-8 (TSV can add a BOM for Excel). Before you download, the page re-reads its own output with a separate parser and checks the word count, text, boxes and Unicode, and shows each check. Text is normalised to NFC by default and any characters XML cannot hold are removed and counted. Only English and Hindi are available. Confidence values are the engine's own guide.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
+<div class="card" id="ctrl" hidden>
+ <label>Language: <select id="lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">English + Hindi</option></select></label>
+ <label>Format: <select id="fmt"><option value="alto">ALTO 4 (.xml)</option><option value="hocr">hOCR (.hocr)</option><option value="tsv">TSV (.tsv)</option></select></label>
+ <label>Unicode: <select id="norm"><option value="NFC">NFC</option><option value="none">As read</option></select></label>
+ <label id="bomlab"><input type="checkbox" id="bom"> TSV: add UTF-8 BOM</label>
+ <button class="go" id="go">Read and export</button> <span class="mu" id="busy"></span>
+</div>
+<div class="card" id="outcard" hidden>
+ <div id="summary" class="mu"></div><div id="checks"></div>
+ <pre id="out"></pre>
+ <button class="dl" id="dl">Download</button>
+</div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file');
+let IMG=null,W=0,H=0,FN='image',workers={},busy=false,DOC=null,OUT=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function hideOut(){DOC=null;OUT=null;$('outcard').hidden=true;$('result').innerHTML=''}
+function fail(msg,kind){hideOut();$('result').innerHTML='<p class="er">'+esc(msg)+'</p>';IMG=null;$('ctrl').hidden=true;window.__side={error:kind||'refused'};window.__ready=true}
+function setFile(f){
+ hideOut();window.__side=null;window.__ready=false;
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name))return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{URL.revokeObjectURL(url);
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return fail('Could not read this image - the file appears to be corrupt.','corrupt');
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
+  IMG=c;W=w;H=h;FN=f.name;$('droplabel').textContent=f.name+' loaded - click to replace';$('ctrl').hidden=false;
+  window.__side={loaded:true,page:{w:W,h:H}};window.__ready=true};
+ img.onerror=()=>{URL.revokeObjectURL(url);fail('Could not read this image - the file appears to be corrupt.','corrupt')};
+ img.src=url;
+}
+// ---- layout building ----
+const bb=(x0,y0,x1,y1)=>({x:Math.round(x0),y:Math.round(y0),w:Math.round(x1-x0),h:Math.round(y1-y0)});
+function union(items){
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ items.forEach(i=>{x0=Math.min(x0,i.bbox.x);y0=Math.min(y0,i.bbox.y);x1=Math.max(x1,i.bbox.x+i.bbox.w);y1=Math.max(y1,i.bbox.y+i.bbox.h)});
+ return bb(x0,y0,x1,y1);
+}
+function median(a){if(!a.length)return 0;const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]}
+function buildLayout(data,lang){
+ // tokens
+ const toks=(data.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox).map(w=>({
+  text:w.text.trim(),conf:Math.round(w.confidence*10)/10,
+  bbox:bb(w.bbox.x0,w.bbox.y0,w.bbox.x1,w.bbox.y1)}));
+ const th=median(toks.map(t=>t.bbox.h))||20;
+ // lines from engine, each split at wide horizontal gaps (separate columns sharing a baseline)
+ let rawLines=(data.lines||[]).map(l=>(l.words||[]).filter(w=>w.text&&w.text.trim()&&w.bbox).map(w=>({
+  text:w.text.trim(),conf:Math.round(w.confidence*10)/10,bbox:bb(w.bbox.x0,w.bbox.y0,w.bbox.x1,w.bbox.y1)}))).filter(a=>a.length);
+ if(!rawLines.length&&toks.length)rawLines=[toks];
+ const lines=[];
+ rawLines.forEach(ws=>{
+  ws=ws.slice().sort((a,b)=>a.bbox.x-b.bbox.x);
+  let cur=[ws[0]];
+  for(let i=1;i<ws.length;i++){
+   const prev=ws[i-1],gap=ws[i].bbox.x-(prev.bbox.x+prev.bbox.w);
+   if(gap>th*4){lines.push(cur);cur=[ws[i]]}else cur.push(ws[i]);
+  }
+  lines.push(cur);
+ });
+ const L=lines.map(ws=>({tokens:ws,bbox:union(ws),text:ws.map(t=>t.text).join(' ')}));
+ // blocks: columns by horizontal overlap + vertical proximity
+ const lh=median(L.map(l=>l.bbox.h))||th;
+ const blocks=[];
+ L.slice().sort((a,b)=>a.bbox.y-b.bbox.y||a.bbox.x-b.bbox.x).forEach(l=>{
+  let best=null;
+  for(const b of blocks){
+   const last=b.lines[b.lines.length-1];
+   const ov=Math.min(l.bbox.x+l.bbox.w,b.bbox.x+b.bbox.w)-Math.max(l.bbox.x,b.bbox.x);
+   const vgap=l.bbox.y-(last.bbox.y+last.bbox.h);
+   if(ov>0&&vgap<=lh*1.8&&vgap>=-lh*0.5){best=b;break}
+  }
+  if(best){best.lines.push(l);best.bbox=union(best.lines)}
+  else blocks.push({lines:[l],bbox:l.bbox});
+ });
+ // reading order: group blocks into column bands by x overlap, left band first, top-to-bottom inside
+ const bands=[];
+ blocks.slice().sort((a,b)=>a.bbox.x-b.bbox.x).forEach(b=>{
+  const band=bands.find(g=>Math.min(b.bbox.x+b.bbox.w,g.x1)-Math.max(b.bbox.x,g.x0)>0);
+  if(band){band.items.push(b);band.x0=Math.min(band.x0,b.bbox.x);band.x1=Math.max(band.x1,b.bbox.x+b.bbox.w)}
+  else bands.push({x0:b.bbox.x,x1:b.bbox.x+b.bbox.w,items:[b]});
+ });
+ bands.sort((a,b)=>a.x0-b.x0);
+ const ordered=[];bands.forEach(g=>g.items.sort((a,b)=>a.bbox.y-b.bbox.y).forEach(b=>ordered.push(b)));
+ let tn=0,ln=0;
+ const outBlocks=ordered.map((b,bi)=>({
+  id:'b'+(bi+1),bbox:b.bbox,
+  lines:b.lines.slice().sort((p,q)=>p.bbox.y-q.bbox.y).map(l=>({
+   id:'l'+(++ln),bbox:l.bbox,text:l.text,
+   tokens:l.tokens.map(t=>({id:'t'+(++tn),text:t.text,bbox:t.bbox,confidence:t.conf}))}))}));
+ return{
+  schema:'aitools.ocr-layout',version:1,
+  coordinateSpace:{unit:'pixel',origin:'top-left',x:'right',y:'down',reference:'original image'},
+  page:{width:W,height:H},language:lang,
+  readingOrder:outBlocks.map(b=>b.id),
+  blocks:outBlocks,
+  text:outBlocks.map(b=>b.lines.map(l=>l.text).join('\n')).join('\n\n')
+ };
+}
+
+// ---- sidecar serializers ----
+const BAD=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+function clean(s,norm,st){
+ s=String(s);
+ if(norm==='NFC')s=s.normalize('NFC');
+ // lone surrogates
+ s=s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,()=>{st.removed++;return ''});
+ s=s.replace(BAD,()=>{st.removed++;return ''});
+ return s.replace(/[\t\r\n]+/g,' ').trim();
+}
+const xe=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+function prep(doc,norm){
+ const st={removed:0,droppedEmpty:0};
+ const blocks=doc.blocks.map(b=>({id:b.id,bbox:b.bbox,lines:b.lines.map(l=>{
+  const toks=[];l.tokens.forEach(t=>{const tx=clean(t.text,norm,st);if(tx)toks.push({text:tx,bbox:t.bbox,conf:t.confidence});else st.droppedEmpty++});
+  return{bbox:l.bbox,tokens:toks}}).filter(l=>l.tokens.length)})).filter(b=>b.lines.length);
+ return{blocks,st,page:doc.page,language:doc.language};
+}
+const LANGISO={eng:'en',hin:'hi'};
+function serialize(doc,fmt,o){
+ o=o||{};const norm=o.norm||'NFC',fname=o.fileName||'image';
+ const p=prep(doc,norm),st=p.st,fnc=clean(fname,norm,st)||'image';
+ const lang=p.language,iso=LANGISO[lang]||null;
+ let text='',n=0,lines=0,blks=p.blocks.length;
+ const wc=c=>Math.max(0,Math.min(100,Math.round(c)));
+ if(fmt==='alto'){
+  let id=0,s='<?xml version="1.0" encoding="UTF-8"?>\n<alto xmlns="http://www.loc.gov/standards/alto/ns-v4#">\n<Description>\n<MeasurementUnit>pixel</MeasurementUnit>\n<sourceImageInformation><fileName>'+xe(fnc)+'</fileName></sourceImageInformation>\n<OCRProcessing ID="OCR1"><ocrProcessingStep><processingStepDescription>language '+xe(lang)+'</processingStepDescription><processingSoftware><softwareName>AItools OCR Sidecar</softwareName></processingSoftware></ocrProcessingStep></OCRProcessing>\n</Description>\n<Layout>\n<Page ID="P1" PHYSICAL_IMG_NR="1" WIDTH="'+p.page.width+'" HEIGHT="'+p.page.height+'">\n<PrintSpace HPOS="0" VPOS="0" WIDTH="'+p.page.width+'" HEIGHT="'+p.page.height+'">\n';
+  p.blocks.forEach((b,bi)=>{
+   s+='<TextBlock ID="TB'+(bi+1)+'" HPOS="'+b.bbox.x+'" VPOS="'+b.bbox.y+'" WIDTH="'+b.bbox.w+'" HEIGHT="'+b.bbox.h+'"'+(iso&&lang!=='eng+hin'?' LANG="'+iso+'"':'')+'>\n';
+   b.lines.forEach(l=>{lines++;
+    s+='<TextLine ID="TL'+lines+'" HPOS="'+l.bbox.x+'" VPOS="'+l.bbox.y+'" WIDTH="'+l.bbox.w+'" HEIGHT="'+l.bbox.h+'">';
+    l.tokens.forEach((t,i)=>{
+     if(i){const pr=l.tokens[i-1],gap=t.bbox.x-(pr.bbox.x+pr.bbox.w);if(gap>0)s+='<SP HPOS="'+(pr.bbox.x+pr.bbox.w)+'" VPOS="'+l.bbox.y+'" WIDTH="'+gap+'"/>'}
+     n++;s+='<String ID="S'+n+'" CONTENT="'+xe(t.text)+'" HPOS="'+t.bbox.x+'" VPOS="'+t.bbox.y+'" WIDTH="'+t.bbox.w+'" HEIGHT="'+t.bbox.h+'" WC="'+(wc(t.conf)/100).toFixed(2)+'"/>'});
+    s+='</TextLine>\n'});
+   s+='</TextBlock>\n'});
+  text=s+'</PrintSpace>\n</Page>\n</Layout>\n</alto>\n';
+ }else if(fmt==='hocr'){
+  let s='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">\n<html xmlns="http://www.w3.org/1999/xhtml">\n<head>\n<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>\n<title></title>\n<meta name="ocr-system" content="AItools OCR Sidecar"/>\n<meta name="ocr-capabilities" content="ocr_page ocr_carea ocr_par ocr_line ocrx_word"/>\n</head>\n<body>\n<div class="ocr_page" id="page_1"'+(iso&&lang!=='eng+hin'?' lang="'+iso+'"':'')+' title="image &quot;'+xe(fnc)+'&quot;; bbox 0 0 '+p.page.width+' '+p.page.height+'; ppageno 0">\n';
+  p.blocks.forEach((b,bi)=>{
+   s+='<div class="ocr_carea" id="block_1_'+(bi+1)+'" title="bbox '+b.bbox.x+' '+b.bbox.y+' '+(b.bbox.x+b.bbox.w)+' '+(b.bbox.y+b.bbox.h)+'">\n<p class="ocr_par" id="par_1_'+(bi+1)+'" title="bbox '+b.bbox.x+' '+b.bbox.y+' '+(b.bbox.x+b.bbox.w)+' '+(b.bbox.y+b.bbox.h)+'">\n';
+   b.lines.forEach(l=>{lines++;
+    s+='<span class="ocr_line" id="line_1_'+lines+'" title="bbox '+l.bbox.x+' '+l.bbox.y+' '+(l.bbox.x+l.bbox.w)+' '+(l.bbox.y+l.bbox.h)+'">';
+    l.tokens.forEach((t,i)=>{n++;s+=(i?' ':'')+'<span class="ocrx_word" id="word_1_'+n+'" title="bbox '+t.bbox.x+' '+t.bbox.y+' '+(t.bbox.x+t.bbox.w)+' '+(t.bbox.y+t.bbox.h)+'; x_wconf '+wc(t.conf)+'">'+xe(t.text)+'</span>'});
+    s+='</span>\n'});
+   s+='</p>\n</div>\n'});
+  text=s+'</div>\n</body>\n</html>\n';
+ }else if(fmt==='tsv'){
+  let s='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n';
+  s+='1\t1\t0\t0\t0\t0\t0\t0\t'+p.page.width+'\t'+p.page.height+'\t-1\t\n';
+  p.blocks.forEach((b,bi)=>{
+   s+='2\t1\t'+(bi+1)+'\t0\t0\t0\t'+b.bbox.x+'\t'+b.bbox.y+'\t'+b.bbox.w+'\t'+b.bbox.h+'\t-1\t\n';
+   s+='3\t1\t'+(bi+1)+'\t1\t0\t0\t'+b.bbox.x+'\t'+b.bbox.y+'\t'+b.bbox.w+'\t'+b.bbox.h+'\t-1\t\n';
+   b.lines.forEach((l,li)=>{lines++;
+    s+='4\t1\t'+(bi+1)+'\t1\t'+(li+1)+'\t0\t'+l.bbox.x+'\t'+l.bbox.y+'\t'+l.bbox.w+'\t'+l.bbox.h+'\t-1\t\n';
+    l.tokens.forEach((t,wi)=>{n++;s+='5\t1\t'+(bi+1)+'\t1\t'+(li+1)+'\t'+(wi+1)+'\t'+t.bbox.x+'\t'+t.bbox.y+'\t'+t.bbox.w+'\t'+t.bbox.h+'\t'+wc(t.conf)+'\t'+t.text+'\n'})})});
+  text=s;
+ }else throw new Error('unknown format');
+ const bom=fmt==='tsv'&&!!o.bom;
+ const bytes=new TextEncoder().encode(text);
+ const full=bom?Uint8Array.from([0xEF,0xBB,0xBF,...bytes]):bytes;
+ return{fmt,text,bytes:full,bom,counts:{blocks:blks,lines,words:n},removed:st.removed,droppedEmpty:st.droppedEmpty,
+  mime:{alto:'application/xml',hocr:'application/xhtml+xml',tsv:'text/tab-separated-values'}[fmt]+';charset=utf-8',
+  ext:{alto:'.alto.xml',hocr:'.hocr',tsv:'.tsv'}[fmt]};
+}
+// ---- self-check: re-read the output with a separate parser ----
+function readBack(res){
+ const out={words:[],page:null,wellFormed:true,err:''};
+ const dec=new TextDecoder('utf-8',{fatal:true});let txt;
+ try{let b=res.bytes;if(res.bom)b=b.slice(3);txt=dec.decode(b)}catch(e){return{...out,wellFormed:false,err:'not valid UTF-8'}}
+ if(res.fmt==='tsv'){
+  const rows=txt.split('\n').filter(r=>r!=='').map(r=>r.split('\t'));
+  const hd=rows.shift();
+  if(hd.length!==12){return{...out,wellFormed:false,err:'bad header'}}
+  rows.forEach(r=>{if(r.length!==12){out.wellFormed=false;out.err='row width'}
+   else if(r[0]==='1')out.page={w:+r[8],h:+r[9]};
+   else if(r[0]==='5')out.words.push({text:r[11],x:+r[6],y:+r[7],w:+r[8],h:+r[9],c:+r[10]})});
+  return out;
+ }
+ const d=new DOMParser().parseFromString(txt,'application/xml');
+ if(d.getElementsByTagName('parsererror').length)return{...out,wellFormed:false,err:'XML parse error'};
+ if(res.fmt==='alto'){
+  const pg=d.getElementsByTagName('Page')[0];out.page={w:+pg.getAttribute('WIDTH'),h:+pg.getAttribute('HEIGHT')};
+  [...d.getElementsByTagName('String')].forEach(s=>out.words.push({text:s.getAttribute('CONTENT'),x:+s.getAttribute('HPOS'),y:+s.getAttribute('VPOS'),w:+s.getAttribute('WIDTH'),h:+s.getAttribute('HEIGHT'),c:Math.round(+s.getAttribute('WC')*100)}));
+ }else{
+  const all=[...d.getElementsByTagName('*')];
+  const pg=all.find(e=>/(^| )ocr_page( |$)/.test(e.getAttribute('class')||''));
+  const m=pg&&/bbox (\d+) (\d+) (\d+) (\d+)/.exec(pg.getAttribute('title'));out.page=m?{w:+m[3],h:+m[4]}:null;
+  all.filter(e=>/(^| )ocrx_word( |$)/.test(e.getAttribute('class')||'')).forEach(e=>{
+   const t=e.getAttribute('title'),b=/bbox (\d+) (\d+) (\d+) (\d+)/.exec(t),c=/x_wconf (\d+)/.exec(t);
+   out.words.push({text:e.textContent,x:+b[1],y:+b[2],w:+b[3]-+b[1],h:+b[4]-+b[2],c:+c[1]})});
+ }
+ return out;
+}
+function verify(doc,res,norm){
+ const rb=readBack(res),ck=[];
+ const add=(n,ok,d)=>ck.push({name:n,ok:!!ok,detail:d||''});
+ add('Valid UTF-8'+(res.bom?' (BOM present)':''),rb.wellFormed||rb.err!=='not valid UTF-8',rb.err);
+ add(res.fmt==='tsv'?'Well-formed table (12 columns per row)':'Well-formed XML',rb.wellFormed,rb.err);
+ const src=[];const st={removed:0};
+ doc.blocks.forEach(b=>b.lines.forEach(l=>l.tokens.forEach(t=>{const x=clean(t.text,norm,st);if(x)src.push({text:x,b:t.bbox})})));
+ add('Word count matches ('+src.length+')',rb.words.length===src.length,rb.words.length+' read back');
+ add('Text matches word for word',rb.words.length===src.length&&rb.words.every((w,i)=>w.text===src[i].text));
+ add('Boxes match the source',rb.words.length===src.length&&rb.words.every((w,i)=>w.x===src[i].b.x&&w.y===src[i].b.y&&w.w===src[i].b.w&&w.h===src[i].b.h));
+ add('Page size matches',rb.page&&rb.page.w===doc.page.width&&rb.page.h===doc.page.height);
+ add('Every box lies inside the page',rb.page&&rb.words.every(w=>w.x>=0&&w.y>=0&&w.w>=0&&w.h>=0&&w.x+w.w<=rb.page.w+1&&w.y+w.h<=rb.page.h+1));
+ add('Confidence in range 0-100',rb.words.every(w=>w.c>=0&&w.c<=100));
+ const full=rb.words.map(w=>w.text).join('');
+ add('No control characters or lone surrogates',!BAD.test(full)&&!/[\uD800-\uDFFF](?![\uDC00-\uDFFF])/.test(full.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g,'')));
+ if(norm==='NFC')add('Text is NFC-normalised',full===full.normalize('NFC'));
+ return{checks:ck,ok:ck.every(c=>c.ok),words:rb.words.length};
+}
+// ---- OCR ----
+async function getWorker(lang){
+ if(workers[lang])return workers[lang];
+ const base=new URL('../assets/ocr/',location.href).href;
+ const w=await Tesseract.createWorker(lang,Tesseract.OEM.LSTM_ONLY,{
+  workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+ workers[lang]=w;return w;
+}
+
+async function extract(){
+ if(!IMG||busy)return;
+ busy=true;$('go').disabled=true;$('busy').textContent='reading page...';$('result').innerHTML='';
+ const lang=$('lang').value;
+ try{
+  const wk=await getWorker(lang);
+  const res=await wk.recognize(IMG,{},{blocks:true,text:true,hocr:false,tsv:false});
+  DOC=buildLayout(res.data,lang);
+  if(!DOC.blocks.length){hideOut();$('result').innerHTML='<p class="wn">No text was found on this page, so there is nothing to export.</p>';window.__side={empty:true,doc:DOC}}
+  else{render();}
+ }catch(e){
+  $('result').innerHTML='<p class="er">Export failed: '+esc(e.message||'engine error')+'</p>';
+  window.__side={error:'ocr-failed'};
+ }
+ $('busy').textContent='';busy=false;$('go').disabled=false;
+}
+function opts(){return{norm:$('norm').value,bom:$('bom').checked,fileName:FN}}
+function render(){
+ if(!DOC)return;
+ const fmt=$('fmt').value,o=opts();
+ $('bomlab').style.display=fmt==='tsv'?'':'none';
+ const r=serialize(DOC,fmt,o),v=verify(DOC,r,o.norm);OUT=r;
+ $('summary').textContent=r.counts.blocks+' block(s), '+r.counts.lines+' line(s), '+r.counts.words+' word(s), '+r.bytes.length+' bytes, UTF-8'+(r.removed?'; '+r.removed+' unsupported character(s) removed':'')+(r.droppedEmpty?'; '+r.droppedEmpty+' empty word(s) dropped':'');
+ $('checks').innerHTML=v.checks.map(c=>'<div class="'+(c.ok?'ok':'er')+'">'+(c.ok?'\u2713 ':'\u2717 ')+esc(c.name)+(c.detail?' - '+esc(c.detail):'')+'</div>').join('');
+ $('out').textContent=r.text;$('outcard').hidden=false;$('dl').disabled=!v.ok;
+ window.__side={done:true,doc:DOC,fmt,out:r.text,verify:v,counts:r.counts,removed:r.removed,bytes:Array.from(r.bytes)};
+}
+['fmt','norm','bom'].forEach(i=>$(i).onchange=render);
+$('go').onclick=extract;
+$('dl').onclick=()=>{
+ if(!OUT)return;
+ const base=FN.replace(/\.[^.]+$/,'').replace(/[^\w\-.]+/g,'_')||'page';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OUT.bytes],{type:OUT.mime}));a.download=base+OUT.ext;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+window.__sideCtl={extract:()=>extract(),setLang:l=>{$('lang').value=l},setFmt:f=>{$('fmt').value=f;render()},setNorm:n=>{$('norm').value=n;render()},setBom:b=>{$('bom').checked=b;render()},serialize,verify,readBack};
+window.__side=null;window.__ready=true;
+</script></body></html>
