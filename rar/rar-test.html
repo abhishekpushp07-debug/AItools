@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAR Test - Verify RAR Archive Integrity | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
+#wrap{overflow-x:auto}#pwrow{display:none;gap:8px;margin-top:8px}#pwrow.show{display:flex}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>RAR Test</h1>
+<p class="mu">Check a RAR3 or RAR5 archive's integrity entirely on your device: every file entry is fully decoded through a vendored unrar WASM build and its checksum verified, exactly like "unrar t", but nothing is written to disk and nothing is uploaded. Each entry is reported as verified OK or failed with the failure classified as corruption, password, or unsupported method as far as the decoder's evidence allows. Solid archives and AES password-protected files are supported; the password you type is used once in memory and never stored or sent anywhere. Links cannot be integrity-tested and are labeled. A lone volume of a multi-volume set cannot be fully tested - open the complete set in the multipart tool. Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose RAR archive">Drop a .rar here or click to choose<input id="file" type="file" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="pwrow"><input id="pwd" type="password" placeholder="Archive password (if needed)" autocomplete="off"><button id="pwgo">Apply</button></div>
+<div id="wrap" hidden><table><thead><tr><th>#</th><th>Name</th><th>Size</th><th>Packed</th><th>Flags</th><th>Extracts as / status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div style="margin:10px 0"><button class="go" id="go" hidden>Test all entries (verify checksums)</button></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector('#'+s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('drop'),inp=$('file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0]){take(inp.files[0]);inp.value=''}};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])take(e.dataTransfer.files[0])};
+function canon(p){p=p.replace(/\\/g,'/').replace(/^[A-Za-z]:/,'');const out=[];
+ for(const seg of p.split('/')){if(seg===''||seg==='.')continue;if(seg==='..'){out.pop();continue}out.push(seg)}
+ return out.join('/')}
+let FILE=null,HEADERS=null,ARC=null;
+async function listWith(pwd){const u=await window.AITV.unrar();
+ const data=await FILE.arrayBuffer();
+ const ex=await u.createExtractorFromData({data,password:pwd});
+ const {arcHeader,fileHeaders}=ex.getFileList();
+ const headers=[];let scanErr=null;
+ try{for(const h of fileHeaders)headers.push(h)}catch(e){scanErr=String((e&&e.message)||e)}
+ return {arcHeader,headers,scanErr}}
+async function take(f){window.__rx=null;window.__rxDone=null;$('result').textContent='';$('wrap').hidden=true;$('go').hidden=true;$('info').hidden=true;$('pwrow').classList.remove('show');FILE=f;
+ let r;
+ try{r=await listWith($('pwd').value)}
+ catch(err){if(/Wrong password|Password for encrypted/i.test(err.message)){$('info').hidden=false;$('info').innerHTML='<span class="wn">Archive headers are encrypted - enter the password to list its contents.</span>';$('pwrow').classList.add('show');window.__rx={needPassword:true,where:'headers'};return}
+  $('info').hidden=false;$('info').innerHTML='<span class="er">Cannot read this archive: '+err.message+'</span>';window.__rx={error:err.message};return}
+ HEADERS=r.headers;ARC=r.arcHeader;
+ const anyEnc=r.headers.some(h=>h.flags.encrypted);
+ if(anyEnc)$('pwrow').classList.add('show');
+ window.__rx={volume:r.arcHeader.flags.volume,solid:r.arcHeader.flags.solid,recovery:r.arcHeader.flags.recoveryRecord,locked:r.arcHeader.flags.lock,comment:r.arcHeader.comment||null,entries:r.headers.map(h=>({name:h.name,size:h.unpSize,packed:h.packSize,dir:h.flags.directory,enc:h.flags.encrypted,solid:h.flags.solid,link:!h.flags.directory&&h.packSize===0&&h.unpSize>0}))};
+ const info=[];info.push(r.headers.length+' entries');
+ if(r.arcHeader.flags.solid)info.push('solid archive');
+ if(r.arcHeader.flags.volume)info.push('<span class="wn">part of a multi-volume set - open the full set in the multipart tool; a single volume cannot be unpacked here</span>');
+ if(r.arcHeader.flags.recoveryRecord)info.push('recovery record present');
+ if(r.arcHeader.flags.lock)info.push('locked');
+ if(r.arcHeader.comment)info.push('comment: '+String(r.arcHeader.comment).replace(/</g,'&lt;'));
+ if(anyEnc)info.push('<span class="wn">some entries are password-protected</span>');
+ if(r.scanErr&&!r.arcHeader.flags.volume)info.push('<span class="wn">header scan stopped early: '+r.scanErr.replace(/</g,'&lt;')+' - entries below are partial</span>');
+ $('info').hidden=false;$('info').innerHTML=info.join(' | ');
+ render(null);
+ if(r.scanErr){window.__rx.scanError=r.scanErr;$('go').hidden=true}else $('go').hidden=false}
+function render(status){const tb=$('rows');tb.innerHTML='';$('wrap').hidden=false;
+ HEADERS.forEach((h,i)=>{const tr=document.createElement('tr');
+  const st=status&&status[i];
+  tr.innerHTML='<td>'+i+'</td><td class="path"></td><td>'+(h.flags.directory?'folder':fmt(h.unpSize))+'</td><td>'+(h.flags.directory?'-':fmt(h.packSize))+'</td><td class="mu"></td><td class="'+(st?(st.ok?'ok':'er'):'mu')+'"></td>';
+  tr.children[1].textContent=h.name;
+  const isLink=!h.flags.directory&&h.packSize===0&&h.unpSize>0;
+  tr.children[4].textContent=[h.flags.encrypted?'encrypted':null,h.flags.solid?'solid':null,isLink?'link':null].filter(Boolean).join(', ');
+  tr.children[5].textContent=st?st.text:(h.flags.directory?'(folder)':isLink?'(link - not followed)':'');
+  tb.append(tr)})}
+$('pwgo').onclick=()=>{if(FILE)take(FILE)};
+$('go').onclick=async()=>{const go=$('go');go.disabled=true;$('result').textContent='';
+ try{
+  const u=await window.AITV.unrar();const data=await FILE.arrayBuffer();const pwd=$('pwd').value;
+  const status=[];let ok=0,fail=0,skip=0;
+  for(const h of HEADERS){
+   if(h.flags.directory){status.push({ok:true,text:'(folder - nothing to test)'});skip++;continue}
+   if(h.packSize===0&&h.unpSize>0){status.push({ok:false,text:'link - cannot be integrity-tested here; skipped'});skip++;continue}
+   try{const ex=await u.createExtractorFromData({data,password:pwd});
+    const got=[...ex.extract({files:[h.name]}).files];
+    const f2=got.find(x=>x.fileHeader.name===h.name);
+    if(!f2||f2.extraction===undefined){status.push({ok:false,text:'FAILED - not decoded'});fail++;continue}
+    status.push({ok:true,text:'OK - checksum verified ('+fmt(h.unpSize)+')'});ok++
+   }catch(err){let rs=String(err.message||err);let cls;
+    if(/Wrong password|Password for encrypted/i.test(rs))cls='password failure';
+    else if(/damaged/i.test(rs))cls='corruption (checksum mismatch)';
+    else if(/method|unsupported/i.test(rs))cls='unsupported method';
+    else cls='decode error';
+    status.push({ok:false,text:'FAILED - '+cls+': '+rs});fail++}}
+  render(status);
+  const files=HEADERS.filter(h=>!h.flags.directory).length;
+  window.__rx.tested=ok;window.__rx.failed=fail;window.__rx.skipped=skip;
+  const cov=(ok+fail)+' of '+files+' file entries tested';
+  $('result').innerHTML=fail===0?'<p class="ok">Archive passed: '+cov+', every tested entry\'s checksum verified.'+(skip?' '+skip+' folder/link entries needed no test.':'')+'</p>'
+   :'<p class="er">Archive has problems: '+fail+' of '+files+' file entries FAILED ('+cov+').'+ ' See the table for the classified reason per entry.</p>';
+  window.__rxDone={ok,fail,skip};
+ }catch(err){const msg=String(err.message||err);
+  if(/Wrong password|Password for encrypted/i.test(msg)){$('result').innerHTML='<p class="er">Password needed or wrong: '+( $('pwd').value?'that password did not work':'enter the archive password above and try again')+'.</p>';window.__rx=window.__rx||{};window.__rx.needPassword=true}
+  else $('result').innerHTML='<p class="er">Test failed: '+msg+'</p>'}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
