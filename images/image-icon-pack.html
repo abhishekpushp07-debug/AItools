@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Icon Pack Generator | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#pv{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:8px}
+#pv canvas{border-radius:6px;background:repeating-conic-gradient(#20242e 0 25%,#14161c 0 50%) 0 0/12px 12px}
+#pv figure{margin:0;text-align:center;font-size:12px;color:var(--mu)}
+input.num{width:70px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Icon Pack Generator</h1>
+<p class="mu">One source image in, a full icon pack out: favicons (16/32/48 PNG + favicon.ico), Android/web 192 and 512, a maskable 512 with the source drawn inside the 80% safe zone, and an Apple touch icon (180, flattened - iOS does not allow alpha). Non-square sources are center-cropped to square. Includes a site.webmanifest with every size. Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>App name <input id="appname" type="text" value="My App" maxlength="40" style="width:180px"> &nbsp; Background (maskable + Apple icon) <input type="color" id="bg" value="#14161c"> &nbsp; <input type="checkbox" id="safe" checked> Safe-zone overlay on maskable preview</label>
+<button class="go" id="go">Build pack and download ZIP</button>
+<div id="pv"></div>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+let IMG=null;
+async function load(f){window.__ip=null;window.__ipDone=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ const bmp=await createImageBitmap(f).catch(()=>null);
+ if(!bmp){info.innerHTML='<span class="er">That file is not a readable image.</span>';return}
+ if(bmp.width<48||bmp.height<48){info.innerHTML='<span class="er">Image must be at least 48 x 48 px.</span>';return}
+ const side=Math.min(bmp.width,bmp.height);
+ IMG={name:f.name.replace(/\.[^.]+$/,''),bmp,w:bmp.width,h:bmp.height,side,cx:Math.floor((bmp.width-side)/2),cy:Math.floor((bmp.height-side)/2)};
+ info.textContent=f.name+' | '+IMG.w+' x '+IMG.h+(IMG.w!==IMG.h?' | center-cropped to '+side+' x '+side:' | square');
+ window.__ip={w:IMG.w,h:IMG.h,crop:{x:IMG.cx,y:IMG.cy,side}};
+ $('#opts').hidden=false;preview()}
+function render(size,{flatten=false,maskable=false}={}){
+ const cv=document.createElement('canvas');cv.width=size;cv.height=size;const cx=cv.getContext('2d');
+ if(flatten||maskable){cx.fillStyle=$('#bg').value;cx.fillRect(0,0,size,size)}
+ if(maskable){const inner=Math.round(size*0.8),off=Math.round((size-inner)/2);
+  cx.drawImage(IMG.bmp,IMG.cx,IMG.cy,IMG.side,IMG.side,off,off,inner,inner)}
+ else cx.drawImage(IMG.bmp,IMG.cx,IMG.cy,IMG.side,IMG.side,0,0,size,size);
+ return cv}
+function preview(){if(!IMG)return;const pv=$('#pv');pv.innerHTML='';
+ const items=[['favicon 48',render(48)],['192',render(192)],['maskable 512',render(512,{maskable:true})],['Apple 180',render(180,{flatten:true})]];
+ for(const [label,cv] of items){const fig=document.createElement('figure');
+  const show=document.createElement('canvas');const s=Math.min(96,cv.width);show.width=s;show.height=s;
+  show.getContext('2d').drawImage(cv,0,0,s,s);
+  if(label.startsWith('maskable')&&$('#safe').checked){const c2=show.getContext('2d');c2.strokeStyle='#7c5cff';c2.lineWidth=1.5;
+   c2.beginPath();c2.arc(s/2,s/2,s*0.4,0,7);c2.stroke()}
+  fig.append(show);const cap=document.createElement('figcaption');cap.textContent=label;fig.append(cap);pv.append(fig)}}
+$('#safe').onchange=()=>preview();$('#bg').oninput=()=>preview();
+function ico(pngs){ // pngs: [{size, bytes:Uint8Array}]
+ const head=new Uint8Array(6+16*pngs.length);const dv=new DataView(head.buffer);
+ dv.setUint16(0,0,true);dv.setUint16(2,1,true);dv.setUint16(4,pngs.length,true);
+ let off=6+16*pngs.length;const blobs=[head];
+ pngs.forEach((p,i)=>{const o=6+16*i;
+  head[o]=p.size>=256?0:p.size;head[o+1]=p.size>=256?0:p.size;head[o+2]=0;head[o+3]=0;
+  dv.setUint16(o+4,1,true);dv.setUint16(o+6,32,true);dv.setUint32(o+8,p.bytes.length,true);dv.setUint32(o+12,off,true);
+  off+=p.bytes.length;blobs.push(p.bytes)});
+ return new Blob(blobs,{type:'image/x-icon'})}
+$('#go').onclick=async()=>{if(!IMG)return;window.__ipDone=null;window.__lastBlob=null;
+ const JSZip=await window.AITV.jszip();const zip=new JSZip();
+ const pngBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+ const name=$('#appname').value.trim()||'My App';
+ const fav16=await pngBlob(render(16)),fav32=await pngBlob(render(32)),fav48=await pngBlob(render(48));
+ zip.file('favicon-16.png',fav16);zip.file('favicon-32.png',fav32);zip.file('favicon-48.png',fav48);
+ zip.file('favicon.ico',ico([{size:16,bytes:new Uint8Array(await fav16.arrayBuffer())},{size:32,bytes:new Uint8Array(await fav32.arrayBuffer())},{size:48,bytes:new Uint8Array(await fav48.arrayBuffer())}]));
+ zip.file('icon-192.png',await pngBlob(render(192)));
+ zip.file('icon-512.png',await pngBlob(render(512)));
+ zip.file('icon-maskable-512.png',await pngBlob(render(512,{maskable:true})));
+ zip.file('apple-touch-icon.png',await pngBlob(render(180,{flatten:true})));
+ const manifest={name,short_name:name,icons:[
+  {src:'favicon-16.png',sizes:'16x16',type:'image/png'},{src:'favicon-32.png',sizes:'32x32',type:'image/png'},{src:'favicon-48.png',sizes:'48x48',type:'image/png'},
+  {src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
+  {src:'icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+ zip.file('site.webmanifest',JSON.stringify(manifest,null,1));
+ const out=await zip.generateAsync({type:'blob'});window.__lastBlob=out;
+ const url=URL.createObjectURL(out);const a=document.createElement('a');a.href=url;a.download=IMG.name+'-icon-pack.zip';document.body.append(a);a.click();a.remove();
+ $('#result').innerHTML='<span class="ok">9 files | '+fmt(out.size)+' | favicons + ICO + 192/512 + maskable (80% safe zone) + Apple 180 + manifest</span>';
+ window.__ipDone={bytes:out.size,files:9}};
+window.__ready=true;
+</script></main></body></html>
