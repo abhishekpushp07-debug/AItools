@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign PDF | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tab{border:1px solid #2a2f3b}.tab.on{background:var(--ac);border-color:var(--ac)}
+.sw{width:26px;height:26px;border-radius:6px;border:2px solid transparent;cursor:pointer;padding:0}.sw.on{border-color:var(--tx)}
+#pad{display:block;background:#fff;border-radius:10px;width:100%;max-width:560px;height:180px;touch-action:none;cursor:crosshair}
+#sigprev{max-width:220px;max-height:110px;background:#fff;border-radius:8px;padding:4px}
+#stage{position:relative;display:inline-block;line-height:0;margin-top:6px;max-width:100%}
+#stage canvas{max-width:100%;height:auto;border-radius:6px;background:#fff}
+.obj{position:absolute;cursor:move;box-sizing:border-box}.obj.on{outline:1.5px dashed var(--ac);outline-offset:2px}
+.obj img{width:100%;height:100%}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input,select{min-height:40px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Sign PDF</h1>
+<p class="mu">Draw, type or upload your signature, then stamp it anywhere on any page and save a new PDF. Runs in your browser; your file and signature never leave your device. This places a visual mark, not a cryptographic certificate signature.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden>
+<div class="card"><div class="row" id="tabs"><button class="tab on" data-t="draw">Draw</button><button class="tab" data-t="type">Type</button><button class="tab" data-t="upload">Upload</button></div>
+<div id="pdraw"><canvas id="pad" width="1120" height="360"></canvas>
+<div class="row"><span id="swatches"></span><label>Pen <input id="pen" type="range" min="2" max="8" value="3" style="width:90px"></label><button id="clear">Clear</button><button id="usedraw" class="p">Use this signature</button></div></div>
+<div id="ptype" hidden><div class="row"><input id="name" type="text" maxlength="60" placeholder="Your name" style="flex:1;min-width:140px">
+<select id="style"><option value="script">Script</option><option value="hand">Handwritten</option><option value="formal">Formal</option></select><span id="tswatches"></span>
+<button id="usetype" class="p">Use this signature</button></div></div>
+<div id="pupload" hidden><div class="row"><button id="upbtn">Choose image</button><input id="upfile" type="file" accept="image/png,image/jpeg" hidden>
+<label><input id="rmw" type="checkbox" checked> Make white background transparent</label></div></div>
+<div class="row" id="currow" hidden><span class="mu">Current signature:</span><img id="sigprev" alt="Signature preview"><label>Size <input id="scale" type="range" min="30" max="300" value="100" style="width:110px"></label></div></div>
+<div class="row"><button id="prev">&larr;</button><span id="pglab" class="mu"></span><button id="next">&rarr;</button>
+<button id="undo" disabled>Undo last</button><button id="del" disabled>Delete selected</button></div>
+<div class="row mu" id="hint">Create a signature above, then click the page to stamp it. Drag a stamp to move it; click it to select; Esc deselects.</div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div class="row"><button id="go" class="p">Save signed PDF</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const COLORS={black:'#17171c',blue:'#1a3fb8',green:'#166534'};
+let cur=null,objs=[],sel=null,seq=0,pageI=0,cssScale=1,sig=null,curColor='black';
+const cv=$('#cv'),stage=$('#stage');
+let renderChain=Promise.resolve(),rc=0;
+const R=job=>{const j=renderChain.then(job);renderChain=j.catch(()=>{});return j};
+const mkSw=(host,def,cb)=>{for(const c of Object.keys(COLORS)){const b=document.createElement('button');b.className='sw'+(c===def?' on':'');b.style.background=COLORS[c];b.dataset.c=c;b.setAttribute('aria-label','Color '+c);
+ b.onclick=()=>{host.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(c)};host.append(b)}};
+mkSw($('#swatches'),'black',c=>curColor=c);
+mkSw($('#tswatches'),'blue',c=>{tColor=c});
+let tColor='blue';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+ $('#pdraw').hidden=b.dataset.t!=='draw';$('#ptype').hidden=b.dataset.t!=='type';$('#pupload').hidden=b.dataset.t!=='upload'});
+// draw pad
+const pad=$('#pad'),pc=pad.getContext('2d');pc.lineCap='round';pc.lineJoin='round';let inking=false,inked=false;
+const padPos=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]};
+pad.addEventListener('pointerdown',e=>{e.preventDefault();inking=true;inked=true;const[x,y]=padPos(e);pc.beginPath();pc.moveTo(x,y);pc.strokeStyle=COLORS[curColor];pc.lineWidth=+$('#pen').value*2;pc.lineTo(x+.01,y);pc.stroke();pad.setPointerCapture(e.pointerId)});
+pad.addEventListener('pointermove',e=>{if(!inking)return;const[x,y]=padPos(e);pc.strokeStyle=COLORS[curColor];pc.lineWidth=+$('#pen').value*2;pc.lineTo(x,y);pc.stroke()});
+pad.addEventListener('pointerup',()=>inking=false);
+$('#clear').onclick=()=>{pc.clearRect(0,0,pad.width,pad.height);inked=false};
+function trim(c2){const w=c2.width,h=c2.height,d=c2.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0,n=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=d[(y*w+x)*4+3];if(a>10){n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(!n)return null;const pad8=16;x0=Math.max(0,x0-pad8);y0=Math.max(0,y0-pad8);x1=Math.min(w-1,x1+pad8);y1=Math.min(h-1,y1+pad8);
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c2,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+async function setSig(canvas,src){const t=trim(canvas);if(!t)return false;
+ const blob=await new Promise(r=>t.toBlob(r,'image/png'));const bytes=new Uint8Array(await blob.arrayBuffer());
+ const url=URL.createObjectURL(blob);sig={bytes,w:t.width,h:t.height,url,src};
+ $('#sigprev').src=url;$('#currow').hidden=false;
+ window.__stamp={w:t.width,h:t.height,src};return true}
+$('#usedraw').onclick=async()=>{const ok=inked&&await setSig(pad,'draw');$('#hint').textContent=ok?'Signature ready. Click the page to stamp it; each click stamps a copy.':'Draw your signature on the pad first.'};
+const FONTS={script:'italic 700 %spx "Segoe Script","Brush Script MT","Lucida Handwriting",cursive',hand:'400 %spx "Segoe Print","Bradley Hand",cursive',formal:'italic 400 %spx Georgia,"Times New Roman",serif'};
+$('#usetype').onclick=async()=>{const name=$('#name').value.trim();if(!name){$('#hint').textContent='Type your name first.';return}
+ const c2=document.createElement('canvas');const g=c2.getContext('2d');const fam=FONTS[$('#style').value];let size=110;g.font=fam.replace('%s',size);
+ const tw=Math.max(40,g.measureText(name).width);c2.width=Math.ceil(tw)+80;c2.height=200;const g2=c2.getContext('2d');
+ g2.font=fam.replace('%s',size);g2.fillStyle=COLORS[tColor];g2.textBaseline='middle';g2.fillText(name,40,105);
+ const ok=await setSig(c2,'type');if(ok)$('#hint').textContent='Signature ready. Click the page to stamp it; each click stamps a copy.'};
+$('#upbtn').onclick=()=>$('#upfile').click();
+$('#upfile').onchange=async()=>{const f=$('#upfile').files[0];if(!f)return;
+ const url0=URL.createObjectURL(f);const im=await new Promise((res,rej)=>{const i2=new Image();i2.onload=()=>res(i2);i2.onerror=rej;i2.src=url0});
+ const c2=document.createElement('canvas');c2.width=im.naturalWidth;c2.height=im.naturalHeight;const g=c2.getContext('2d');g.drawImage(im,0,0);
+ if($('#rmw').checked){const id=g.getImageData(0,0,c2.width,c2.height),d=id.data;let cut=0;
+  for(let i2=0;i2<d.length;i2+=4){if(d[i2]>225&&d[i2+1]>225&&d[i2+2]>225){d[i2+3]=0;cut++}}
+  g.putImageData(id,0,0);window.__cut=cut}else window.__cut=0;
+ const ok=await setSig(c2,'upload');if(ok)$('#hint').textContent='Signature ready ('+sig.w+'x'+sig.h+' px). Click the page to stamp it.'};
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount(),dims:[]};
+  for(let i=0;i<cur.n;i++){const p2=d.getPage(i);cur.dims.push([p2.getWidth(),p2.getHeight()])}
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  objs=[];sel=null;pageI=0;$('#opts').hidden=false;
+  try{cur.pj=await (await AITV.pdfjs()).getDocument({data:cur.bytes.slice()}).promise}catch(e){}
+  await showPage(0)}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';
+ const pages=[...new Set(objs.map(o=>o.page+1))].join(', ');
+ const s=document.createElement('span');const nm=cur.name+'_signed.pdf';s.textContent=nm+' ('+objs.length+' signature mark'+(objs.length===1?'':'s')+' on page'+(objs.length===1?' ':'s ')+pages+', '+fmt(out.length)+')';
+ const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+async function showPage(i){pageI=i;$('#pglab').textContent='Page '+(i+1)+' of '+cur.n;$('#prev').disabled=i===0;$('#next').disabled=i===cur.n-1;
+ await R(async()=>{if(!cur.pj)return;const pg=await cur.pj.getPage(pageI+1);
+  const holder=stage.parentElement;const cssW=Math.min(760,holder.clientWidth-4);
+  const[pw2,ph2]=cur.dims[pageI];cssScale=cssW/pw2;
+  const v=pg.getViewport({scale:cssScale*2});cv.width=v.width;cv.height=v.height;cv.style.width=cssW+'px';cv.style.height=(cssW*ph2/pw2)+'px';
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;rc++;window.__rc=rc});
+ drawOverlay()}
+function drawOverlay(){stage.querySelectorAll('.obj').forEach(x=>x.remove());
+ const ph2=cur.dims[pageI][1];
+ for(const o of objs){if(o.page!==pageI)continue;
+  const d=document.createElement('div');d.className='obj'+(sel===o?' on':'');
+  const im=document.createElement('img');im.src=o.url;im.draggable=false;d.append(im);
+  d.style.left=(o.x*cssScale)+'px';d.style.top=((ph2-o.y-o.h)*cssScale)+'px';d.style.width=(o.w*cssScale)+'px';d.style.height=(o.h*cssScale)+'px';
+  d.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();sel=o;$('#del').disabled=false;$('#scale').value=o.scl;drawOverlay();
+   const sx=ev.clientX,sy=ev.clientY,ox=o.x,oy=o.y;
+   const mv=e2=>{o.x=ox+(e2.clientX-sx)/cssScale;o.y=oy-(e2.clientY-sy)/cssScale;drawOverlay()};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);drawOverlay()};
+   addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+  stage.append(d)}
+ $('#undo').disabled=!objs.length;
+ window.__objs=()=>objs.map(o=>({kind:'sig',page:o.page,x:Math.round(o.x*100)/100,y:Math.round(o.y*100)/100,w:Math.round(o.w*100)/100,h:Math.round(o.h*100)/100,src:o.src}))}
+cv.addEventListener('pointerdown',ev=>{
+ if(!cur)return;if(!sig){$('#hint').textContent='Create a signature above first (Draw, Type or Upload).';return}
+ const r=cv.getBoundingClientRect();const cx=ev.clientX-r.left,cy=ev.clientY-r.top;const[pw2,ph2]=cur.dims[pageI];
+ const scl=+$('#scale').value/100;const w=Math.min(180,sig.w*0.5)*scl,h=w*sig.h/sig.w;
+ objs.push({id:++seq,kind:'sig',page:pageI,x:cx/cssScale,y:ph2-cy/cssScale-h,w,h,scl:+$('#scale').value,bytes:sig.bytes,url:sig.url,src:sig.src});
+ sel=null;$('#del').disabled=true;drawOverlay()});
+$('#scale').oninput=()=>{if(sel){sel.scl=+$('#scale').value;const base=Math.min(180,sig.w*0.5);sel.w=base*sel.scl/100;sel.h=sel.w*sig.h/sig.w;drawOverlay()}};
+$('#del').onclick=()=>{if(sel){objs=objs.filter(o=>o!==sel);sel=null;$('#del').disabled=true;drawOverlay()}};
+$('#undo').onclick=()=>{objs.pop();sel=null;$('#del').disabled=true;drawOverlay()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;$('#del').disabled=true;drawOverlay()}});
+$('#prev').onclick=()=>{if(pageI>0)showPage(pageI-1)};$('#next').onclick=()=>{if(pageI<cur.n-1)showPage(pageI+1)};
+$('#go').onclick=async()=>{if(!cur)return;const msg=$('#msg');msg.className='';
+ if(!objs.length){msg.className='er';msg.textContent='Nothing to save yet: create a signature and stamp it on the page first.';return}
+ $('#go').disabled=true;msg.textContent='Working ...';
+ try{const {PDFDocument}=await AITV.pdfLib();const d=await PDFDocument.load(cur.bytes);
+  for(const o of objs){const pg=d.getPage(o.page);const im=await d.embedPng(o.bytes);pg.drawImage(im,{x:o.x,y:o.y,width:o.w,height:o.h})}
+  const out=await d.save();msg.className='ok';msg.textContent='Done';offer(out)
+ }catch(e){msg.className='er';msg.textContent='Failed: '+e.message;window.__err=String(e)}finally{$('#go').disabled=false}};
+window.__ready=true;
+</script></main></body></html>
