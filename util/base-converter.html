@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Number Base Converter - Binary, Octal, Decimal, Hex, Base 2-36 | AItools</title>
+<meta name="description" content="Convert integers between binary, octal, decimal, hexadecimal and any base from 2 to 36, with arbitrary size (BigInt) and negative numbers. Runs locally; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/base-converter.html"><meta property="og:title" content="Number Base Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/base-converter.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Number Base Converter","description":"Convert integers between bases 2 to 36 with arbitrary precision.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/base-converter.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Number Base Converter</h1>
+<p class="mu">Enter an integer in any base from 2 to 36. Prefixes 0x, 0b and 0o are accepted, and underscores or spaces are ignored. Numbers of any size work, and negatives keep their sign.</p>
+<div class="row"><input type="text" id="in" aria-label="Number" value="255" autocomplete="off"><label>From base <input type="number" id="fb" min="2" max="36" value="10" style="width:80px"></label><label>Custom base <input type="number" id="cb" min="2" max="36" value="7" style="width:80px"></label><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<div class="card"><table id="out"></table></div>
+<footer class="mu"><p>Related: <a href="../design/color-converter.html">Color Converter</a> &middot; <a href="timestamp-converter.html">Timestamp Converter</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const DIG="0123456789abcdefghijklmnopqrstuvwxyz";
+function parse(str,base){
+  let s=String(str).replace(/[\s_]/g,"").toLowerCase();if(!s)return null;
+  let neg=false;if(s[0]==="-"||s[0]==="+"){neg=s[0]==="-";s=s.slice(1)}
+  const pre=/^0([xbo])/.exec(s);if(pre){const pb={x:16,b:2,o:8}[pre[1]];if(base===pb||DIG.indexOf(pre[1])>=base){base=pb;s=s.slice(2)}}
+  if(!s)return null;
+  const B=BigInt(base);let v=0n;
+  for(const ch of s){const d=DIG.indexOf(ch);if(d<0||d>=base)return null;v=v*B+BigInt(d)}
+  return neg?-v:v}
+function toBase(v,base){
+  if(v===0n)return"0";const neg=v<0n;if(neg)v=-v;const B=BigInt(base);let out=[];
+  while(v>0n){out.push(DIG[Number(v%B)]);v/=B}
+  return(neg?"-":"")+out.reverse().join("")}
+function group(s,n){const neg=s[0]==="-";if(neg)s=s.slice(1);const r=[];for(let i=s.length;i>0;i-=n)r.unshift(s.slice(Math.max(0,i-n),i));return(neg?"-":"")+r.join(" ")}
+window.__base={parse,toBase};
+function show(){
+  const t=$("out");t.textContent="";const fb=parseInt($("fb").value,10),cb=parseInt($("cb").value,10);
+  if(!(fb>=2&&fb<=36)){$("st").textContent="From base must be 2 to 36.";return}
+  const v=parse($("in").value,fb);
+  if(v===null){$("st").textContent=$("in").value.trim()?"That is not a valid base-"+fb+" integer.":"";return}
+  $("st").textContent="";
+  const rows=[["Binary (2)",group(toBase(v,2),4)],["Octal (8)",toBase(v,8)],["Decimal (10)",toBase(v,10)],["Hexadecimal (16)",toBase(v,16).toUpperCase()],["Base 32",toBase(v,32).toUpperCase()],["Base 36",toBase(v,36).toUpperCase()]];
+  if(cb>=2&&cb<=36)rows.push(["Base "+cb,toBase(v,cb).toUpperCase()]);
+  rows.push(["Bit length",v===0n?"0":String((v<0n?-v:v).toString(2).length)]);
+  rows.forEach(([k,x])=>{const tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td");a.textContent=k;b.textContent=x;
+    if(k!=="Bit length"){const bt=document.createElement("button");bt.textContent="Copy";bt.style.marginLeft="8px";bt.addEventListener("click",()=>{const raw=x.replace(/ /g,"");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(raw).catch(()=>{});bt.textContent="Copied";setTimeout(()=>bt.textContent="Copy",900)});b.append(bt)}
+    tr.append(a,b);t.append(tr)})}
+["in","fb","cb"].forEach(id=>$(id).addEventListener("input",show));
+show();
+})();
+</script></body></html>
