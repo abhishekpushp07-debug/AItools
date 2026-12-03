@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Structure | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #232733}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:4px 10px}.kv div:nth-child(odd){color:var(--mu)}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}table{font-size:13px}.kv{grid-template-columns:1fr}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Structure</h1>
+<p class="mu">A read-only look inside a PDF: format details, object census, and every page's boxes, rotation, fonts, images and annotations. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const nm=o=>o==null?'':String(o);
+async function load(file){$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  const {PDFDocument,PDFName,PDFDict,PDFArray,PDFRawStream,PDFRef}=await AITV.pdfLib();
+  let d;try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  // format facts from raw bytes
+  const head=new TextDecoder('latin1').decode(bytes.slice(0,1024));
+  const ver=(head.match(/%PDF-(\d\.\d)/)||[])[1]||'?';
+  const linearized=/\/Linearized/.test(head);
+  const tail=new TextDecoder('latin1').decode(bytes.slice(Math.max(0,bytes.length-2048)));
+  const xrefType=/\/Type\s*\/XRef/.test(tail)?'Cross-reference stream':(/startxref/.test(tail)?'Classic xref table':'Unknown');
+  // object census
+  const census={};let streams=0;
+  const objs=d.context.enumerateIndirectObjects();
+  for(const [ref,obj] of objs){let k;
+   const dict=obj instanceof PDFRawStream?obj.dict:(obj instanceof PDFDict?obj:null);
+   if(obj instanceof PDFRawStream){streams++;
+    const st=nm(dict.get(PDFName.of('Subtype'))),ty=nm(dict.get(PDFName.of('Type')));
+    k=st==='/Image'?'Image XObjects':ty==='/Metadata'?'Metadata streams':(ty==='/ObjStm'?'Object streams':'Other streams')}
+   else if(dict){const ty=nm(dict.get(PDFName.of('Type')));
+    k=ty==='/Page'?'Pages':ty==='/Pages'?'Page tree nodes':ty==='/Font'?'Fonts':ty==='/Catalog'?'Catalog':ty==='/Outlines'?'Outlines':(nm(dict.get(PDFName.of('Subtype')))?'Annotations ('+nm(dict.get(PDFName.of('Subtype')))+')':'Other dictionaries')}
+   else k='Simple objects (numbers, strings, arrays)';
+   census[k]=(census[k]||0)+1}
+  // per-page facts
+  const pages=[];
+  for(let i=0;i<d.getPageCount();i++){const p=d.getPage(i);const node=p.node;
+   const mb=p.getMediaBox();const rot=((p.getRotation().angle%360)+360)%360;
+   const res=node.get(PDFName.of('Resources'));let fonts=0,images=0;
+   const rd=res instanceof PDFRef?d.context.lookup(res):res;
+   if(rd instanceof PDFDict){const fo=rd.get(PDFName.of('Font'));const fd=fo instanceof PDFRef?d.context.lookup(fo):fo;
+    if(fd instanceof PDFDict)fonts=fd.keys().length;
+    const xo=rd.get(PDFName.of('XObject'));const xd=xo instanceof PDFRef?d.context.lookup(xo):xo;
+    if(xd instanceof PDFDict)for(const k of xd.keys()){const v=xd.get(k);const vo=v instanceof PDFRef?d.context.lookup(v):v;
+     if(vo instanceof PDFRawStream&&nm(vo.dict.get(PDFName.of('Subtype')))==='/Image')images++}}
+   const ann=node.get(PDFName.of('Annots'));let nann=0;const subtypes=[];
+   const ad=ann instanceof PDFRef?d.context.lookup(ann):ann;
+   if(ad instanceof PDFArray){nann=ad.asArray().length;
+    for(const ar of ad.asArray()){const ao=ar instanceof PDFRef?d.context.lookup(ar):ar;
+     if(ao instanceof PDFDict)subtypes.push(nm(ao.get(PDFName.of('Subtype'))))}}
+   pages.push({i:i+1,w:Math.round(mb.width*100)/100,h:Math.round(mb.height*100)/100,rot,fonts,images,nann,subtypes})}
+  window.__struct={ver,linearized,xrefType,objects:objs.length,streams,pages:pages.length,census,pages2:pages.map(p=>({w:p.w,h:p.h,rot:p.rot,fonts:p.fonts,images:p.images,nann:p.nann}))};
+  let h='<div class="card"><div class="kv">'
+   +'<div>File</div><div>'+file.name.replace(/</g,'&lt;')+' ('+fmt(file.size)+')</div>'
+   +'<div>PDF version</div><div id="sver">'+ver+'</div>'
+   +'<div>Pages</div><div>'+pages.length+'</div>'
+   +'<div>Indirect objects</div><div>'+objs.length+' ('+streams+' streams)</div>'
+   +'<div>Linearized (fast web view)</div><div>'+(linearized?'Yes':'No')+'</div>'
+   +'<div>Cross-reference</div><div>'+xrefType+'</div>'
+   +'<div>Encrypted</div><div>No</div></div></div>';
+  h+='<div class="card"><b>Object census</b><table><tr><th>Kind</th><th class="n">Count</th></tr>';
+  for(const k of Object.keys(census).sort((a,b)=>census[b]-census[a]))h+='<tr class="cenrow"><td>'+k.replace(/</g,'&lt;')+'</td><td class="n">'+census[k]+'</td></tr>';
+  h+='</table></div>';
+  h+='<div class="card"><b>Pages</b><table><tr><th>#</th><th class="n">MediaBox</th><th class="n">Rotate</th><th class="n">Fonts</th><th class="n">Images</th><th class="n">Annots</th></tr>';
+  for(const p of pages)h+='<tr class="pgrow"><td>'+p.i+'</td><td class="n">'+p.w+' x '+p.h+'</td><td class="n">'+p.rot+'</td><td class="n">'+p.fonts+'</td><td class="n">'+p.images+'</td><td class="n">'+p.nann+(p.subtypes.length?' ('+p.subtypes.join(', ')+')':'')+'</td></tr>';
+  h+='</table></div>';
+  $('#result').innerHTML=h
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
