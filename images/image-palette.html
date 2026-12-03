@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Palette Extractor | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+.sw{display:flex;align-items:center;gap:10px;margin:6px 0;cursor:pointer}
+.sw .chip{width:44px;height:30px;border-radius:6px;border:1px solid #2a2f3b;flex:none}
+.sw .hex{font:13px ui-monospace,monospace}
+.sw .pct{color:var(--mu);font-size:13px}
+#view{max-width:100%;border-radius:8px;display:block;margin-top:6px;background:#0a0c10}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image Palette Extractor</h1>
+<p class="mu">Dominant colors by deterministic median cut. Declared sampling: every Nth pixel in scan order, N chosen so at most about 40000 samples are read. Declared transparency treatment: pixels with alpha below 128 are excluded; if nothing is opaque enough, the image has no palette. Click a swatch to copy its hex. Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>Colors <input id="n" type="range" min="2" max="16" step="1" value="6"> <span id="nv">6</span> <button class="go" id="go">Download palette JSON</button></label>
+<canvas id="view"></canvas>
+<div id="pal"></div>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+let IMG=null,SRC=null;
+async function load(f){window.__pal=null;window.__palDone=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ const bmp=await createImageBitmap(f).catch(()=>null);
+ if(!bmp){info.innerHTML='<span class="er">That file is not a readable image.</span>';return}
+ if(bmp.width*bmp.height>16000000){info.innerHTML='<span class="er">Image is over 16 megapixels; too large here.</span>';return}
+ const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0);
+ IMG={name:f.name.replace(/\.[^.]+$/,''),w:bmp.width,h:bmp.height};
+ SRC=cx.getImageData(0,0,bmp.width,bmp.height);
+ info.textContent=f.name+' | '+IMG.w+' x '+IMG.h+' px';
+ const view=$('#view');const maxW=820;const sc=Math.min(1,maxW/IMG.w);view.width=Math.round(IMG.w*sc);view.height=Math.round(IMG.h*sc);
+ view.getContext('2d').drawImage(bmp,0,0,view.width,view.height);
+ $('#opts').hidden=false;render()}
+// Deterministic median cut. Samples: every step-th pixel (step = max(1, floor(w*h/40000))), alpha>=128 only.
+// Colors quantized to 5 bits/channel for box math; boxes split largest-count-first (ties: oldest box) along the
+// widest channel (ties: r, then g, then b) at the median of (channel, r, g, b)-sorted members. Output color is the
+// rounded mean of the ORIGINAL sampled values in each box; boxes sorted by size (ties: hex ascending).
+function palette(n){const d=SRC.data,np=IMG.w*IMG.h;
+ const step=Math.max(1,Math.floor(np/40000));
+ const pts=[];for(let i=0;i<np;i+=step){const a=d[i*4+3];if(a>=128)pts.push([d[i*4],d[i*4+1],d[i*4+2]])}
+ if(!pts.length)return {colors:[],samples:0,step};
+ let boxes=[{pts}];
+ while(boxes.length<n){
+  let bi=-1,best=-1;for(let i=0;i<boxes.length;i++){if(!boxes[i].locked&&boxes[i].pts.length>1&&boxes[i].pts.length>best){best=boxes[i].pts.length;bi=i}}
+  if(bi<0)break;
+  const box=boxes[bi];let ranges=[0,0,0];
+  for(let ch=0;ch<3;ch++){let mn=32,mx=0;for(const p of box.pts){const v=p[ch]>>3;if(v<mn)mn=v;if(v>mx)mx=v}ranges[ch]=mx-mn}
+  let ch=0;for(let c=1;c<3;c++)if(ranges[c]>ranges[ch])ch=c;
+  if(ranges[ch]===0){box.locked=true;continue}
+  const sorted=[...box.pts].sort((a,b)=>a[ch]-b[ch]||a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+  const mid=sorted.length>>1;
+  boxes.splice(bi,1,{pts:sorted.slice(0,mid)},{pts:sorted.slice(mid)})}
+ const hex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
+ let colors=boxes.map(b=>{let r=0,g=0,bl=0;for(const p of b.pts){r+=p[0];g+=p[1];bl+=p[2]}
+  const m=b.pts.length;const rgb=[Math.round(r/m),Math.round(g/m),Math.round(bl/m)];
+  return {rgb,hex:hex(rgb),count:m,pct:Math.round(m/pts.length*1000)/10}});
+ colors.sort((a,b)=>b.count-a.count||(a.hex<b.hex?-1:1));
+ return {colors,samples:pts.length,step}}
+function render(){if(!SRC)return;const n=+$('#n').value;$('#nv').textContent=n;
+ const P=palette(n);window.__pal={n,samples:P.samples,step:P.step,colors:P.colors};
+ const el=$('#pal');el.innerHTML='';
+ if(!P.colors.length){el.innerHTML='<span class="er">Every pixel is too transparent; no palette.</span>';return}
+ for(const c of P.colors){const row=document.createElement('div');row.className='sw';row.title='Click to copy '+c.hex;
+  row.innerHTML='<span class="chip" style="background:'+c.hex+'"></span><span class="hex">'+c.hex+'</span><span class="pct">'+c.pct+'%</span>';
+  row.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c.hex).catch(()=>{});$('#result').textContent='Copied '+c.hex};
+  el.append(row)}}
+$('#n').oninput=()=>render();
+$('#go').onclick=()=>{if(!SRC)return;window.__palDone=null;window.__lastBlob=null;
+ const P=palette(+$('#n').value);
+ const blob=new Blob([JSON.stringify({source:IMG.name,w:IMG.w,h:IMG.h,samples:P.samples,step:P.step,transparency:'alpha<128 excluded',algorithm:'deterministic median cut (5-bit boxes, mean of originals)',colors:P.colors},null,1)],{type:'application/json'});
+ window.__lastBlob=blob;
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=IMG.name+'-palette.json';document.body.append(a);a.click();a.remove();
+ $('#result').innerHTML='<span class="ok">'+P.colors.length+' colors | '+fmt(blob.size)+'</span>';
+ window.__palDone={bytes:blob.size,colors:P.colors.length}};
+window.__ready=true;
+</script></main></body></html>
