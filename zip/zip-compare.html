@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Compare - Diff Two Archives | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+.pick{display:flex;gap:12px;flex-wrap:wrap}.slot{flex:1;min-width:240px;border:2px dashed #3a4052;border-radius:14px;padding:26px;text-align:center;cursor:pointer}.slot.over{border-color:var(--ac)}.slot b{display:block;margin-top:6px;word-break:break-all}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
+#wrap{overflow-x:auto}.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.c-same{background:#123522;color:var(--ok)}.c-mod{background:#3a2a10;color:var(--wn)}.c-a{background:#301d3f;color:#c4b5fd}.c-b{background:#15304a;color:#7dd3fc}.c-dup{background:#3a1020;color:#fda4af}
+@media(max-width:560px){main{padding:12px}.slot{padding:18px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Compare</h1>
+<p class="mu">Diff two ZIP archives: which entries are only in one, which are identical, and which changed. Pick a validation depth - <b>Quick</b> compares names and sizes only, <b>Standard</b> adds the CRC-32 recorded in each archive, <b>Full</b> decompresses both sides, re-verifies every checksum and compares the actual bytes. Duplicate paths are counted, not collapsed; names that differ only by letter case are reported as case variants, never silently matched. Your files never leave your device.</p>
+<div class="pick">
+<div class="slot" id="slotA" tabindex="0" role="button" aria-label="Choose first archive">Archive A<input id="fileA" type="file" hidden><b id="nameA" class="mu">none chosen</b></div>
+<div class="slot" id="slotB" tabindex="0" role="button" aria-label="Choose second archive">Archive B<input id="fileB" type="file" hidden><b id="nameB" class="mu">none chosen</b></div>
+</div>
+<div class="card"><label for="depth">Validation depth</label> <select id="depth"><option value="quick">Quick - names + sizes</option><option value="standard">Standard - + recorded CRC-32</option><option value="full" selected>Full - decompress + verify bytes</option></select>
+<button class="go" id="go" disabled>Compare</button></div>
+<div id="summary" class="card" hidden></div>
+<div id="wrap" hidden><table><thead><tr><th>Path</th><th>Status</th><th>Detail</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+function wire(slot,inp,nameEl,store){const s=$(slot),i=$(inp);s.onclick=()=>i.click();s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();i.click()}};
+ i.onchange=()=>{if(i.files[0]){store.f=i.files[0];$(nameEl).textContent=i.files[0].name+' ('+fmt(i.files[0].size)+')';i.value='';ready()}};
+ s.ondragover=e=>{e.preventDefault();s.classList.add('over')};s.ondragleave=()=>s.classList.remove('over');
+ s.ondrop=e=>{e.preventDefault();s.classList.remove('over');if(e.dataTransfer.files[0]){store.f=e.dataTransfer.files[0];$(nameEl).textContent=store.f.name+' ('+fmt(store.f.size)+')';ready()}}}
+const A={},B={};wire('#slotA','#fileA','#nameA',A);wire('#slotB','#fileB','#nameB',B);
+function ready(){$('#go').disabled=!(A.f&&B.f);$('#summary').hidden=true;$('#wrap').hidden=true;$('#result').textContent='';window.__zc=null}
+async function parse(f){const u8=new Uint8Array(await f.arrayBuffer());const dv=new DataView(u8.buffer);
+ let eocd=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('no end-of-central-directory - not a readable ZIP');
+ let count=dv.getUint16(eocd+10,true),cdOff=dv.getUint32(eocd+16,true);
+ if(count===0xFFFF||cdOff===0xFFFFFFFF){const z64=Number(dv.getBigUint64(eocd-20+8,true));count=Number(dv.getBigUint64(z64+32,true));cdOff=Number(dv.getBigUint64(z64+48,true))}
+ const ent=[];let p=cdOff;
+ for(let n=0;n<count;n++){if(dv.getUint32(p,true)!==0x02014b50)break;
+  const madeBy=dv.getUint8(p+5),flags=dv.getUint16(p+8,true),method=dv.getUint16(p+10,true);
+  const crc=dv.getUint32(p+16,true);let csize=dv.getUint32(p+20,true),usize=dv.getUint32(p+24,true);
+  const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+  const ext=dv.getUint32(p+38,true);let lho=dv.getUint32(p+42,true);
+  if(usize===0xFFFFFFFF){let q=p+46+nl;const end=q+el;
+   while(q+4<=end){if(dv.getUint16(q,true)===1){let r=q+4;if(usize===0xFFFFFFFF){usize=Number(dv.getBigUint64(r,true));r+=8}
+    if(csize===0xFFFFFFFF){csize=Number(dv.getBigUint64(r,true));r+=8}
+    if(lho===0xFFFFFFFF)lho=Number(dv.getBigUint64(r,true));break}q+=4+dv.getUint16(q+2,true)}}
+  const name=new TextDecoder('utf-8').decode(u8.subarray(p+46,p+46+nl));
+  ent.push({name,flags,method,crc,csize,usize,lho,sym:(madeBy===3&&((ext>>>16)&0xF000)===0xA000),enc:(flags&1)!==0,dir:/\/$/.test(name)});
+  p+=46+nl+el+cl}
+ return {u8,dv,ent}}
+async function bytes(Arc,e){const nl=Arc.dv.getUint16(e.lho+26,true),el=Arc.dv.getUint16(e.lho+28,true);
+ const start=e.lho+30+nl+el;const comp=Arc.u8.subarray(start,start+e.csize);let data;
+ if(e.method===0)data=new Uint8Array(comp);
+ else if(e.method===8)data=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ else throw new Error('method '+e.method);
+ if(data.length!==e.usize||crc32(data)!==e.crc)throw new Error('integrity check failed');
+ return data}
+$('#go').onclick=async()=>{const go=$('#go');go.disabled=true;$('#result').textContent='';
+ try{
+  const depth=$('#depth').value;
+  const [a,b]=await Promise.all([parse(A.f),parse(B.f)]);
+  const mA={},mB={};for(const e of a.ent)(mA[e.name]=mA[e.name]||[]).push(e);for(const e of b.ent)(mB[e.name]=mB[e.name]||[]).push(e);
+  const lowA={},lowB={};for(const e of a.ent)lowA[e.name.toLowerCase()]=e.name;for(const e of b.ent)lowB[e.name.toLowerCase()]=e.name;
+  const names=[...new Set([...Object.keys(mA),...Object.keys(mB)])].sort((x,y)=>x.toLowerCase().localeCompare(y.toLowerCase()));
+  const rows=[];let nSame=0,nMod=0,nA=0,nB=0,nDup=0;
+  for(const n of names){const xa=mA[n]||[],xb=mB[n]||[];
+   if(!xa.length){const cv=lowA[n.toLowerCase()];rows.push({p:n,st:'only-b',d:cv?'case variant of A\'s "'+cv+'"':fmt(xb[0].usize)+(xb[0].dir?' folder':'')});nB++;continue}
+   if(!xb.length){const cv=lowB[n.toLowerCase()];rows.push({p:n,st:'only-a',d:cv?'case variant of B\'s "'+cv+'"':fmt(xa[0].usize)+(xa[0].dir?' folder':'')});nA++;continue}
+   if(xa.length!==xb.length){rows.push({p:n,st:'dup',d:'A has '+xa.length+' entr'+(xa.length>1?'ies':'y')+', B has '+xb.length});nDup++;continue}
+   const e1=xa[0],e2=xb[0];
+   if(e1.enc||e2.enc){rows.push({p:n,st:e1.crc===e2.crc&&e1.csize===e2.csize?'same':'mod',d:'encrypted - compared recorded CRC + compressed size only'});e1.crc===e2.crc&&e1.csize===e2.csize?nSame++:nMod++;continue}
+   if(e1.dir||e2.dir){rows.push({p:n,st:e1.dir===e2.dir?'same':'mod',d:'folder'});e1.dir===e2.dir?nSame++:nMod++;continue}
+   if(depth==='quick'){const same=e1.usize===e2.usize;rows.push({p:n,st:same?'same':'mod',d:same?fmt(e1.usize)+' (sizes match - quick depth)':fmt(e1.usize)+' vs '+fmt(e2.usize)});same?nSame++:nMod++;continue}
+   if(e1.usize!==e2.usize){rows.push({p:n,st:'mod',d:fmt(e1.usize)+' vs '+fmt(e2.usize)});nMod++;continue}
+   if(depth==='standard'){const same=e1.crc===e2.crc;rows.push({p:n,st:same?'same':'mod',d:same?fmt(e1.usize)+' - recorded CRC match':fmt(e1.usize)+' vs '+fmt(e2.usize)+' - recorded CRC differs'});same?nSame++:nMod++;continue}
+   try{const [b1,b2]=await Promise.all([bytes(a,e1),bytes(b,e2)]);
+    let same=b1.length===b2.length;if(same)for(let i=0;i<b1.length;i++)if(b1[i]!==b2[i]){same=false;break}
+    rows.push({p:n,st:same?'same':'mod',d:same?fmt(e1.usize)+' - bytes verified identical':fmt(e1.usize)+' - same size, different bytes'});same?nSame++:nMod++;
+   }catch(err){rows.push({p:n,st:'mod',d:'could not verify: '+err.message});nMod++}}
+  window.__zc={depth,total:names.length,same:nSame,mod:nMod,onlyA:nA,onlyB:nB,dup:nDup,rows:rows.map(r=>({p:r.p,st:r.st,d:r.d}))};
+  const s=$('#summary');s.hidden=false;
+  s.innerHTML='Compared <b>'+A.f.name+'</b> ('+a.ent.length+' entries) vs <b>'+B.f.name+'</b> ('+b.ent.length+' entries) at <b>'+depth+'</b> depth: '
+   +'<span class="ok">'+nSame+' identical</span> | <span class="wn">'+nMod+' modified</span> | '+nA+' only in A | '+nB+' only in B | '+(nDup?'<span class="er">'+nDup+' duplicate-count mismatch'+(nDup>1?'es':'')+'</span>':'0 duplicate issues');
+  const tb=$('#rows');tb.innerHTML='';$('#wrap').hidden=false;
+  for(const r of rows){const tr=document.createElement('tr');
+   const chip={same:['c-same','identical'],mod:['c-mod','modified'],'only-a':['c-a','only in A'],'only-b':['c-b','only in B'],dup:['c-dup','duplicates']}[r.st];
+   tr.innerHTML='<td class="path"></td><td><span class="chip '+chip[0]+'">'+chip[1]+'</span></td><td class="mu"></td>';
+   tr.children[0].textContent=r.p;tr.children[2].textContent=r.d;tb.append(tr)}
+  $('#result').innerHTML='<p class="ok">Comparison complete.</p>';
+ }catch(err){$('#result').innerHTML='<p class="er">Compare failed: '+err.message+'</p>'}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
