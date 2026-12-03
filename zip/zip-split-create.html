@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Split - Ordered Part Sets | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Split</h1>
+<p class="mu">Split a ZIP into an ordered set of interoperable parts. <b>Split semantics (documented):</b> the archive is cut into raw byte ranges, exactly like 7-Zip's <code>.001/.002</code> split volumes - parts are named <code>name.zip.001</code>, <code>.002</code>, ... in order, every part except the last is exactly the chosen size, and the original is recovered by concatenating the parts in order (7-Zip opens <code>.001</code> directly; <code>cat name.zip.* &gt; name.zip</code> works too). This is NOT zip "spanning" (multi-disk records) - any reader that handles the joined file handles the set. A missing or reordered part is detected by the reader as a damaged archive, and our own ZIP tools say exactly that. Your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a ZIP file">Drop a .zip here or click to choose<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label class="mu" style="display:block;margin:6px 0">Part size <input id="psize" type="number" min="16" value="1024" style="width:90px"> KB (minimum 16 KB; every part but the last will be exactly this size)</label>
+<button class="go" id="go">Split and download all parts</button>
+<div id="plan"></div>
+</div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+let BUF=null,NAME='archive.zip';
+async function load(f){window.__zs=null;window.__zsDone=null;$('#result').textContent='';$('#plan').textContent='';
+ const info=$('#info');info.hidden=false;
+ if(!/\.zip$/i.test(f.name)){info.innerHTML='<span class="er">Give me a .zip file to split.</span>';$('#opts').hidden=true;return}
+ if(f.size>2*1073741824){info.innerHTML='<span class="er">Over the 2 GB limit.</span>';$('#opts').hidden=true;return}
+ BUF=await f.arrayBuffer();NAME=f.name;
+ const b=BUF.byteLength;
+ if(b<22){info.innerHTML='<span class="er">Too small to be a ZIP archive.</span>';$('#opts').hidden=true;return}
+ const u8=new Uint8Array(BUF);let eocd=-1;const dv=new DataView(BUF);
+ for(let i=b-22;i>=Math.max(0,b-65558);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0){info.innerHTML='<span class="er">That file has no end-of-central-directory record - it is not a readable ZIP, so splitting it would make unreadable parts.</span>';$('#opts').hidden=true;return}
+ info.textContent=f.name+' | '+fmt(b)+' | valid single ZIP (end-of-central-directory found)';
+ window.__zs={bytes:b};$('#opts').hidden=false;plan()}
+function plan(){if(!BUF)return;const kb=parseInt($('#psize').value);
+ if(!(kb>=16)){$('#plan').innerHTML='<span class="er">Part size must be at least 16 KB.</span>';window.__zsPlan=null;return}
+ const ps=kb*1024;const n=Math.max(1,Math.ceil(BUF.byteLength/ps));
+ window.__zsPlan={partBytes:ps,parts:n};
+ $('#plan').innerHTML='<span class="mu">Plan: <b>'+n+'</b> part'+(n===1?'':'s')+' - '+NAME+'.001'+(n>1?' ... .'+String(n).padStart(3,'0'):'')+(n===1?' (the archive fits in one part)':'')+'</span>'}
+$('#psize').oninput=plan;
+$('#go').onclick=async()=>{if(!BUF||!window.__zsPlan)return;const go=$('#go');go.disabled=true;$('#result').textContent='';
+ const {partBytes,parts}=window.__zsPlan;const made=[];
+ try{
+  for(let i=0;i<parts;i++){
+   const chunk=BUF.slice(i*partBytes,Math.min(BUF.byteLength,(i+1)*partBytes));
+   const blob=new Blob([chunk],{type:'application/octet-stream'});
+   const nm=NAME+'.'+String(i+1).padStart(3,'0');made.push({name:nm,bytes:chunk.byteLength,blob})}
+  window.__parts=made;
+  for(const m of made){const a=document.createElement('a');a.href=URL.createObjectURL(m.blob);a.download=m.name;a.click();
+   await new Promise(r=>setTimeout(r,500))}
+  $('#result').innerHTML='<p class="ok">'+made.length+' parts downloaded ('+made.map(m=>m.name).join(', ')+'). Rejoin by concatenating in order, or open '+NAME+'.001 in 7-Zip.</p>';
+  window.__zsDone={parts:made.length};
+ }catch(err){$('#result').innerHTML='<p class="er">Split failed: '+err.message+'</p>'}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
