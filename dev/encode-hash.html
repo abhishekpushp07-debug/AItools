@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Base64, Hash and JWT Tools | AItools</title>
+<meta name="description" content="Base64 encode and decode (UTF-8, URL-safe), URL encoding, MD5 / SHA-1 / SHA-256 / SHA-384 / SHA-512 hashes of text or files, HMAC, and a JWT decoder with HS256 signature check. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/encode-hash.html"><meta property="og:title" content="Base64, Hash and JWT Tools | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/encode-hash.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Base64, Hash and JWT Tools","description":"Base64, URL encoding, hashes, HMAC and JWT decoding in your browser.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/encode-hash.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1000px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:18px;margin:0 0 8px}.mu{color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+textarea{width:100%;min-height:90px;font:13px ui-monospace,monospace;resize:vertical}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:12px 0}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.er{color:var(--er)}.ok{color:var(--ok)}pre,.out{margin:6px 0 0;white-space:pre-wrap;word-break:break-all;font:13px ui-monospace,monospace}
+.h{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;font:13px ui-monospace,monospace}.h span:nth-child(odd){color:var(--mu)}.h span{word-break:break-all}
+@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Base64, Hash and JWT</h1>
+<p class="mu">Encode, decode, hash and inspect tokens. Runs in your browser; your data never leaves your device.</p>
+
+<section class="card" id="s-b64"><h2>Base64</h2>
+<textarea id="b-in" spellcheck="false" aria-label="Base64 input" placeholder="Text, or Base64 to decode"></textarea>
+<div class="row"><button id="b-enc">Encode</button><button id="b-dec">Decode</button>
+<label><input type="checkbox" id="b-url"> URL-safe</label><label><input type="checkbox" id="b-pad" checked> Padding</label></div>
+<div id="b-out" class="out" role="status"></div></section>
+
+<section class="card" id="s-url"><h2>URL encoding</h2>
+<textarea id="u-in" spellcheck="false" aria-label="URL input"></textarea>
+<div class="row"><button id="u-enc">Encode</button><button id="u-dec">Decode</button></div>
+<div id="u-out" class="out" role="status"></div></section>
+
+<section class="card" id="s-hash"><h2>Hashes</h2>
+<textarea id="h-in" spellcheck="false" aria-label="Text to hash" placeholder="Type text, or choose a file"></textarea>
+<div class="row"><input type="file" id="h-file" aria-label="File to hash"><label>HMAC key (optional) <input id="h-key" type="text" style="width:160px"></label></div>
+<div id="h-out" class="h" role="status"></div></section>
+
+<section class="card" id="s-jwt"><h2>JWT decoder</h2>
+<textarea id="j-in" spellcheck="false" aria-label="JWT" placeholder="eyJhbGciOi..."></textarea>
+<div class="row"><label>HS256 secret (optional, to verify) <input id="j-sec" type="text" style="width:200px"></label></div>
+<div id="j-out" role="status"></div></section>
+<footer class="mu"><p>Related: <a href="json-studio.html">JSON Studio</a> &middot; <a href="../text/text-diff.html">Text Diff</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder("utf-8",{fatal:true});
+const hex=u8=>[...u8].map(b=>b.toString(16).padStart(2,"0")).join("");
+function b64e(u8,url,pad){let s="";const A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  for(let i=0;i<u8.length;i+=3){const n=(u8[i]<<16)|((u8[i+1]||0)<<8)|(u8[i+2]||0);
+    s+=A[n>>18&63]+A[n>>12&63]+(i+1<u8.length?A[n>>6&63]:"=")+(i+2<u8.length?A[n&63]:"=")}
+  if(url)s=s.replace(/\+/g,"-").replace(/\//g,"_");if(!pad)s=s.replace(/=+$/,"");return s}
+function b64d(s){
+  s=s.replace(/\s+/g,"");
+  if(/[-_]/.test(s)&&/[+/]/.test(s))throw new Error("Mixes standard (+ /) and URL-safe (- _) characters");
+  s=s.replace(/-/g,"+").replace(/_/g,"/");
+  if(!/^[A-Za-z0-9+/]*={0,2}$/.test(s))throw new Error("Not valid Base64: unexpected character");
+  const core=s.replace(/=+$/,"");if(core.length%4===1)throw new Error("Not valid Base64: impossible length");
+  if(/=/.test(s)&&s.length%4!==0)throw new Error("Not valid Base64: wrong padding");
+  const A="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";const out=[];let acc=0,bits=0;
+  for(const c of core){acc=(acc<<6)|A.indexOf(c);bits+=6;if(bits>=8){bits-=8;out.push((acc>>bits)&255);acc&=(1<<bits)-1}}
+  return new Uint8Array(out)}
+// MD5 (RFC 1321)
+function md5(u8){
+  const K=new Uint32Array(64),S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+  for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+  const n=u8.length,tl=((n+8)>>6)+1<<6,b=new Uint8Array(tl);b.set(u8);b[n]=0x80;
+  const dv=new DataView(b.buffer);dv.setUint32(tl-8,(n*8)>>>0,true);dv.setUint32(tl-4,Math.floor(n/536870912),true);
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  for(let o=0;o<tl;o+=64){const M=new Uint32Array(16);for(let i=0;i<16;i++)M[i]=dv.getUint32(o+i*4,true);
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){let F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16}else if(i<48){F=B^C^D;g=(3*i+5)%16}else{F=C^(B|~D);g=(7*i)%16}
+      F=(F+A+K[i]+M[g])>>>0;A=D;D=C;C=B;const s=S[(i>>4)*4+(i&3)];B=(B+((F<<s)|(F>>>(32-s))))>>>0}
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0}
+  const r=new Uint8Array(16),rv=new DataView(r.buffer);[a0,b0,c0,d0].forEach((v,i)=>rv.setUint32(i*4,v,true));return r}
+async function digest(name,u8){return new Uint8Array(await crypto.subtle.digest(name,u8))}
+async function hmac(name,key,u8){const k=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:name},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",k,u8))}
+function b64urlToBytes(s){return b64d(s)}
+async function jwtDecode(tok,secret){
+  const parts=tok.trim().split(".");
+  if(parts.length!==3)throw new Error("A JWT has 3 dot-separated parts; found "+parts.length);
+  const j=(p,n)=>{try{return JSON.parse(dec.decode(b64urlToBytes(p)))}catch(e){throw new Error("The "+n+" is not valid Base64URL JSON")}};
+  const header=j(parts[0],"header"),payload=j(parts[1],"payload");
+  const r={header,payload,alg:header.alg,sigBytes:parts[2]?b64urlToBytes(parts[2]).length:0,verified:null,times:{}};
+  for(const k of["exp","nbf","iat"])if(typeof payload[k]==="number")r.times[k]=new Date(payload[k]*1000).toISOString();
+  if(typeof payload.exp==="number")r.expired=payload.exp*1000<Date.now();
+  if(secret!==undefined&&secret!==""){
+    if(header.alg==="HS256"||header.alg==="HS384"||header.alg==="HS512"){
+      const h="SHA-"+header.alg.slice(2);const mac=await hmac(h,enc.encode(secret),enc.encode(parts[0]+"."+parts[1]));
+      r.verified=hex(mac)===hex(b64urlToBytes(parts[2]))}
+    else r.verified="unsupported"}
+  return r}
+window.__enc={b64e,b64d,md5,hex,jwtDecode,digest,hmac};
+// UI
+function say(el,msg,bad){el.className="out "+(bad?"er":"");el.textContent=msg}
+$("b-enc").onclick=()=>say($("b-out"),b64e(enc.encode($("b-in").value),$("b-url").checked,$("b-pad").checked));
+$("b-dec").onclick=()=>{try{const u=b64d($("b-in").value);let t;try{t=dec.decode(u)}catch(e){say($("b-out"),"Decoded "+u.length+" bytes, not valid UTF-8 text. Hex: "+hex(u.slice(0,256))+(u.length>256?"...":""));return}say($("b-out"),t)}catch(e){say($("b-out"),e.message,true)}};
+$("u-enc").onclick=()=>say($("u-out"),encodeURIComponent($("u-in").value));
+$("u-dec").onclick=()=>{try{say($("u-out"),decodeURIComponent($("u-in").value.replace(/\+/g," ")))}catch(e){say($("u-out"),"Invalid percent-encoding",true)}};
+let fileBytes=null,hseq=0;
+async function hashAll(){
+  const my=++hseq;const u8=fileBytes||enc.encode($("h-in").value);const key=$("h-key").value;
+  const rows=[["MD5",hex(md5(u8))]];
+  for(const n of["SHA-1","SHA-256","SHA-384","SHA-512"])rows.push([n,hex(await digest(n,u8))]);
+  if(key)rows.push(["HMAC-SHA256",hex(await hmac("SHA-256",enc.encode(key),u8))]);
+  if(my!==hseq)return;
+  const o=$("h-out");o.textContent="";rows.forEach(([k,v])=>{const a=document.createElement("span"),b=document.createElement("span");a.textContent=k;b.textContent=v;b.dataset.h=k;o.append(a,b)});
+  const src=document.createElement("span"),sv=document.createElement("span");src.textContent="Input";sv.textContent=(fileBytes?"file":"text")+", "+u8.length+" bytes";o.append(src,sv)}
+$("h-in").addEventListener("input",()=>{fileBytes=null;hashAll()});$("h-key").addEventListener("input",hashAll);
+$("h-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;fileBytes=new Uint8Array(await f.arrayBuffer());hashAll()};
+async function jwtRun(){
+  const o=$("j-out");o.textContent="";const v=$("j-in").value.trim();if(!v)return;
+  try{const r=await jwtDecode(v,$("j-sec").value);
+    const add=(t,x,c)=>{const d=document.createElement("div");d.className="card";const h=document.createElement("b");h.textContent=t;const p=document.createElement("pre");p.textContent=x;if(c)p.className=c;d.append(h,p);o.appendChild(d)};
+    add("Header",JSON.stringify(r.header,null,2));add("Payload",JSON.stringify(r.payload,null,2));
+    const tl=Object.entries(r.times).map(([k,t])=>k+": "+t).join("\n");if(tl)add("Times (UTC)",tl+(r.expired===true?"\nEXPIRED":r.expired===false?"\nnot expired":""),r.expired?"er":"");
+    add("Signature",r.verified===null?"Not checked (enter the HS256 secret to verify). "+r.sigBytes+" signature bytes.":r.verified==="unsupported"?"Algorithm "+r.alg+" cannot be verified here.":r.verified?"Valid: signature matches.":"INVALID: signature does not match.",r.verified===true?"ok":r.verified===false?"er":"")}
+  catch(e){const d=document.createElement("div");d.className="card er";d.textContent=e.message;o.appendChild(d)}}
+$("j-in").addEventListener("input",jwtRun);$("j-sec").addEventListener("input",jwtRun);
+})();
+</script></body></html>
