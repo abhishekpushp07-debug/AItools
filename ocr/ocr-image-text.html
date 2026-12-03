@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to Text - OCR | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+a.dl,button.dl{display:inline-block;background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;text-decoration:none;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+.kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
+#out{white-space:pre-wrap;line-height:1.7;font-size:15px;word-break:break-word}
+#out mark{background:#4a3a12;color:var(--wn);border-radius:3px;padding:0 2px;cursor:help}
+#prog{height:8px;background:#232733;border-radius:4px;overflow:hidden}#prog>div{height:100%;background:var(--ac);width:0;transition:width .2s}
+#preview{max-width:100%;max-height:260px;border-radius:8px;margin-top:8px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image to Text (OCR)</h1>
+<p class="mu">Transcribe printed text from an image (PNG, JPG, WebP or BMP) with your choice of language: English, Hindi, or English&nbsp;+&nbsp;Hindi mixed. Words the engine is unsure about are <mark>marked</mark> - hover one to see its confidence - and counted on the receipt, never silently dropped. OCR runs entirely on your device with the engine and language data bundled with this site (Tesseract 5, Apache-2.0). Your files never leave your device. Printed text only: handwriting and decorative scripts are refused by quality, not guessed. TIFF files are not supported yet - convert to PNG or JPG first.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden><div id="pv"></div></div>
+<div class="card"><span class="mu">Language: </span><select id="lang"><option value="eng">English</option><option value="hin">Hindi (&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;)</option><option value="eng+hin">English + Hindi mixed</option></select>
+<button class="go" id="run" disabled>Read text</button>
+<label class="mu" style="margin-left:10px"><input type="checkbox" id="markexp"> mark uncertain words in export</label></div>
+<div id="progcard" class="card" hidden><div id="prog"><div></div></div><p class="mu" id="progtext"></p></div>
+<div id="receipt" class="card" hidden></div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const UNCERTAIN=70;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ---- OCR core (vendored tesseract, same-origin assets) ----
+async function ocrWorker(lang){
+ const base=new URL('../assets/ocr/',location.href).href;
+ const T=window.Tesseract;
+ if(!T)throw new Error('ocr engine not loaded');
+ return T.createWorker(lang,T.OEM.LSTM_ONLY,{
+  workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false,
+  logger:m=>{if(m.status==='recognizing text'){const p=Math.round(m.progress*100);$('prog').firstElementChild.style.width=p+'%';$('progtext').textContent='Reading text... '+p+'%'}}});
+}
+async function ocrCanvas(worker,canvas){
+ const r=await worker.recognize(canvas);
+ const d=r.data;
+ const words=(d.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>({text:w.text,confidence:Math.round(w.confidence)}));
+ const mc=words.length?Math.round(words.reduce((s,w)=>s+w.confidence,0)/words.length*10)/10:0;
+ return{text:d.text.replace(/\n{3,}/g,'\n\n').trim(),words,meanConfidence:mc};
+}
+
+// ---- driver ----
+const drop=$('drop'),inp=$('file');let IMG=null,IMGURL=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';$('receipt').hidden=true;
+ IMG=null;$('run').disabled=true;
+ window.__oit={error:kind||'refused'};window.__ready=true;
+}
+async function setFile(f){
+ $('result').innerHTML='';$('receipt').hidden=true;window.__oit=null;window.__ready=false;
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name)){
+  if(/\.tiff?$/i.test(f.name))return fail('TIFF is not supported yet - convert to PNG or JPG first.','unsupported-tiff');
+  return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');}
+ if(IMGURL)URL.revokeObjectURL(IMGURL);
+ IMGURL=URL.createObjectURL(f);
+ const img=new Image();
+ img.onload=()=>{IMG=img;$('droplabel').style.display='none';const pvc=$('pv');pvc.innerHTML='';
+  const pv=document.createElement('img');pv.id='preview';pv.src=IMGURL;pv.alt=f.name;pvc.appendChild(pv);
+  pvc.insertAdjacentHTML('beforeend','<p class="mu">'+esc(f.name)+' &middot; '+img.naturalWidth+'&times;'+img.naturalHeight+' px &middot; click to replace</p>');
+  $('run').disabled=false;window.__ready=true;};
+ img.onerror=()=>{fail('The file could not be decoded as an image - it may be corrupt or not really an image.','undecodable');};
+ img.src=IMGURL;
+}
+
+$('run').onclick=async()=>{
+ if(!IMG)return;
+ $('run').disabled=true;$('receipt').hidden=true;$('result').innerHTML='';
+ $('progcard').hidden=false;$('prog').firstElementChild.style.width='2%';$('progtext').textContent='Loading engine...';
+ window.__oit=null;window.__ready=false;
+ const t0=performance.now();
+ try{
+  const lang=$('lang').value;
+  const worker=await ocrWorker(lang);
+  const canvas=document.createElement('canvas');
+  canvas.width=IMG.naturalWidth;canvas.height=IMG.naturalHeight;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(IMG,0,0);
+  const out=await ocrCanvas(worker,canvas);
+  await worker.terminate();
+  const dt=Math.round(performance.now()-t0);
+  const unc=out.words.filter(w=>w.confidence<UNCERTAIN);
+  // render marked transcript, line breaks preserved, uncertain words highlighted
+  let html='',plain='';
+  for(const line of out.text.split('\n')){
+   html+='<div>'+esc(line).split(/(\s+)/).map(tok=>{
+    if(!tok.trim())return tok;
+    const w=out.words.find(x=>x.text===tok&&!x._used&&(x._used=true,x.confidence<UNCERTAIN));
+    return w?'<mark title="confidence '+w.confidence+'/100">'+tok+'</mark>':tok;
+   }).join('')+'</div>';
+  }
+  plain=$('markexp').checked?out.words.map(w=>w.confidence<UNCERTAIN?'['+w.text+'?]':w.text).join(' '):out.text;
+  $('result').innerHTML='<div class="card"><div id="out">'+html+'</div></div>';
+  $('receipt').hidden=false;
+  $('receipt').innerHTML='<div class="kv">'
+   +'<span><b>Language:</b> '+esc(lang)+'</span>'
+   +'<span><b>Words:</b> '+out.words.length+'</span>'
+   +'<span><b>Uncertain:</b> <span class="'+(unc.length?'wn':'ok')+'">'+unc.length+'</span></span>'
+   +'<span><b>Mean confidence:</b> '+out.meanConfidence+'/100</span>'
+   +'<span><b>Time:</b> '+(dt/1000).toFixed(1)+'s</span></div>'
+   +(out.words.length===0?'<p class="wn">No text was found in this image. If it contains printed text, try a sharper or higher-resolution copy.</p>':'')
+   +'<button class="dl" id="copy">Copy text</button> <button class="dl" id="dl">Download .txt</button>';
+  const txt=$('markexp').checked?plain:out.text;
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied';}catch(e){$('copy').textContent='Copy failed';}};
+  $('dl').onclick=()=>{const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ocr-text.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+  $('markexp').onchange=$('run').onclick;$('run').disabled=false;
+  window.__oit={text:out.text,words:out.words,meanConfidence:out.meanConfidence,uncertainCount:unc.length,lang,ms:dt};
+ }catch(e){
+  fail('OCR failed: '+(e&&e.message?e.message:'engine error'),'engine');
+ }finally{
+  $('progcard').hidden=true;window.__ready=true;
+ }
+};
+window.__oit=null;window.__ready=true;
+</script></body></html>
