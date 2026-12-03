@@ -78,3 +78,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - util/base-converter LIVE (8481 checks x3 engines vs Python int oracle, bases 2-36, up to 1000-bit). Index now 153 tools, 129 dedicated pages (ix.test args 129 129).
 - util/url-tools LIVE (11001 checks x3 engines vs Python urllib oracle). Index now 154 tools, 130 dedicated pages (ix.test args 130 130).
 - dev/css-minifier LIVE (2175 checks x3 engines; oracle = the browser's own CSSOM parse of original vs minified, plus computed styles). Index now 155 tools, 131 dedicated pages (ix.test args 131 131).
+- text/lorem-ipsum LIVE (3618 checks x3 engines; oracle = independent Python port of the seeded generator, exact string equality). Index now 156 tools, 132 dedicated pages (ix.test args 132 132).
