@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booklet | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Booklet</h1>
+<p class="mu">Reorder pages for printing a folded booklet: print double-sided (flip on short edge), fold the stack in half. Blank pages are added to reach a multiple of 4. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><label>Sheet <select id="size"><option value="a4">A4</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="a3">A3</option></select></label><label><input id="rtl" type="checkbox"> Right-to-left binding</label></div><div class="row"><button id="go" class="p">Create booklet</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+// visual (u,v) on the displayed page -> page-space (x,y) + text angle, honoring /Rotate
+const place=(page,u,v)=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;
+ if(r===90)return{x:W-v,y:u,a:90};if(r===180)return{x:W-u,y:H-v,a:180};if(r===270)return{x:v,y:H-u,a:270};return{x:u,y:v,a:0}};
+const vsize=page=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;return r===90||r===270?{w:H,h:W}:{w:W,h:H}};
+const AITN=window.AITN={};
+AITN.SIZES={a4:[595.28,841.89],letter:[612,792],legal:[612,1008],a3:[841.89,1190.55]};
+AITN.order=(n,rtl)=>{const m=Math.ceil(n/4)*4;const v=i=>i<n?i:null;const o=[];for(let s=0;s<m/4;s++){const f=[v(m-1-2*s),v(2*s)],b=[v(2*s+1),v(m-2-2*s)];o.push(rtl?[f[1],f[0]]:f,rtl?[b[1],b[0]]:b)}return o};
+AITN.run=async(bytes,size,rtl)=>{const {PDFDocument,degrees}=await AITV.pdfLib();const src=await PDFDocument.load(bytes);const out=await PDFDocument.create();
+ const t=AITN.SIZES[size];if(!t)throw new Error('Unknown size');const W=t[1],H=t[0];const cw=W/2,ch=H;const pages=src.getPages();
+ for(const pair of AITN.order(pages.length,rtl)){const np=out.addPage([W,H]);
+  for(let c=0;c<2;c++){const idx=pair[c];if(idx===null)continue;const p=pages[idx];
+   const cb=p.getCropBox();const w=cb.width,h=cb.height;const r=((p.getRotation().angle%360)+360)%360;const sw=r===90||r===270;const vw=sw?h:w,vh=sw?w:h;
+   const k=Math.min(cw/vw,ch/vh);const ox=c*cw+(cw-vw*k)/2,oy=(ch-vh*k)/2;
+   const emb=await out.embedPage(p,{left:cb.x,bottom:cb.y,right:cb.x+w,top:cb.y+h});
+   const A=r===90?{x:ox,y:oy+w*k}:r===180?{x:ox+w*k,y:oy+h*k}:r===270?{x:ox+h*k,y:oy}:{x:ox,y:oy};
+   np.drawPage(emb,{x:A.x,y:A.y,xScale:k,yScale:k,rotate:degrees(-r)})}}
+ return out.save()};
+$('#go').onclick=async()=>{if(!cur)return;$('#msg').className='';$('#go').disabled=true;$('#msg').textContent='Working ...';window.__lastOut=null;try{const out=await AITN.run(cur.bytes,$('#size').value,$('#rtl').checked);$('#msg').className='ok';$('#msg').textContent='Done';offer(out,'booklet',Math.ceil(cur.n/4)*2+' sheet sides, '+Math.ceil(cur.n/4)+' sheets')}catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
