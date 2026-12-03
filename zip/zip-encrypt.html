@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Encrypt - AES-256 Archives | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td input{width:100%;font-family:ui-monospace,monospace;font-size:12px;padding:4px 6px}
+#wrap{overflow-x:auto}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Encrypt (AES-256)</h1>
+<p class="mu">Build a password-protected ZIP using the <b>WinZip AE-2 profile</b>: AES-256 in CTR mode, PBKDF2-HMAC-SHA1 key derivation (1000 iterations, per the format's own rule), a 16-byte random salt per entry, and an HMAC-SHA1-80 authentication code over every entry's ciphertext - tampering is detected on open, and header CRCs are zeroed per AE-2 so nothing about the content leaks. <b>No cleartext fallback:</b> if encryption cannot run, no file is produced. <b>Compatibility trade-off, stated plainly:</b> AE-2 opens in 7-Zip, WinRAR, WinZip and most modern archive tools, but NOT in Windows Explorer's built-in ZIP, macOS Archive Utility, or Python's standard zipfile. Entries are first compressed (Deflate or Store, your choice) and then encrypted. Your files and password never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose files">Drop files here or click to choose<input id="file" type="file" multiple hidden></div>
+<div id="opts" class="card" hidden>
+<div id="wrap"><table><thead><tr><th>Archive path</th><th>Size</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<label class="mu" style="display:block;margin:8px 0">Password <input id="pw" type="password" style="width:180px"> &nbsp; Confirm <input id="pw2" type="password" style="width:180px"> &nbsp; Compression <select id="method"><option value="8">Deflate then encrypt</option><option value="0">Store then encrypt</option></select> &nbsp; Name <input id="arc" type="text" value="protected.zip" style="width:150px"></label>
+<button class="go" id="go">Encrypt and download</button>
+</div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{addFiles(Array.from(inp.files));inp.value=''};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();addFiles(Array.from(e.dataTransfer.files))};
+let ITEMS=[];
+function cleanPath(p){return p.replace(/\\/g,'/').replace(/^\/+/,'')}
+function pathError(p){if(!p)return'empty path';if(/^[A-Za-z]:/.test(p))return'drive letter';if(p.split('/').some(s=>s==='..'))return'".." segment';if(/\/$/.test(p))return'ends with slash';return null}
+function addFiles(files){let added=0;for(const f of files){let p=cleanPath(f.name);if(pathError(p))continue;ITEMS.push({file:f,path:p});added++}
+ if(added){$('#opts').hidden=false;rows()}}
+function rows(){const tb=$('#rows');tb.innerHTML='';
+ ITEMS.forEach((it,i)=>{const tr=document.createElement('tr');
+  const td0=document.createElement('td');const inp2=document.createElement('input');inp2.value=it.path;
+  inp2.oninput=()=>{it.path=cleanPath(inp2.value)};td0.append(inp2);
+  const td1=document.createElement('td');td1.textContent=fmt(it.file.size);
+  const td2=document.createElement('td');const rm=document.createElement('button');rm.textContent='Remove';rm.onclick=()=>{ITEMS.splice(i,1);rows();sync()};td2.append(rm);
+  tr.append(td0,td1,td2);tb.append(tr)});sync()}
+function sync(){window.__ze={files:ITEMS.map(i=>({path:i.path,size:i.file.size}))}}
+const SBOX=(()=>{const s=new Uint8Array(256);let p=1,q=1;const mul=(a,b)=>{let r=0;for(;b;b>>=1){if(b&1)r^=a;a=(a<<1)^(a&0x80?0x1b:0);a&=0xff}return r};
+ s[0]=0x63;do{p=mul(p,3);q=mul(q,0xf6);let x=q^(q<<4)^(q<<3)^(q<<2)^(q<<1);x^=(q>>4)^(q>>5)^(q>>6)^(q>>7);s[p]=((x&0xff)^0x63)&0xff}while(p!==1);return s})();
+function keyExpand(key){const w=new Uint8Array(240);w.set(key);const RCON=[1,2,4,8,16,32,64];
+ for(let i=8;i<60;i++){let t0=w[4*i-4],t1=w[4*i-3],t2=w[4*i-2],t3=w[4*i-1];
+  if(i%8===0){const u=t0;t0=SBOX[t1]^RCON[i/8-1];t1=SBOX[t2];t2=SBOX[t3];t3=SBOX[u]}
+  else if(i%8===4){t0=SBOX[t0];t1=SBOX[t1];t2=SBOX[t2];t3=SBOX[t3]}
+  w[4*i]=w[4*i-32]^t0;w[4*i+1]=w[4*i-31]^t1;w[4*i+2]=w[4*i-32+2]^t2;w[4*i+3]=w[4*i-31+2]^t3}return w}
+function aesBlock(w,inB,inOff,outB,outOff){let s=new Uint8Array(16);
+ const ark=r=>{for(let c=0;c<4;c++)for(let rr=0;rr<4;rr++)s[4*c+rr]^=w[16*r+4*c+rr]};
+ for(let i=0;i<16;i++)s[i]=inB[inOff+i];ark(0);const m2=v=>((v<<1)^(v&0x80?0x1b:0))&255;
+ for(let r=1;r<=14;r++){for(let i=0;i<16;i++)s[i]=SBOX[s[i]];
+  const t=new Uint8Array(16);for(let c=0;c<4;c++)for(let rr=0;rr<4;rr++)t[4*c+rr]=s[4*((c+rr)%4)+rr];s=t;
+  if(r<14)for(let c=0;c<4;c++){const a=s[4*c],b=s[4*c+1],cc=s[4*c+2],d=s[4*c+3];
+   s[4*c]=m2(a)^(m2(b)^b)^cc^d;s[4*c+1]=a^m2(b)^(m2(cc)^cc)^d;s[4*c+2]=a^b^m2(cc)^(m2(d)^d);s[4*c+3]=(m2(a)^a)^b^cc^m2(d)}
+  ark(r)}outB.set(s,outOff)}
+function aesCtr(key,data){const w=keyExpand(key);const out=new Uint8Array(data.length);const ctr=new Uint8Array(16),ks=new Uint8Array(16);let n=1;
+ for(let off=0;off<data.length;off+=16){ctr.fill(0);let v=n;for(let i=0;i<8;i++){ctr[i]=v&255;v=Math.floor(v/256)}
+  aesBlock(w,ctr,0,ks,0);const lim=Math.min(16,data.length-off);for(let i=0;i<lim;i++)out[off+i]=data[off+i]^ks[i];n++}
+ return out}
+async function pbkdf2(pw,salt){const k=await crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveBits']);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-1',salt,iterations:1000},k,66*8))}
+async function hmac(key,data){const k=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-1'},false,['sign']);
+ return new Uint8Array(await crypto.subtle.sign('HMAC',k,data))}
+async function deflateRaw(u8){const cs=new CompressionStream('deflate-raw');return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer())}
+function push16(a,v){a.push(v&255,(v>>>8)&255)}function push32(a,v){a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255)}
+$('#go').onclick=async()=>{const go=$('#go');$('#result').textContent='';window.__zeDone=null;
+ const pw=$('#pw').value;
+ if(pw!==$('#pw2').value){$('#result').innerHTML='<p class="er">Passwords do not match - nothing was written.</p>';return}
+ if(!pw){$('#result').innerHTML='<p class="er">Empty password refused - an encrypted archive with no password is security theater. Nothing was written.</p>';return}
+ const seen={};const problems=[];
+ for(const it of ITEMS){const e2=pathError(it.path);if(e2)problems.push('"'+it.path+'": '+e2);
+  if(it.path in seen)problems.push('duplicate path "'+it.path+'"');else seen[it.path]=1}
+ if(!ITEMS.length)problems.push('nothing to pack');
+ if(problems.length){$('#result').innerHTML='<p class="er">'+problems.join('<br>')+'</p>';return}
+ go.disabled=true;go.textContent='Encrypting ...';
+ try{
+  const pwB=new TextEncoder().encode(pw);const method=parseInt($('#method').value);
+  const locals=[];const centrals=[];let off=0;
+  for(const it of ITEMS){
+   const data=new Uint8Array(await it.file.arrayBuffer());
+   const comp=method===8?await deflateRaw(data):data;
+   const salt=crypto.getRandomValues(new Uint8Array(16));
+   const dk=await pbkdf2(pwB,salt);const encKey=dk.subarray(0,32),authKey=dk.subarray(32,64),pv=dk.subarray(64,66);
+   const enc=aesCtr(encKey,comp);
+   const auth=(await hmac(authKey,enc)).subarray(0,10);
+   const payload=new Uint8Array(16+2+enc.length+10);payload.set(salt,0);payload.set(pv,16);payload.set(enc,18);payload.set(auth,18+enc.length);
+   const name=new TextEncoder().encode(it.path);
+   const extra=[];push16(extra,0x9901);push16(extra,7);push16(extra,2);extra.push(0x41,0x45,3);push16(extra,method);
+   const lh=[];push32(lh,0x04034b50);push16(lh,51);push16(lh,0x801);push16(lh,99);push16(lh,0);push16(lh,0);
+   push32(lh,0);push32(lh,payload.length);push32(lh,data.length);push16(lh,name.length);push16(lh,extra.length);
+   const lhB=new Uint8Array(lh);
+   const local=new Uint8Array(lhB.length+name.length+extra.length+payload.length);
+   local.set(lhB,0);local.set(name,lhB.length);local.set(extra,lhB.length+name.length);local.set(payload,lhB.length+name.length+extra.length);
+   const cd=[];push32(cd,0x02014b50);push16(cd,0x033F);push16(cd,51);push16(cd,0x801);push16(cd,99);push16(cd,0);push16(cd,0);
+   push32(cd,0);push32(cd,payload.length);push32(cd,data.length);push16(cd,name.length);push16(cd,extra.length);push16(cd,0);push16(cd,0);push16(cd,0);push32(cd,0);push32(cd,off);
+   const cdB=new Uint8Array(cd);
+   const central=new Uint8Array(cdB.length+name.length+extra.length);
+   central.set(cdB,0);central.set(name,cdB.length);central.set(extra,cdB.length+name.length);
+   locals.push(local);centrals.push(central);off+=local.length}
+  const cdSize=centrals.reduce((a,c)=>a+c.length,0);
+  const eocd=[];push32(eocd,0x06054b50);push16(eocd,0);push16(eocd,0);push16(eocd,ITEMS.length);push16(eocd,ITEMS.length);push32(eocd,cdSize);push32(eocd,off);push16(eocd,0);
+  const out=new Uint8Array(off+cdSize+eocd.length);let p=0;
+  for(const l of locals){out.set(l,p);p+=l.length}for(const c of centrals){out.set(c,p);p+=c.length}out.set(new Uint8Array(eocd),p);
+  const blob=new Blob([out],{type:'application/zip'});window.__lastBlob=blob;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  let nm=$('#arc').value.trim()||'protected.zip';if(!/\.zip$/i.test(nm))nm+='.zip';a.download=nm;a.click();
+  $('#result').innerHTML='<p class="ok">Encrypted '+ITEMS.length+' entr'+(ITEMS.length===1?'y':'ies')+' into '+nm+' ('+fmt(blob.size)+') - AE-2 / AES-256, HMAC-authenticated. No unencrypted copy was produced.</p>';
+  window.__zeDone={bytes:blob.size};
+ }catch(err){$('#result').innerHTML='<p class="er">Encryption failed: '+err.message+' - nothing was written.</p>'}
+ go.disabled=false;go.textContent='Encrypt and download'};
+window.__ready=true;
+</script></main></body></html>
