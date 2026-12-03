@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regex Tester - Test JavaScript Regular Expressions | AItools</title>
+<meta name="description" content="Test JavaScript regular expressions live: highlighted matches, capture groups and named groups, flags, replace preview. Catastrophic patterns are stopped by a timeout. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/regex-tester.html"><meta property="og:title" content="Regex Tester | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/regex-tester.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Regex Tester","description":"Test JavaScript regular expressions live in your browser.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/regex-tester.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1000px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+textarea{width:100%;min-height:140px;font:13px ui-monospace,monospace;resize:vertical}
+.pat{display:flex;gap:6px;align-items:center}.pat input{flex:1;min-width:0;font:14px ui-monospace,monospace}.pat span{color:var(--mu);font:16px ui-monospace,monospace}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+#hl{white-space:pre-wrap;word-break:break-word;font:13px ui-monospace,monospace;background:var(--card);border-radius:12px;padding:12px;min-height:40px}
+mark{background:#4a3d99;color:inherit;border-radius:3px}mark.b{background:#2f6b4a}
+.er{color:var(--er)}.ok{color:var(--ok)}table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid #232733;vertical-align:top;word-break:break-all}th{color:var(--mu)}
+#mw{overflow-x:auto}@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Regex Tester</h1>
+<p class="mu">JavaScript regular expressions, tested live. Runs in your browser; your text never leaves your device.</p>
+<div class="pat"><span>/</span><input id="p" spellcheck="false" autocomplete="off" aria-label="Pattern" placeholder="(\w+)@(\w+)\.com"><span>/</span><input id="f" style="flex:none;width:70px" value="g" aria-label="Flags" spellcheck="false"></div>
+<div class="row" id="fl"></div>
+<label for="t"><b>Test text</b></label><textarea id="t" spellcheck="false"></textarea>
+<div id="st" class="card" role="status" aria-live="polite">Enter a pattern.</div>
+<div id="hl" aria-label="Highlighted matches"></div>
+<div class="card"><b>Matches</b><div id="mw"></div></div>
+<div class="card"><b>Replace</b> <span class="mu">use $1, $&lt;name&gt;, $&amp;</span><div class="row"><input id="r" style="flex:1;min-width:160px" aria-label="Replacement"></div><pre id="ro" style="margin:0;white-space:pre-wrap;word-break:break-word;font:13px ui-monospace,monospace"></pre></div>
+<footer class="mu"><p>Related: <a href="json-studio.html">JSON Studio</a> &middot; <a href="encode-hash.html">Base64, Hash and JWT</a> &middot; <a href="../text/text-diff.html">Text Diff</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const WSRC=`
+onmessage=function(e){var d=e.data,out;
+ try{var re=new RegExp(d.p,d.f);var g=re.global||re.sticky;var res=[],m,n=0,last=-1,t=d.t;
+  if(d.mode==='replace'){out={ok:true,rep:t.replace(re,d.r)}}
+  else{
+  if(!g){m=re.exec(t);if(m)res.push(pack(m))}
+  else{re.lastIndex=0;while((m=re.exec(t))!==null){res.push(pack(m));if(++n>=d.limit)break;
+    if(m[0]===''){re.lastIndex=adv(t,re.lastIndex,re.unicode)}}}
+  out={ok:true,matches:res,capped:n>=d.limit,hasIdx:re.hasIndices,flags:re.flags}}
+ }catch(err){out={ok:false,err:String(err.message||err)}}
+ postMessage(out);
+ function adv(t,i,u){if(u&&i<t.length){var c=t.codePointAt(i);return i+(c>0xffff?2:1)}return i+1}
+ function pack(m){return {i:m.index,s:m[0],g:Array.prototype.slice.call(m,1).map(function(x){return x===undefined?null:x}),n:m.groups?Object.assign({},m.groups):null}}
+};`;
+const wurl=URL.createObjectURL(new Blob([WSRC],{type:"text/javascript"}));
+function runWorker(msg,ms){
+  return new Promise(res=>{
+    const w=new Worker(wurl);let done=false;
+    const tm=setTimeout(()=>{if(done)return;done=true;w.terminate();res({ok:false,timeout:true,err:"Stopped after "+ms+" ms: this pattern is taking too long on this text (likely catastrophic backtracking)."})},ms);
+    w.onmessage=e=>{if(done)return;done=true;clearTimeout(tm);w.terminate();res(e.data)};
+    w.onerror=e=>{if(done)return;done=true;clearTimeout(tm);w.terminate();res({ok:false,err:e.message||"Worker error"})};
+    w.postMessage(msg)})}
+const run=(p,f,t,limit)=>runWorker({mode:"match",p,f,t,limit:limit||5000},2000);
+const rep=(p,f,t,r)=>runWorker({mode:"replace",p,f,t,r},2000);
+window.__rx={run,rep};
+const FL=[["g","global"],["i","ignore case"],["m","multiline"],["s","dotAll"],["u","unicode"],["y","sticky"]];
+$("fl").innerHTML=FL.map(([c,n])=>'<label><input type="checkbox" data-f="'+c+'"> '+c+' <span class="mu">'+n+'</span></label>').join("");
+function syncBoxes(){const f=$("f").value;document.querySelectorAll("[data-f]").forEach(b=>b.checked=f.includes(b.dataset.f))}
+document.querySelectorAll("[data-f]").forEach(b=>b.onchange=()=>{const s=[...document.querySelectorAll("[data-f]")].filter(x=>x.checked).map(x=>x.dataset.f).join("");$("f").value=s;go()});
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+let seq=0;
+async function go(){
+  const my=++seq;syncBoxes();
+  const p=$("p").value,f=$("f").value,t=$("t").value;
+  const st=$("st");
+  if(p===""){st.className="card";st.textContent="Enter a pattern.";$("hl").textContent=t;$("mw").textContent="";$("ro").textContent="";return}
+  st.className="card";st.textContent="Running...";
+  const r=await run(p,f,t);if(my!==seq)return;
+  if(!r.ok){st.className="card er";st.textContent=r.err;$("mw").textContent="";$("hl").textContent=t;$("ro").textContent="";return}
+  const ms=r.matches;
+  st.className="card "+(ms.length?"ok":"");st.textContent=ms.length+(r.capped?"+":"")+" match"+(ms.length===1?"":"es")+(r.capped?" (showing the first "+ms.length+")":"")+(/g|y/.test(f)||ms.length<2?"":" (only the first is found without the g flag)");
+  // highlight
+  let h="",pos=0,k=0;
+  for(const m of ms){if(m.i<pos)continue;h+=esc(t.slice(pos,m.i));
+    if(m.s===""){h+='<mark class="b" title="empty match"></mark>'}else h+='<mark class="'+(k%2?"b":"")+'">'+esc(m.s)+"</mark>";
+    pos=m.i+m.s.length;k++}
+  h+=esc(t.slice(pos));$("hl").innerHTML=h;
+  // table
+  const tb=document.createElement("table");const hd=tb.createTHead().insertRow();["#","index","match","groups"].forEach(x=>{const c=document.createElement("th");c.textContent=x;hd.appendChild(c)});
+  const body=tb.createTBody();
+  ms.forEach((m,q)=>{const row=body.insertRow();row.dataset.m="1";
+    row.insertCell().textContent=q+1;row.insertCell().textContent=m.i;row.insertCell().textContent=JSON.stringify(m.s);
+    const g=m.g.map((x,j)=>"$"+(j+1)+"="+(x===null?"undefined":JSON.stringify(x)));
+    if(m.n)Object.keys(m.n).forEach(nm=>g.push("<"+nm+">="+(m.n[nm]===undefined?"undefined":JSON.stringify(m.n[nm]))));
+    row.insertCell().textContent=g.join("  ")});
+  $("mw").textContent="";if(ms.length)$("mw").appendChild(tb);
+  // replace
+  const rv=$("r").value;
+  if(rv!==""){const rr=await rep(p,f,t,rv);if(my!==seq)return;$("ro").textContent=rr.ok?rr.rep:rr.err;$("ro").className=rr.ok?"":"er"}else $("ro").textContent="";
+}
+["p","f","t","r"].forEach(id=>$(id).addEventListener("input",go));
+go();
+})();
+</script></body></html>
