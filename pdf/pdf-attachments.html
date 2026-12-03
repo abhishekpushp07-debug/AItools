@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Attachments | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}
+.big{font-size:28px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #232733}.row .nm{flex:1;overflow-wrap:anywhere}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Attachments</h1>
+<p class="mu">See the files embedded inside a PDF and download any of them. Your PDF and its attachments never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':b>1023?(b/1024).toFixed(1)+' KB':b+' B';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const nm=o=>o==null?'':String(o);
+async function load(file){window.__pa=null;$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  let atts=[];
+  try{const pj=await (await AITV.pdfjs()).getDocument({data:bytes.slice()}).promise;
+   const a=await pj.getAttachments();
+   if(a)for(const k of Object.keys(a))atts.push({name:a[k].filename||k,content:a[k].content,desc:''});
+   await pj.destroy()
+  }catch(e){if(/password|encrypted/i.test(String(e&&e.message||e))){info.innerHTML='<span class="er">This PDF is password-protected. Remove the password first.</span>';return}}
+  if(!atts.length){
+   // fallback: walk the Names/EmbeddedFiles name tree with pdf-lib
+   try{const {PDFDocument,PDFName,PDFDict,PDFArray,PDFRef,PDFString,PDFHexString}=await AITV.pdfLib();
+    const d=await PDFDocument.load(bytes,{ignoreEncryption:true});
+    const lk=v=>v instanceof PDFRef?d.context.lookup(v):v;
+    const txt=v=>{const s=lk(v);return s instanceof PDFString||s instanceof PDFHexString?s.decodeText():''};
+    const walk=node=>{const nd=lk(node);if(!(nd instanceof PDFDict))return;
+     const names=lk(nd.get(PDFName.of('Names')));
+     if(names instanceof PDFArray){const a=names.asArray();
+      for(let i=0;i+1<a.length;i+=2){const fs=lk(a[i+1]);
+       if(fs instanceof PDFDict){const ef=lk(fs.get(PDFName.of('EF')));
+        if(ef instanceof PDFDict){const stream=lk(ef.get(PDFName.of('F')));
+         if(stream&&stream.getContents){atts.push({name:txt(fs.get(PDFName.of('UF')))||txt(fs.get(PDFName.of('F')))||txt(a[i]),content:stream.getContents(),desc:txt(fs.get(PDFName.of('Desc')))})}}}}}
+     const kids=lk(nd.get(PDFName.of('Kids')));
+     if(kids instanceof PDFArray)for(const k of kids.asArray())walk(k)};
+    const names=lk(d.catalog.get(PDFName.of('Names')));
+    if(names instanceof PDFDict){const ef=names.get(PDFName.of('EmbeddedFiles'));if(ef)walk(ef)}
+   }catch(e){}
+  }
+  atts.sort((a,b)=>a.name.localeCompare(b.name));
+  window.__pa={count:atts.length,names:atts.map(a=>a.name),sizes:atts.map(a=>a.content.length)};
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size);info.append(t);
+  let h='<div class="card"><div class="big">'+atts.length+' attachment'+(atts.length===1?'':'s')+'</div></div>';
+  if(atts.length){h+='<div class="card">';atts.forEach((a,i)=>{h+='<div class="row"><div class="nm"><b>'+a.name.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</b><div class="mu">'+fmt(a.content.length)+(a.desc?' | '+a.desc.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])):'')+'</div></div><button data-i="'+i+'">Download</button></div>'});h+='</div>'}
+  else h+='<div class="card mu">This PDF has no embedded files.</div>';
+  $('#result').innerHTML=h;
+  document.querySelectorAll('#result button[data-i]').forEach(b=>b.onclick=()=>{const a=atts[+b.dataset.i];
+   const u=URL.createObjectURL(new Blob([a.content]));const l=document.createElement('a');l.href=u;l.download=a.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)})
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
