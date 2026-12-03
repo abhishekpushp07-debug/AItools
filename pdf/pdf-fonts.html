@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Font Inspector | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #232733}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}table{font-size:12px}td,th{padding:4px 4px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Font Inspector</h1>
+<p class="mu">Every font a PDF uses: its name, type, encoding, whether the font file is embedded (needed for reliable printing), and which pages use it. Read-only: your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const nm=o=>o==null?'':String(o);
+async function load(file){window.__pf=null;$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  const {PDFDocument,PDFName,PDFDict,PDFArray,PDFRef}=await AITV.pdfLib();
+  let d;try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  const lk=v=>v instanceof PDFRef?d.context.lookup(v):v;
+  const fonts={};
+  for(let i=0;i<d.getPageCount();i++){
+   let node=d.getPage(i).node,res=null,guard=0;
+   while(node&&guard++<20){const r=node.get(PDFName.of('Resources'));if(r){res=lk(r);break}const par=node.get(PDFName.of('Parent'));node=par?lk(par):null}
+   if(!(res instanceof PDFDict))continue;
+   const fd=lk(res.get(PDFName.of('Font')));
+   if(!(fd instanceof PDFDict))continue;
+   for(const k of fd.keys()){
+    const fobj=lk(fd.get(k));if(!(fobj instanceof PDFDict))continue;
+    const base=nm(fobj.get(PDFName.of('BaseFont'))).replace(/^\//,'')||'(unnamed)';
+    let sub=nm(fobj.get(PDFName.of('Subtype'))).replace(/^\//,'');
+    let desc=lk(fobj.get(PDFName.of('FontDescriptor')));
+    if(!desc){const dd=lk(fobj.get(PDFName.of('DescendantFonts')));
+     if(dd instanceof PDFArray){const cid=lk(dd.get(0));
+      if(cid instanceof PDFDict){desc=lk(cid.get(PDFName.of('FontDescriptor')));
+       const csub=nm(cid.get(PDFName.of('Subtype'))).replace(/^\//,'');if(csub)sub=sub+'/'+(csub)}}}
+    let emb=false;if(desc instanceof PDFDict)for(const fk of ['FontFile','FontFile2','FontFile3'])if(desc.get(PDFName.of(fk))){emb=true;break}
+    let enc=nm(fobj.get(PDFName.of('Encoding'))).replace(/^\//,'');if(!enc)enc='-';
+    const key=base+'|'+sub+'|'+emb;
+    if(!fonts[key])fonts[key]={name:base,sub,emb,enc,pages:[],subset:/^[A-Z]{6}\+/.test(base)};
+    if(!fonts[key].pages.includes(i+1))fonts[key].pages.push(i+1)}}
+  const list=Object.values(fonts).sort((a,b)=>a.name.localeCompare(b.name));
+  window.__pf={fonts:list.map(f=>({name:f.name,sub:f.sub,emb:f.emb?1:0,enc:f.enc,subset:f.subset?1:0,pages:f.pages}))};
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size);info.append(t);
+  let h='<div class="card"><div class="big">'+list.length+' font'+(list.length===1?'':'s')+'</div><div class="mu">'
+   +list.filter(f=>f.emb).length+' embedded | '+list.filter(f=>!f.emb).length+' not embedded</div>'
+   +(list.some(f=>!f.emb)?'<div class="warn">Fonts that are not embedded rely on the viewer having them - text can look different or wrong on other devices.</div>':'')+'</div>';
+  if(list.length){h+='<div class="card"><table><tr><th>Font</th><th>Type</th><th>Encoding</th><th>Embedded</th><th>Pages</th></tr>';
+   for(const f of list)h+='<tr class="frow"><td>'+f.name+'</td><td>'+f.sub+'</td><td>'+f.enc+'</td><td>'+(f.emb?'<span class="ok">Yes'+(f.subset?' (subset)':'')+'</span>':'<span class="warn">No</span>')+'</td><td class="mu">'+(f.pages.length>12?f.pages.slice(0,12).join(', ')+', ...':f.pages.join(', '))+'</td></tr>';
+   h+='</table></div>'}else h+='<div class="card mu">This PDF uses no fonts (it has no text).</div>';
+  $('#result').innerHTML=h
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
