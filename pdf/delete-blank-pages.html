@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delete Blank Pages | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}#list label.card{padding:6px 10px;margin:4px 0;min-height:0}select{max-width:100%}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Delete Blank Pages</h1>
+<p class="mu">Find pages with no visible content and remove them. You review the list before anything is deleted. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><label>Sensitivity <select id="sens"><option value="0">Strict (empty only)</option><option value="0.0005" selected>Normal (ignore specks)</option><option value="0.003">Lenient (ignore faint marks)</option></select></label><button id="scan">Scan pages</button><span id="msg" role="status"></span></div><div id="list"></div><div class="row"><button id="go" class="p" disabled>Delete selected pages</button></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+// visual (u,v) on the displayed page -> page-space (x,y) + text angle, honoring /Rotate
+const place=(page,u,v)=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;
+ if(r===90)return{x:W-v,y:u,a:90};if(r===180)return{x:W-u,y:H-v,a:180};if(r===270)return{x:v,y:H-u,a:270};return{x:u,y:v,a:0}};
+const vsize=page=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;return r===90||r===270?{w:H,h:W}:{w:W,h:H}};
+const AITN=window.AITN={};
+const MAXPX=4e6;
+AITN.isBlank=(frac,tol)=>frac<=tol;
+AITN.scan=async(bytes,onp)=>{const pj=await AITV.pdfjs();const doc=await pj.getDocument({data:bytes.slice()}).promise;const out=[];
+ for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);let v=pg.getViewport({scale:0.7});if(v.width*v.height>MAXPX)v=pg.getViewport({scale:0.7*Math.sqrt(MAXPX/(v.width*v.height))});
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.floor(v.width));c.height=Math.max(1,Math.floor(v.height));const x=c.getContext('2d',{willReadFrequently:true});await pg.render({canvasContext:x,viewport:v,background:'#ffffff'}).promise;
+  const d=x.getImageData(0,0,c.width,c.height).data;let ink=0;for(let p=0;p<d.length;p+=4){if(d[p]*0.299+d[p+1]*0.587+d[p+2]*0.114<235)ink++}
+  out.push(ink/(c.width*c.height));c.width=c.height=0;if(onp)onp(i,doc.numPages)}
+ await doc.destroy();return out};
+AITN.remove=async(bytes,del)=>{const {PDFDocument}=await AITV.pdfLib();const d=await PDFDocument.load(bytes);const n=d.getPageCount();const set=new Set(del);if(set.size>=n)throw new Error('That would remove every page');[...set].sort((a,b)=>b-a).forEach(i=>d.removePage(i));return d.save()};
+let fr=null;
+const draw=()=>{const tol=parseFloat($('#sens').value);const l=$('#list');l.textContent='';fr.forEach((f,i)=>{const r=document.createElement('label');r.className='card';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.i=i;cb.checked=AITN.isBlank(f,tol);cb.onchange=upd;r.append(cb,document.createTextNode(' Page '+(i+1)+(AITN.isBlank(f,tol)?' (looks blank)':' (has content)')));l.append(r)});upd()};
+const upd=()=>{const n=document.querySelectorAll('#list input:checked').length;$('#go').disabled=!n;$('#go').textContent=n?'Delete '+n+' selected page'+(n>1?'s':''):'No pages selected'};
+$('#scan').onclick=async()=>{if(!cur)return;$('#scan').disabled=true;$('#msg').className='';$('#msg').textContent='Scanning ...';$('#result').textContent='';try{fr=await AITN.scan(cur.bytes,(a,b)=>{$('#msg').textContent='Scanning page '+a+' of '+b+' ...'});$('#msg').className='ok';const n=fr.filter(f=>AITN.isBlank(f,parseFloat($('#sens').value))).length;$('#msg').textContent=n?n+' blank page'+(n>1?'s':'')+' found':'No blank pages found';draw()}catch(e){$('#msg').className='er';$('#msg').textContent='Scan failed: '+e.message}finally{$('#scan').disabled=false}};
+$('#sens').onchange=()=>{if(fr)draw()};
+window.onLoaded=async()=>{fr=null;$('#list').textContent='';$('#go').disabled=true;$('#go').textContent='Delete selected pages';$('#msg').textContent=''};
+$('#go').onclick=async()=>{if(!cur||!fr)return;const del=[...document.querySelectorAll('#list input:checked')].map(x=>+x.dataset.i);$('#go').disabled=true;$('#msg').className='';$('#msg').textContent='Working ...';window.__lastOut=null;try{const out=await AITN.remove(cur.bytes,del);$('#msg').className='ok';$('#msg').textContent='Done';offer(out,'noblanks',(cur.n-del.length)+' pages left')}catch(e){$('#msg').className='er';$('#msg').textContent=e.message}finally{upd()}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
