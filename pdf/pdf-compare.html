@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare PDFs | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:2px dashed #3a4052;border-radius:14px;padding:30px;text-align:center;cursor:pointer}.drop.over{border-color:var(--ac)}
+.drop .nm{font-weight:600;margin-top:4px}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #232733;vertical-align:top}
+.pair canvas{max-width:130px;border-radius:4px;background:#fff}
+.add{color:#4ade80}.rem{color:#ff6b6b}
+@media(max-width:560px){main{padding:12px}#drops{grid-template-columns:1fr}button,input{min-height:40px}table{font-size:13px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Compare PDFs</h1>
+<p class="mu">Compare two PDFs: pages are aligned automatically (inserted and deleted pages detected), then each pair gets a text diff and a visual pixel diff. Runs in your browser; your files never leave your device.</p>
+<div id="drops">
+<div class="drop" id="da" tabindex="0" role="button" aria-label="Choose first PDF"><b>Document A</b><div class="mu">Drop or click</div><div class="nm" id="na"></div><input id="fa" type="file" accept="application/pdf,.pdf" hidden></div>
+<div class="drop" id="db" tabindex="0" role="button" aria-label="Choose second PDF"><b>Document B</b><div class="mu">Drop or click</div><div class="nm" id="nb"></div><input id="fb" type="file" accept="application/pdf,.pdf" hidden></div></div>
+<div id="info" class="card" hidden></div>
+<div class="row"><button id="go" class="p" disabled>Compare</button><span id="msg" role="status"></span></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const docs={a:null,b:null};
+async function readDoc(file){const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();
+ let d;try{d=await PDFDocument.load(bytes)}catch(e){throw new Error(/encrypt/i.test(e.message)?file.name+' is password-protected.':file.name+' is damaged or is not a PDF.')}
+ const pj=await (await AITV.pdfjs()).getDocument({data:bytes.slice()}).promise;
+ const texts=[];
+ for(let i=1;i<=pj.numPages;i++){const pg=await pj.getPage(i);const tc=await pg.getTextContent();
+  texts.push(tc.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim())}
+ return{name:file.name,bytes,n:d.getPageCount(),pj,texts}}
+function bind(which){const dz=$('#d'+which),inp=$('#f'+which);
+ dz.onclick=()=>inp.click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+ inp.onchange=()=>{if(inp.files[0])take(which,inp.files[0])};
+ dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+ dz.ondrop=e=>{e.preventDefault();dz.ondragleave();if(e.dataTransfer.files[0])take(which,e.dataTransfer.files[0])}}
+async function take(which,file){$('#result').textContent='';try{docs[which]=await readDoc(file);
+ $('#n'+which).textContent=file.name+' | '+fmt(file.size)+' | '+docs[which].n+' pages';$('#n'+which).style.color=''}catch(e){docs[which]=null;$('#n'+which).textContent=e.message;$('#n'+which).style.color='var(--er)'}
+ $('#go').disabled=!(docs.a&&docs.b)}
+bind('a');bind('b');
+// similarity + LCS alignment
+const words=t=>t?t.split(/\s+/):[];
+function sim(ta,tb){const wa=new Set(words(ta)),wb=new Set(words(tb));if(!wa.size&&!wb.size)return 1;
+ let inter=0;for(const w of wa)if(wb.has(w))inter++;return inter/(wa.size+wb.size-inter)}
+function align(A,B){const n=A.length,m=B.length;const S=[];for(let i=0;i<n;i++){S.push([]);for(let j=0;j<m;j++)S[i].push(sim(A[i],B[j])>=0.4?1:0)}
+ const dp=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=Math.max(S[i][j]?dp[i+1][j+1]+1:0,dp[i+1][j],dp[i][j+1]);
+ const out=[];let i=0,j=0;while(i<n&&j<m){if(S[i][j]&&dp[i][j]===dp[i+1][j+1]+1){out.push({a:i,b:j});i++;j++}
+  else if(dp[i+1][j]>=dp[i][j+1]){out.push({a:i,b:-1});i++}else{out.push({a:-1,b:j});j++}}
+ while(i<n)out.push({a:i++,b:-1});while(j<m)out.push({a:-1,b:j++});return out}
+function textDiff(ta,tb){const ca={},cb={};for(const w of words(ta))ca[w]=(ca[w]||0)+1;for(const w of words(tb))cb[w]=(cb[w]||0)+1;
+ const rem=[],add=[];for(const w of Object.keys(ca)){const k=ca[w]-(cb[w]||0);for(let i=0;i<k;i++)rem.push(w)}
+ for(const w of Object.keys(cb)){const k=cb[w]-(ca[w]||0);for(let i=0;i<k;i++)add.push(w)}
+ return{rem,add}}
+async function renderCanvas(pj,i){const pg=await pj.getPage(i);const v=pg.getViewport({scale:1.5});
+ const c=document.createElement('canvas');c.width=v.width;c.height=v.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+ await pg.render({canvasContext:g,viewport:v}).promise;return c}
+function visDiff(ca,cb){const W=Math.max(ca.width,cb.width),H=Math.max(ca.height,cb.height);
+ const mk=src=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(src,0,0);return g.getImageData(0,0,W,H)};
+ const da=mk(ca),db=mk(cb);const out=document.createElement('canvas');out.width=W;out.height=H;const og=out.getContext('2d');const od=og.createImageData(W,H);
+ let diff=0;const A=da.data,B=db.data,O=od.data;
+ for(let i=0;i<A.length;i+=4){const dd=Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2]);
+  if(dd>30){diff++;O[i]=255;O[i+1]=40;O[i+2]=40;O[i+3]=255}else{O[i]=A[i];O[i+1]=A[i+1];O[i+2]=A[i+2];O[i+3]=255}}
+ og.putImageData(od,0,0);return{pct:100*diff/(W*H),canvas:out}}
+$('#go').onclick=async()=>{const msg=$('#msg');msg.className='';$('#result').textContent='';
+ $('#go').disabled=true;msg.textContent='Comparing ...';
+ try{const A=docs.a,B=docs.b;const al=align(A.texts,B.texts);
+  const rows=[];let nIns=0,nDel=0,nChT=0,nChV=0;
+  for(const pr of al){const row={...pr};
+   if(pr.a>=0&&pr.b>=0){row.td=textDiff(A.texts[pr.a],B.texts[pr.b]);if(row.td.rem.length||row.td.add.length)nChT++;
+    const[ca,cb]=[await renderCanvas(A.pj,pr.a+1),await renderCanvas(B.pj,pr.b+1)];
+    row.vd=visDiff(ca,cb);if(row.vd.pct>0.05)nChV++}
+   else if(pr.a>=0){nDel++;row.canvas=await renderCanvas(A.pj,pr.a+1)}
+   else{nIns++;row.canvas=await renderCanvas(B.pj,pr.b+1)}
+   rows.push(row)}
+  window.__cmp={pairs:rows.map(r=>({a:r.a,b:r.b,add:r.td?r.td.add.length:null,rem:r.td?r.td.rem.length:null,vpct:r.vd?Math.round(r.vd.pct*100)/100:null})),nIns,nDel,nChT,nChV};
+  let h='<div class="card"><b>Summary:</b> '+rows.filter(r=>r.a>=0&&r.b>=0).length+' matched pages, '+nChT+' with text changes, '+nChV+' with visual changes, <span class="add">'+nIns+' inserted in B</span>, <span class="rem">'+nDel+' deleted from A</span>.</div>';
+  h+='<div class="card"><table><tr><th>A</th><th>B</th><th>Text diff</th><th>Visual diff</th><th>Preview</th></tr>';
+  for(const r of rows){h+='<tr class="pair"><td>'+(r.a>=0?'p.'+(r.a+1):'-')+'</td><td>'+(r.b>=0?'p.'+(r.b+1):'-')+'</td>';
+   if(r.a>=0&&r.b>=0){h+='<td>'+(r.td.rem.length?'<span class="rem">-'+r.td.rem.length+': '+r.td.rem.slice(0,8).join(' ').replace(/</g,'&lt;')+'</span>':'')+(r.td.rem.length&&r.td.add.length?'<br>':'')+(r.td.add.length?'<span class="add">+'+r.td.add.length+': '+r.td.add.slice(0,8).join(' ').replace(/</g,'&lt;')+'</span>':'')+(r.td.rem.length||r.td.add.length?'':'<span class="mu">identical text</span>')+'</td><td class="vpct">'+r.vd.pct.toFixed(2)+'%</td>'}
+   else h+='<td colspan="2" class="'+(r.a>=0?'rem':'add')+'">'+(r.a>=0?'only in A (deleted)':'only in B (inserted)')+'</td>';
+   h+='<td class="pv"></td></tr>'}
+  h+='</table></div>';$('#result').innerHTML=h;
+  const cells=$('#result').querySelectorAll('td.pv');rows.forEach((r,i)=>{const cv=r.vd?r.vd.canvas:r.canvas;if(cv)cells[i].append(cv)});
+  msg.className='ok';msg.textContent='Done'
+ }catch(e){msg.className='er';msg.textContent='Failed: '+e.message;window.__err=String(e)}finally{$('#go').disabled=false}};
+window.__ready=true;
+</script></main></body></html>
