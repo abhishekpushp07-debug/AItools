@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Searchable PDF - OCR Text Layer | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+a.dl{display:inline-block;background:var(--ac);color:#fff;border-radius:8px;padding:10px 16px;text-decoration:none;font-weight:700;margin-top:8px}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}
+.kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
+#prog{height:8px;background:#232733;border-radius:4px;overflow:hidden}#prog>div{height:100%;background:var(--ac);width:0;transition:width .2s}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Searchable PDF</h1>
+<p class="mu">Add a searchable, copyable text layer to a scanned PDF. The page image you see is preserved exactly - the original content stream is never rebuilt; recognized words are placed as invisible text at their measured positions. Pages that already carry real text are skipped and listed, never double-layered. English and Hindi printed text are supported, singly or mixed, with per-page word counts and mean confidence on the receipt; low-confidence words are counted, not hidden. OCR runs entirely on your device with the engine and language data bundled with this site (Tesseract 5, Apache-2.0). Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose scanned PDF">Drop a scanned .pdf here or click to choose<input id="file" type="file" accept=".pdf" hidden></div>
+<div class="card"><span class="mu">Language: </span><select id="lang"><option value="eng">English</option><option value="hin">Hindi (&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;)</option><option value="eng+hin">English + Hindi mixed</option></select>
+<span class="mu"> OCR resolution: </span><select id="dpi"><option value="150">150 DPI (faster)</option><option value="200" selected>200 DPI (balanced)</option><option value="300">300 DPI (best, slow)</option></select>
+<button class="go" id="run" disabled>Make searchable</button></div>
+<div id="progcard" class="card" hidden><div id="prog"><div></div></div><p class="mu" id="progtext"></p></div>
+<div id="receipt" class="card" hidden></div>
+<div id="result"></div>
+</main><script src="../lib/vendor.js"></script>
+<script src="../assets/ocr/tesseract.min.js"></script>
+<script src="../assets/ocr/fontkit.umd.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+
+// ---- driver ----
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file');let FILE=null;
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function setFile(f){
+ if(!/\.pdf$/i.test(f.name)){$('result').innerHTML='<p class="er">unsupported file type - drop a .pdf</p>';FILE=null;$('run').disabled=true;window.__osp={error:'unsupported file type'};window.__ready=true;return}
+ FILE=f;drop.querySelector?0:0;$('result').innerHTML='<p class="ok">'+esc(f.name)+' ready ('+(f.size/1024).toFixed(0)+' KB).</p>';
+ $('run').disabled=false;window.__osp={phase:'picked',name:f.name}}
+$('run').onclick=async()=>{
+ window.__osp=null;window.__ready=false;$('receipt').hidden=true;
+ $('progcard').hidden=false;
+ const prog=(f,t)=>{$('prog').firstElementChild.style.width=(f*100).toFixed(0)+'%';$('progtext').textContent=t};
+ try{
+  const bytes=new Uint8Array(await FILE.arrayBuffer());
+  const langs=$('lang').value.split('+');
+  const dpi=parseInt($('dpi').value,10);
+  const scale=dpi/72;
+  const pj=await AITV.pdfjs();
+  const src=await pj.getDocument({data:bytes.slice()}).promise;
+  const n=src.numPages;
+  const base=new URL('../assets/ocr/',location.href).href;
+  const worker=await Tesseract.createWorker(langs,Tesseract.OEM.LSTM_ONLY,{
+   workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+  const pages=[];
+  for(let i=1;i<=n;i++){
+   prog((i-1)/n,'Page '+i+' of '+n+': checking');
+   const page=await src.getPage(i);
+   const tc=await page.getTextContent();
+   const existing=(tc.items||[]).map(it=>it.str).join('').replace(/\s/g,'');
+   if(existing.length>20){pages.push({page:i,skipped:true,existingChars:existing.length});continue}
+   const vp=page.getViewport({scale});
+   const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+   await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+   prog((i-0.5)/n,'Page '+i+' of '+n+': OCR');
+   const r=await worker.recognize(c);
+   const words=(r.data.words||[]).filter(w=>w.text.trim());
+   pages.push({page:i,skipped:false,widthPt:vp.width/scale,heightPt:vp.height/scale,pxW:c.width,pxH:c.height,
+    words:words.map(w=>({t:w.text,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1,conf:w.confidence}))})}
+  await worker.terminate();
+  if(!pages.some(p=>!p.skipped))throw new Error('every page already has a real text layer - nothing to add');
+  prog(0.9,'Writing text layer');
+  const PL=await AITV.pdfLib();
+  const doc=await PL.PDFDocument.load(bytes,{updateMetadata:false});
+  const font=await doc.embedFont(PL.StandardFonts.Helvetica);
+  let uniFont=null;
+  if(langs.includes('hin')){
+   doc.registerFontkit(window.fontkit);
+   const fb=await(await fetch(new URL('../assets/ocr/NotoSansDevanagari-Regular.ttf',location.href).href)).arrayBuffer();
+   uniFont=await doc.embedFont(fb,{subset:true})}
+  const hasUni=t=>/[\u0900-\u097F\u20B9]/.test(t);
+  const dpages=doc.getPages();
+  let wordsTotal=0,lowConf=0;
+  for(const p of pages){
+   if(p.skipped)continue;
+   const dp=dpages[p.page-1];const{height}=dp.getSize();
+   const sx=dp.getSize().width/p.pxW,sy=height/p.pxH;
+   for(const w of p.words){
+    const fs=Math.max(4,(w.y1-w.y0)*sy*0.92);
+    let f=uniFont&&hasUni(w.t)?uniFont:font;
+    try{dp.drawText(w.t,{x:w.x0*sx,y:height-w.y1*sy,size:fs,font:f,opacity:0})}
+    catch(e){if(!uniFont)throw e;
+     dp.drawText(w.t,{x:w.x0*sx,y:height-w.y1*sy,size:fs,font:uniFont,opacity:0})}
+    wordsTotal++;if(w.conf<60)lowConf++}}
+  const out=await doc.save();
+  prog(1,'Done');
+  const url=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
+  const outName=FILE.name.replace(/\.pdf$/i,'')+'-searchable.pdf';
+  let th='<h2>Receipt</h2><table><thead><tr><th>Page</th><th>Result</th><th>Words</th><th>Mean confidence</th></tr></thead><tbody>';
+  for(const p of pages){
+   if(p.skipped)th+='<tr><td>'+p.page+'</td><td class="wn">already has text ('+p.existingChars+' chars) - left untouched</td><td>-</td><td>-</td></tr>';
+   else{const mc=p.words.length?(p.words.reduce((s,w)=>s+w.conf,0)/p.words.length):0;
+    th+='<tr><td>'+p.page+'</td><td class="ok">text layer added</td><td>'+p.words.length+'</td><td>'+mc.toFixed(1)+'%</td></tr>'}}
+  th+='</tbody></table><p class="mu">'+wordsTotal+' words placed; '+lowConf+' low-confidence (&lt;60%) - kept and counted, never hidden. Language(s): '+esc($('lang').value)+'; OCR at '+dpi+' DPI.</p>';
+  $('receipt').innerHTML=th;$('receipt').hidden=false;
+  $('result').innerHTML='<p class="ok">Searchable PDF ready.</p><a class="dl" id="dl" href="'+url+'" download="'+esc(outName)+'">Download '+esc(outName)+'</a>';
+  window.__osp={pages:pages.map(p=>({page:p.page,skipped:p.skipped,words:p.skipped?0:p.words.length,
+   meanConf:p.skipped?null:(p.words.length?p.words.reduce((s,w)=>s+w.conf,0)/p.words.length:0),
+   wordTexts:p.skipped?[]:p.words.map(w=>w.t)})),
+   wordsTotal,lowConf,outName,outBytes:out.length,outB64:null};
+  // stash output for oracle tests when small enough
+  if(out.length<8000000){let s='';const c=32768;for(let i=0;i<out.length;i+=c)s+=String.fromCharCode.apply(null,out.subarray(i,i+c));window.__osp.outB64=btoa(s)}
+  window.__ready=true;
+ }catch(e){
+  $('result').innerHTML='<p class="er">'+esc(e.message||e)+'</p>';
+  window.__osp={error:String(e.message||e)};window.__ready=true}};
+</script></body></html>
