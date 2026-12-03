@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Print Prep (Size, DPI, Bleed) | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+input.num{width:76px}
+#pvWrap{margin-top:10px;text-align:center}
+#pv{max-width:100%;border-radius:6px;background:repeating-conic-gradient(#20242e 0 25%,#14161c 0 50%) 0 0/12px 12px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Print Prep - Physical Size, DPI and Bleed</h1>
+<p class="mu">Set the physical print size and resolution (DPI) with explicit resampling, add bleed with a visible trim box, and export a PNG or JPEG with the DPI written into the file metadata. <b>Declared choices:</b> resampling uses the browser's bilinear filter; pixel dimensions are rounded to the nearest pixel (half up); bleed is measured from your DPI (mm / 25.4 x DPI, rounded); <b>color policy: everything stays sRGB</b> - this tool does not convert to CMYK, so ask your print shop whether they handle the conversion (most do). Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label>Units <select id="unit"><option value="mm">mm</option><option value="in">inches</option></select>
+&nbsp; Width <input class="num" id="pw" type="number" min="1" step="any" value="210">
+&nbsp; Height <input class="num" id="ph" type="number" min="1" step="any" value="297">
+&nbsp; <input type="checkbox" id="lock"> Lock aspect to source</label>
+<label>Resolution <input class="num" id="dpi" type="number" min="1" max="2400" value="300"> DPI
+&nbsp; <input type="checkbox" id="resample" checked> Resample pixels to match (uncheck to keep every source pixel and change size metadata only)</label>
+<label>Bleed <input class="num" id="bleed" type="number" min="0" step="any" value="3"> <span id="bu">mm</span> on every side, filled by
+<select id="bmode"><option value="stretch">stretching the edge pixels (usual for print)</option><option value="solid">a solid color</option></select>
+<input type="color" id="bcol" value="#ffffff"></label>
+<label>Export as <select id="fmt"><option value="png">PNG (lossless, pHYs DPI chunk)</option><option value="jpeg">JPEG (JFIF DPI header)</option></select>
+&nbsp; JPEG quality <input type="range" id="q" min="50" max="100" value="92"> <span id="qv">92</span></label>
+<div id="calc" class="mu"></div>
+<button class="go" id="go">Export print-ready file</button>
+<div id="pvWrap"><canvas id="pv" width="8" height="8" hidden></canvas><div class="mu" id="pvCap" style="font-size:12px;margin-top:4px" hidden>Preview is scaled to fit - the red dashed box is the trim line; everything outside it is bleed.</div></div>
+</div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files.length)load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)load(e.dataTransfer.files[0])};
+let IMG=null;
+async function load(f){window.__pp=null;window.__ppDone=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+f.name+' ...';
+ const bmp=await createImageBitmap(f).catch(()=>null);
+ if(!bmp){info.innerHTML='<span class="er">That file is not a readable image.</span>';return}
+ IMG={name:f.name.replace(/\.[^.]+$/,''),bmp,w:bmp.width,h:bmp.height};
+ info.textContent=f.name+' | '+IMG.w+' x '+IMG.h+' px';
+ window.__pp={srcW:IMG.w,srcH:IMG.h};
+ $('#opts').hidden=false;calc()}
+const unit=()=>$('#unit').value;const perIn=()=>unit()==='mm'?25.4:1;
+function phys(){let w=parseFloat($('#pw').value),h=parseFloat($('#ph').value);
+ if($('#lock').checked&&IMG&&w>0){h=w*IMG.h/IMG.w;$('#ph').value=(+h.toFixed(4))}
+ return{w,h}}
+function calc(){if(!IMG)return;const {w,h}=phys();const dpi=Math.round(parseFloat($('#dpi').value)||0);const bl=parseFloat($('#bleed').value)||0;
+ const el=$('#calc');
+ if(!(w>0)||!(h>0)||!(dpi>=1&&dpi<=2400)||bl<0){el.innerHTML='<span class="er">Enter a positive size, a DPI of 1-2400 and a bleed of 0 or more.</span>';window.__pp={srcW:IMG.w,srcH:IMG.h,error:1};draw(null);return}
+ const intW=$('#resample').checked?Math.round(w/perIn()*dpi):IMG.w;
+ const intH=$('#resample').checked?Math.round(h/perIn()*dpi):IMG.h;
+ const bleedPx=Math.round(bl/perIn()*dpi);
+ const outW=intW+2*bleedPx,outH=intH+2*bleedPx;
+ if(outW*outH>120000000){el.innerHTML='<span class="er">That would be a '+outW+' x '+outH+' px file (over 120 megapixels) - too large to build safely in the browser. Lower the DPI or size.</span>';window.__pp={srcW:IMG.w,srcH:IMG.h,error:1};draw(null);return}
+ const box={srcW:IMG.w,srcH:IMG.h,intW,intH,bleedPx,outW,outH,dpi,trim:{x:bleedPx,y:bleedPx,w:intW,h:intH}};
+ window.__pp=box;
+ el.innerHTML='Trim size: <b>'+w+' x '+h+' '+unit()+'</b> = <b>'+intW+' x '+intH+' px</b> at '+dpi+' DPI'
+  +(bleedPx?' | bleed '+bl+' '+unit()+' = '+bleedPx+' px per side | full sheet <b>'+outW+' x '+outH+' px</b>':' | no bleed')
+  +($('#resample').checked?'':' | <b>no resampling</b> - the '+IMG.w+' x '+IMG.h+' source pixels are kept exactly; the physical size is carried by DPI metadata');
+ draw(box)}
+// preview with trim overlay (scaled to fit)
+function draw(box){const pv=$('#pv');if(!box||!IMG){pv.hidden=true;$('#pvCap').hidden=true;return}
+ const s=Math.min(420/box.outW,320/box.outH,1);pv.width=Math.max(2,Math.round(box.outW*s));pv.height=Math.max(2,Math.round(box.outH*s));
+ const c=pv.getContext('2d');
+ c.drawImage(IMG.bmp,0,0,pv.width,pv.height);
+ if(box.bleedPx){c.strokeStyle='#ff5c5c';c.lineWidth=1.5;c.setLineDash([5,4]);
+  c.strokeRect(box.trim.x*s+.5,box.trim.y*s+.5,Math.max(1,box.trim.w*s-1),Math.max(1,box.trim.h*s-1))}
+ pv.hidden=false;$('#pvCap').hidden=false}
+['pw','ph','dpi','bleed','resample','lock','unit','bmode'].forEach(id=>{$('#'+id).oninput=()=>{if(id==='unit'){$('#bu').textContent=unit()}calc()}});
+$('#q').oninput=()=>{$('#qv').textContent=$('#q').value};
+// byte-level DPI metadata
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b,off,len){let c=~0;for(let i=off;i<off+len;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+function pngSetDpi(u8,dpi){const ppm=Math.round(dpi/0.0254);
+ const chunk=new Uint8Array(4+4+9+4);const dv=new DataView(chunk.buffer);
+ dv.setUint32(0,9);chunk.set([0x70,0x48,0x59,0x73],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);chunk[16]=1;
+ dv.setUint32(17,crc32(chunk,4,13));
+ const out=new Uint8Array(u8.length+21);out.set(u8.subarray(0,33),0);out.set(chunk,33);out.set(u8.subarray(33),54);return out}
+function jpgSetDpi(u8,dpi){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+ let i=2;while(i+4<u8.length){if(u8[i]!==0xFF){i++;continue}const m=u8[i+1];
+  if(m===0xDA)break;const len=dv.getUint16(i+2);
+  if(m===0xE0&&u8[i+4]===0x4A&&u8[i+5]===0x46&&u8[i+6]===0x49&&u8[i+7]===0x46&&u8[i+8]===0){dv.setUint8(i+11,1);dv.setUint16(i+12,dpi);dv.setUint16(i+14,dpi);return u8}
+  i+=2+len}
+ const app0=new Uint8Array(18);const av=new DataView(app0.buffer);
+ app0.set([0xFF,0xE0,0,16,0x4A,0x46,0x49,0x46,0,1,1,1]);av.setUint16(12,dpi);av.setUint16(14,dpi);
+ const out=new Uint8Array(u8.length+18);out.set(u8.subarray(0,2),0);out.set(app0,2);out.set(u8.subarray(2),20);return out}
+$('#go').onclick=async()=>{const box=window.__pp;if(!box||box.error||!IMG)return;const go=$('#go');go.disabled=true;go.textContent='Building ...';
+ try{
+  const cv=document.createElement('canvas');cv.width=box.outW;cv.height=box.outH;const c=cv.getContext('2d');
+  const inner=document.createElement('canvas');inner.width=box.intW;inner.height=box.intH;
+  inner.getContext('2d').drawImage(IMG.bmp,0,0,box.intW,box.intH);
+  if(box.bleedPx){if($('#bmode').value==='solid'){c.fillStyle=$('#bcol').value;c.fillRect(0,0,box.outW,box.outH)}
+   else c.drawImage(inner,0,0,box.outW,box.outH)}
+  c.drawImage(inner,box.bleedPx,box.bleedPx);
+  const type=$('#fmt').value==='jpeg'?'image/jpeg':'image/png';
+  const blob=await new Promise(r=>cv.toBlob(r,type,type==='image/jpeg'?$('#q').value/100:undefined));
+  let u8=new Uint8Array(await blob.arrayBuffer());
+  u8=type==='image/png'?pngSetDpi(u8,box.dpi):jpgSetDpi(u8,box.dpi);
+  const out=new Blob([u8],{type});window.__lastBlob=out;
+  const a=document.createElement('a');a.href=URL.createObjectURL(out);
+  a.download=IMG.name+'-print-'+box.outW+'x'+box.outH+'-'+(box.dpi)+'dpi.'+(type==='image/jpeg'?'jpg':'png');a.click();
+  $('#result').innerHTML='<p class="ok">Done - '+a.download+' ('+fmt(out.size)+'), '+box.outW+' x '+box.outH+' px at '+box.dpi+' DPI written into the file.</p>';
+  window.__ppDone={bytes:out.size,w:box.outW,h:box.outH};
+ }catch(err){$('#result').innerHTML='<p class="er">Export failed: '+err.message+'</p>'}
+ go.disabled=false;go.textContent='Export print-ready file'};
+window.__ready=true;
+</script></main></body></html>
