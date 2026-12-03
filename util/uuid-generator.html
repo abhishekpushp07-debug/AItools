@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UUID Generator - v4 and v7, Bulk, No Upload | AItools</title>
+<meta name="description" content="Generate UUIDs in your browser: random v4, time-ordered v7 (RFC 9562) and nil, one or five hundred at a time. Uppercase, no-hyphen and brace formats, copy or download as text. Runs locally; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/uuid-generator.html"><meta property="og:title" content="UUID Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/uuid-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"UUID Generator","description":"Generate v4 and v7 UUIDs in bulk in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/uuid-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+#list{font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;max-height:420px;overflow:auto;padding:0}
+#list div{display:flex;justify-content:space-between;gap:8px;padding:2px 4px;border-radius:6px}
+#list div:nth-child(odd){background:#14161d}
+#list button{padding:1px 8px;font-size:12px}
+@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>UUID Generator</h1>
+<p class="mu">Random v4, time-ordered v7 (RFC 9562) or nil UUIDs, one or hundreds at a time. Made in your browser with a cryptographic random source; nothing leaves your device.</p>
+<div class="row">
+<label>Version <select id="ver"><option value="4" selected>v4 (random)</option><option value="7">v7 (time-ordered)</option><option value="nil">nil (all zeros)</option></select></label>
+<label>How many <input id="n" type="number" min="1" max="500" value="5"></label>
+<button id="gen">Generate</button>
+</div>
+<div class="row">
+<label><input type="checkbox" id="up"> Uppercase</label>
+<label><input type="checkbox" id="nh"> No hyphens</label>
+<label><input type="checkbox" id="br"> {Braces}</label>
+</div>
+<div class="row"><button id="ca">Copy all</button><button id="dl">Download .txt</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<div id="list" class="card"></div>
+<footer class="mu"><p>Related: <a href="qr-generator.html">QR Code Generator</a> &middot; <a href="../dev/encode-hash.html">Base64, Hash and JWT</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const HEX="0123456789abcdef";
+function rnd(n){const b=new Uint8Array(n);crypto.getRandomValues(b);return b}
+function fmt(b,o){ // 16 bytes -> string
+  let s="";
+  for(let i=0;i<16;i++){const v=b[i];s+=HEX[v>>4]+HEX[v&15];if(!o.nh&&(i===3||i===5||i===7||i===9))s+="-"}
+  if(o.up)s=s.toUpperCase();
+  if(o.br)s="{"+s+"}";
+  return s}
+let lastMs=0,lastRand=0n; // monotonic state for v7
+function bytes4(){const b=rnd(16);b[6]=b[6]&15|64;b[8]=b[8]&63|128;return b}
+function bytes7(){
+  let ms=Date.now();
+  const rb=rnd(10);
+  let r=0n;for(let i=0;i<10;i++)r=r<<8n|BigInt(rb[i]);r&=(1n<<74n)-1n; // 74 random bits (12 + 62)
+  if(ms<=lastMs){ms=lastMs;r=lastRand+1n;if(r>>74n){ms=lastMs+1;r=0n;const rb2=rnd(10);r=0n;for(let i=0;i<10;i++)r=r<<8n|BigInt(rb2[i]);r&=(1n<<74n)-1n}}
+  lastMs=ms;lastRand=r;
+  const b=new Uint8Array(16);
+  for(let i=0;i<6;i++)b[i]=Number(BigInt(ms)>>BigInt((5-i)*8)&255n);
+  b[6]=112|Number(r>>70n&15n);           // version 7 + top 4 of rand_a
+  b[7]=Number(r>>62n&255n);              // rest of rand_a
+  b[8]=128|Number(r>>56n&63n);           // variant 10 + top 6 of rand_b
+  for(let i=9;i<16;i++)b[i]=Number(r>>BigInt((15-i)*8)&255n);
+  return b}
+function gen(ver,o){
+  if(ver==="nil")return fmt(new Uint8Array(16),o);
+  return fmt(ver==="7"?bytes7():bytes4(),o)}
+const NIL="00000000-0000-0000-0000-000000000000";
+window.__uuid={gen,fmt,bytes4,bytes7,NIL};
+// ---- UI ----
+function opts(){return{up:$("up").checked,nh:$("nh").checked,br:$("br").checked}}
+let cur=[];
+function run(){
+  const n=Math.max(1,Math.min(500,parseInt($("n").value,10)||1));$("n").value=n;
+  const ver=$("ver").value,o=opts();
+  cur=Array.from({length:n},()=>gen(ver,o));
+  const L=$("list");L.textContent="";
+  cur.forEach(u=>{const d=document.createElement("div");const s=document.createElement("span");s.textContent=u;
+    const c=document.createElement("button");c.textContent="Copy";c.setAttribute("aria-label","Copy "+u);
+    c.addEventListener("click",()=>{copy(u);c.textContent="Copied";setTimeout(()=>c.textContent="Copy",900)});
+    d.append(s,c);L.append(d)});
+  $("st").textContent=n+" UUID"+(n>1?"s":"")+" generated."}
+function copy(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>old(t))}else old(t)}
+function old(t){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+$("gen").addEventListener("click",run);
+$("ca").addEventListener("click",()=>{copy(cur.join("\n"));$("st").textContent="Copied "+cur.length+" to the clipboard."});
+$("dl").addEventListener("click",()=>{
+  const b=new Blob([cur.join("\n")+"\n"],{type:"text/plain"});const u=URL.createObjectURL(b);
+  const a=document.createElement("a");a.href=u;a.download="uuids.txt";document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),5000)});
+["up","nh","br"].forEach(id=>$(id).addEventListener("change",()=>{if(cur.length)run()}));
+$("ver").addEventListener("change",()=>{if(cur.length)run()});
+run();
+})();
+</script></body></html>
