@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Word Counter | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+label{font-size:14px;color:var(--mu);margin-right:14px;cursor:pointer}label input{vertical-align:-2px}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #232733}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.stat b{display:block;font-size:20px}
+.bar{height:8px;background:var(--ac);border-radius:4px;min-width:2px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}table{font-size:13px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Word Counter</h1>
+<p class="mu">Word counts, reading time and the most frequent words in a PDF. Uses the text embedded in the file - scanned pages without a text layer are not counted. Your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label><input type="checkbox" id="stop" checked> Skip common words (the, and, of...)</label>
+<label><input type="checkbox" id="case"> Case-sensitive</label>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const STOP=new Set('a an the and or but if then else of at by for with about into through during before after above below to from up down in out on off over under again further once here there when where why how all any both each few more most other some such no nor not only own same so than too very can will just should now is am are was were be been being have has had having do does did doing would could ought i you he she it we they them his her its our their this that these those as'.split(' '));
+let TEXT='';
+function analyze(){
+ const skipStop=$('#stop').checked,caseS=$('#case').checked;
+ const raw=TEXT.split(/\s+/).filter(Boolean);
+ const words=raw.map(w=>w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'')).filter(w=>/[A-Za-z0-9]/.test(w));
+ const norm=words.map(w=>caseS?w:w.toLowerCase());
+ const freq={};for(const w of norm)if(!(skipStop&&STOP.has(w.toLowerCase())))freq[w]=(freq[w]||0)+1;
+ const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,25);
+ const chars=TEXT.replace(/\s/g,'').length;
+ const sentences=(TEXT.match(/[.!?]+(\s|$)/g)||[]).length;
+ const longest=words.reduce((a,b)=>b.length>a.length?b:a,'');
+ const avg=words.length?(words.reduce((a,b)=>a+b.length,0)/words.length):0;
+ const mins=words.length/200;
+ const rt=mins<1?Math.ceil(mins*60)+' sec':Math.round(mins)+' min';
+ window.__wc={words:words.length,unique:Object.keys(freq).length,chars,sentences,longest,top:top.map(([w,c])=>[w,c])};
+ let h='<div class="card grid">'
+  +'<div class="stat"><b>'+words.length+'</b>words</div>'
+  +'<div class="stat"><b>'+Object.keys(freq).length+'</b>unique words'+(skipStop?' (excl. common)':'')+'</div>'
+  +'<div class="stat"><b>'+chars+'</b>characters</div>'
+  +'<div class="stat"><b>'+sentences+'</b>sentences</div>'
+  +'<div class="stat"><b>'+rt+'</b>reading time</div>'
+  +'<div class="stat"><b>'+avg.toFixed(1)+'</b>avg word length</div></div>';
+ if(top.length){const mx=top[0][1];
+  h+='<div class="card"><b>Most frequent words</b><table><tr><th>#</th><th>Word</th><th class="n">Count</th><th style="width:40%"></th></tr>';
+  top.forEach(([w,c],i)=>{h+='<tr class="wrow"><td class="mu">'+(i+1)+'</td><td>'+w.replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x]))+'</td><td class="n">'+c+'</td><td><div class="bar" style="width:'+Math.round(c/mx*100)+'%"></div></td></tr>'});
+  h+='</table></div>'}
+ else h+='<div class="card mu">No countable text found. This PDF may be scanned images - try OCR first (not yet available here).</div>';
+ $('#result').innerHTML=h}
+$('#stop').onchange=$('#case').onchange=()=>{if(TEXT!=null&&$('#opts').hidden===false)analyze()};
+async function load(file){window.__wc=null;$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  let pj;try{pj=await (await AITV.pdfjs()).getDocument({data:bytes}).promise}
+  catch(e){info.innerHTML='<span class="er">'+(/password/i.test(String(e&&e.message||e))?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  TEXT='';for(let i=1;i<=pj.numPages;i++){const pg=await pj.getPage(i);const tc=await pg.getTextContent();TEXT+=tc.items.map(x=>x.str).join(' ')+'\n'}
+  await pj.destroy();
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size);info.append(t);
+  $('#opts').hidden=false;analyze()
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
