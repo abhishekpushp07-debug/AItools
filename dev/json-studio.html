@@ -1,0 +1,186 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JSON Studio - Format, Validate, Minify, Query | AItools</title>
+<meta name="description" content="Format, validate, minify and query JSON in your browser. Exact error line and column, duplicate-key warnings, big numbers kept exactly, sort keys, path queries. Nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/json-studio.html"><meta property="og:title" content="JSON Studio | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/json-studio.html"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"JSON Studio","description":"Format, validate, minify and query JSON. Exact error line and column, duplicate-key warnings, big numbers kept exactly, sort keys, path queries. Runs in your browser; nothing is uploaded.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/json-studio.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1000px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+textarea{width:100%;min-height:220px;font:13px ui-monospace,monospace;resize:vertical;white-space:pre;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
+.er{color:var(--er)}.ok{color:var(--ok)}.tag{display:inline-block;background:#232733;border-radius:4px;padding:1px 6px;margin-right:4px;font-size:12px;color:var(--mu)}
+.warn{color:#f0b429}pre{margin:0;white-space:pre-wrap;word-break:break-all;font:13px ui-monospace,monospace}
+@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>JSON Studio</h1>
+<p class="mu">Format, validate, minify and query JSON. Runs in your browser; your data never leaves your device.</p>
+<textarea id="in" spellcheck="false" aria-label="JSON input" placeholder='{"paste":"JSON here"}'></textarea>
+<div class="row">
+<button id="fmt">Format</button><button id="min">Minify</button><button id="srt">Sort keys</button>
+<label>Indent <select id="ind"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="t">Tab</option></select></label>
+<button id="cp">Copy output</button><button id="dl">Download</button>
+</div>
+<div id="status" class="card" role="status" aria-live="polite">Paste JSON to begin.</div>
+<div id="warns"></div>
+<h3>Output</h3>
+<textarea id="out" readonly aria-label="JSON output"></textarea>
+<div class="card"><b>Path query</b> <span class="mu">e.g. <code>$.users[0].name</code>, <code>$["a b"][2]</code></span>
+<div class="row"><input id="q" style="flex:1;min-width:200px" placeholder="$.path[0]" aria-label="Path query"><button id="run">Run</button></div>
+<pre id="qout" class="mu"></pre></div>
+<div id="stats"></div>
+<footer class="mu"><p>Related: <a href="../pdf/pdf-to-text.html">PDF to Text</a> &middot; <a href="../index.html#Developer">All developer tools</a> &middot; <a href="../index.html">All tools</a></p></footer></main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+// Strict RFC 8259 parser. AST keeps number text exactly (no precision loss) and records duplicate keys.
+function parse(src){
+  let i=0;const dups=[];
+  function pos(p){let l=1,c=1;for(let k=0;k<p&&k<src.length;k++){if(src[k]==="\n"){l++;c=1}else c++}return {line:l,col:c}}
+  function fail(msg,p){const e=new Error(msg);e.at=pos(p===undefined?i:p);throw e}
+  function ws(){while(i<src.length){const c=src[i];if(c===" "||c==="\t"||c==="\n"||c==="\r")i++;else break}}
+  function val(d){
+    ws();if(i>=src.length)fail("Unexpected end of input");
+    const c=src[i];
+    if(c==="{")return obj(d);if(c==="[")return arr(d);if(c==='"')return {t:"s",v:str()};
+    if(c==="-"||(c>="0"&&c<="9"))return num();
+    if(src.startsWith("true",i)){i+=4;return {t:"b",v:true}}
+    if(src.startsWith("false",i)){i+=5;return {t:"b",v:false}}
+    if(src.startsWith("null",i)){i+=4;return {t:"n"}}
+    fail("Unexpected character "+JSON.stringify(c));
+  }
+  function num(){
+    const m=/^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/.exec(src.slice(i,i+4000));
+    if(!m){ // explain
+      if(src[i]==="-"&&!/[0-9]/.test(src[i+1]||""))fail("Invalid number: digit expected after minus",i+1);
+      fail("Invalid number",i)}
+    const nxt=src[i+m[0].length];
+    if(nxt!==undefined&&/[0-9.eE+\-]/.test(nxt)){
+      if(m[0]==="0"&&/[0-9]/.test(nxt))fail("Leading zeros are not allowed",i+1);
+      fail("Invalid number",i+m[0].length)}
+    i+=m[0].length;return {t:"d",v:m[0]};
+  }
+  function str(){
+    const st=i;i++;let out="";
+    for(;;){
+      if(i>=src.length)fail("Unterminated string",st);
+      const c=src[i];
+      if(c==='"'){i++;return out}
+      if(c<" ")fail("Control character in string (escape it as \\n, \\t, ...)",i);
+      if(c==="\\"){
+        const e=src[i+1];
+        const map={'"':'"',"\\":"\\","/":"/",b:"\b",f:"\f",n:"\n",r:"\r",t:"\t"};
+        if(e in map){out+=map[e];i+=2}
+        else if(e==="u"){const h=src.slice(i+2,i+6);if(!/^[0-9a-fA-F]{4}$/.test(h))fail("Invalid \\u escape",i);out+=String.fromCharCode(parseInt(h,16));i+=6}
+        else fail("Invalid escape \\"+(e===undefined?"":e),i);
+      }else{out+=c;i++}
+    }
+  }
+  function arr(d){
+    if(d>2000)fail("Nesting too deep");
+    i++;const a=[];ws();
+    if(src[i]==="]"){i++;return {t:"a",v:a}}
+    for(;;){
+      a.push(val(d+1));ws();
+      if(src[i]===","){i++;ws();if(src[i]==="]")fail("Trailing comma is not allowed");continue}
+      if(src[i]==="]"){i++;return {t:"a",v:a}}
+      fail(i>=src.length?"Unexpected end of input":"Expected , or ] but found "+JSON.stringify(src[i]));
+    }
+  }
+  function obj(d){
+    if(d>2000)fail("Nesting too deep");
+    i++;const o=[];const seen=new Set();ws();
+    if(src[i]==="}"){i++;return {t:"o",v:o}}
+    for(;;){
+      ws();
+      if(src[i]==="}")fail("Trailing comma is not allowed");
+      if(src[i]!=='"')fail(i>=src.length?"Unexpected end of input":"Property name must be a double-quoted string");
+      const kp=i;const k=str();ws();
+      if(src[i]!==":")fail(i>=src.length?"Unexpected end of input":"Expected : after property name");
+      i++;
+      if(seen.has(k))dups.push({key:k,at:pos(kp)});seen.add(k);
+      o.push([k,val(d+1)]);ws();
+      if(src[i]===","){i++;continue}
+      if(src[i]==="}"){i++;return {t:"o",v:o}}
+      fail(i>=src.length?"Unexpected end of input":"Expected , or } but found "+JSON.stringify(src[i]));
+    }
+  }
+  if(src.charCodeAt(0)===0xFEFF)i=1;
+  const root=val(0);ws();
+  if(i<src.length)fail("Unexpected data after the end of the JSON value");
+  return {root,dups};
+}
+function sortAst(n){
+  if(n.t==="a")return {t:"a",v:n.v.map(sortAst)};
+  if(n.t==="o"){const v=n.v.map(([k,x])=>[k,sortAst(x)]);
+    v.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);return {t:"o",v}}
+  return n}
+function q(s){return JSON.stringify(s)}
+function ser(n,ind,lvl){
+  switch(n.t){
+    case"s":return q(n.v);case"b":return String(n.v);case"n":return"null";case"d":return n.v;
+    case"a":{if(!n.v.length)return"[]";
+      if(ind===null)return"["+n.v.map(x=>ser(x,null,0)).join(",")+"]";
+      const p=ind.repeat(lvl+1);return"[\n"+n.v.map(x=>p+ser(x,ind,lvl+1)).join(",\n")+"\n"+ind.repeat(lvl)+"]"}
+    case"o":{if(!n.v.length)return"{}";
+      if(ind===null)return"{"+n.v.map(([k,x])=>q(k)+":"+ser(x,null,0)).join(",")+"}";
+      const p=ind.repeat(lvl+1);return"{\n"+n.v.map(([k,x])=>p+q(k)+": "+ser(x,ind,lvl+1)).join(",\n")+"\n"+ind.repeat(lvl)+"}"}
+  }}
+function stats(n){
+  const s={keys:0,arrays:0,objects:0,strings:0,numbers:0,bools:0,nulls:0,depth:1};
+  (function w(x,d){s.depth=Math.max(s.depth,d);
+    if(x.t==="o"){s.objects++;x.v.forEach(([k,c])=>{s.keys++;w(c,d+1)})}
+    else if(x.t==="a"){s.arrays++;x.v.forEach(c=>w(c,d+1))}
+    else if(x.t==="s")s.strings++;else if(x.t==="d")s.numbers++;else if(x.t==="b")s.bools++;else s.nulls++})(n,1);
+  return s}
+// Path query: $ then .name, ["name"], [index]
+function query(ast,path){
+  let p=path.trim();if(p[0]!=="$")throw new Error("Path must start with $");
+  let i=1,cur=ast;
+  while(i<p.length){
+    if(p[i]==="."){const m=/^\.([A-Za-z_$][\w$-]*)/.exec(p.slice(i));if(!m)throw new Error("Bad name after . at position "+i);
+      cur=getK(cur,m[1]);i+=m[0].length}
+    else if(p[i]==="["){
+      const m=/^\[(?:(\d+)|"((?:[^"\\]|\\.)*)")\]/.exec(p.slice(i));if(!m)throw new Error("Bad [ ] segment at position "+i);
+      if(m[1]!==undefined){if(cur.t!=="a")throw new Error("Index on a non-array");const x=cur.v[+m[1]];if(!x)throw new Error("Index "+m[1]+" out of range (length "+cur.v.length+")");cur=x}
+      else cur=getK(cur,JSON.parse('"'+m[2]+'"'));
+      i+=m[0].length}
+    else throw new Error("Unexpected "+JSON.stringify(p[i])+" at position "+i);
+  }
+  return cur;
+  function getK(c,k){if(c.t!=="o")throw new Error("Key "+q(k)+" on a non-object");
+    let f=null;for(const [kk,v] of c.v)if(kk===k)f=v;  // last duplicate wins, like JSON.parse
+    if(!f)throw new Error("Key "+q(k)+" not found");return f}
+}
+let state={ast:null,text:""};
+function indent(){const v=$("ind").value;return v==="t"?"\t":" ".repeat(+v)}
+function run(mode){
+  const src=$("in").value;$("warns").innerHTML="";$("stats").innerHTML="";
+  if(!src.trim()){$("out").value="";$("status").className="card";$("status").textContent="Paste JSON to begin.";state={ast:null,text:""};return}
+  let r;
+  try{r=parse(src)}catch(e){
+    $("out").value="";state={ast:null,text:""};
+    $("status").className="card er";$("status").textContent="Invalid JSON at line "+e.at.line+", column "+e.at.col+": "+e.message;
+    $("status").dataset.line=e.at.line;$("status").dataset.col=e.at.col;return}
+  let ast=r.root;if(mode==="srt")ast=sortAst(ast);
+  const text=mode==="min"?ser(ast,null,0):ser(ast,indent(),0);
+  state={ast:r.root,text};$("out").value=text;
+  $("status").className="card ok";delete $("status").dataset.line;
+  $("status").textContent="Valid JSON. "+new TextEncoder().encode(src).length+" bytes in, "+new TextEncoder().encode(text).length+" bytes out.";
+  if(r.dups.length){const d=document.createElement("div");d.className="card warn";
+    d.textContent="Duplicate keys (parsers keep only the last): "+r.dups.map(x=>q(x.key)+" at line "+x.at.line).join(", ");$("warns").appendChild(d)}
+  const s=stats(r.root);
+  $("stats").innerHTML=Object.entries(s).map(([k,v])=>'<span class="tag">'+k+": "+v+"</span>").join("");
+}
+$("fmt").onclick=()=>run("fmt");$("min").onclick=()=>run("min");$("srt").onclick=()=>run("srt");
+$("in").addEventListener("input",()=>run("fmt"));$("ind").onchange=()=>run("fmt");
+$("cp").onclick=async()=>{if(!state.text)return;try{await navigator.clipboard.writeText(state.text);$("cp").textContent="Copied"}catch(e){$("out").select();document.execCommand("copy");$("cp").textContent="Copied"}setTimeout(()=>$("cp").textContent="Copy output",1200)};
+$("dl").onclick=()=>{if(!state.text)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([state.text],{type:"application/json"}));a.download="data.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("run").onclick=()=>{
+  if(!state.ast){$("qout").className="er";$("qout").textContent="Enter valid JSON first.";return}
+  try{const n=query(state.ast,$("q").value);$("qout").className="ok";$("qout").textContent=ser(n,"  ",0)}
+  catch(e){$("qout").className="er";$("qout").textContent=e.message}};
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")$("run").click()});
+window.__jsonStudio={parse,ser,sortAst,query};
+})();
+</script></body></html>
