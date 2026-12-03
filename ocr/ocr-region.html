@@ -1,0 +1,305 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Region OCR - Transcribe Selected Areas | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+button.go{background:var(--ac);border:none;font-weight:700}
+button.dl{background:var(--ac);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:700;margin-top:8px;cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+#stage{position:relative;display:inline-block;max-width:100%;touch-action:none}
+#view{border:1px solid #2a2f3b;border-radius:8px;background:#fff;display:block;cursor:crosshair}
+#ovl{position:absolute;left:0;top:0;pointer-events:none}
+table.rt{width:100%;border-collapse:collapse;font-size:13px}
+table.rt td,table.rt th{border-bottom:1px solid #232733;padding:5px 6px;text-align:left;vertical-align:top}
+table.rt th{color:var(--mu);font-weight:600}
+.q{color:var(--wn)}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Region OCR</h1>
+<p class="mu">Transcribe only the parts of a page you select. Drag rectangles on the image; each region keeps its page coordinates no matter how you zoom, rotate or crop - coordinates are stored in the original page's pixel space and mapped through an exact transform, so the receipt always reports where text lives on the page. Regions are numbered in the order you draw them and can be re-sorted into reading order (top to bottom, left to right). Words the engine is unsure about are marked <span class="q">[?like this]</span>. Rotate and crop carry your regions along; Reset restores the original page and every original coordinate. Everything runs on your device; your files never leave it.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose image"><span id="droplabel">Drop a .png / .jpg / .webp / .bmp image here or click to choose</span><input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden></div>
+<div class="card" id="ctrl" hidden>
+ <div style="margin-bottom:8px">
+  <label>Language: <select id="lang"><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">English + Hindi</option></select></label>
+  <button class="go" id="go">Transcribe all regions</button>
+  <span class="mu" id="busy"></span>
+ </div>
+ <div>
+  <button id="rotcw" title="Rotate 90 degrees clockwise">Rotate 90&deg; CW</button>
+  <button id="rotccw" title="Rotate 90 degrees counter-clockwise">90&deg; CCW</button>
+  <button id="rot180" title="Rotate 180 degrees">180&deg;</button>
+  <button id="sort">Sort regions by reading order</button>
+  <button id="reset">Reset to original page</button>
+ </div>
+</div>
+<div class="card" id="stagecard" hidden><div id="stage"><canvas id="view"></canvas><canvas id="ovl"></canvas></div>
+<p class="mu" style="margin:6px 0 0">Drag on the image to add a region. Click a region row below to select it, then use "Crop to region" or Delete.</p></div>
+<div class="card" id="regionscard" hidden>
+ <h2>Regions</h2>
+ <table class="rt"><thead><tr><th>#</th><th>Page rect (x, y, w, h)</th><th>Text</th><th>Conf.</th><th></th></tr></thead><tbody id="rtbody"></tbody></table>
+ <div id="exportrow" style="margin-top:8px" hidden>
+  <button class="dl" id="dljson">Download JSON receipt</button>
+  <button id="copytxt">Copy text in region order</button>
+ </div>
+</div>
+<div id="result"></div>
+</main><script src="../assets/ocr/tesseract.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const drop=$('drop'),inp=$('file'),view=$('view'),ovl=$('ovl'),stage=$('stage');
+let ORIG=null,W0=0,H0=0;           // original ImageData + size
+let WORK=null,WCW=0,WCH=0;         // working canvas + size
+let M={a:1,b:0,c:0,d:1,e:0,f:0};   // affine: original -> working
+let HISTORY=[];                    // human-readable transform log
+let regions=[],nextId=1,selId=null;
+let scale=1,workers={},busy=false;
+const LOWCONF=60;
+// ---- affine helpers ----
+function compose(T,N){return{a:T.a*N.a+T.b*N.c,b:T.a*N.b+T.b*N.d,c:T.c*N.a+T.d*N.c,d:T.c*N.b+T.d*N.d,e:T.a*N.e+T.b*N.f+T.e,f:T.c*N.e+T.d*N.f+T.f}}
+function applyM(m,x,y){return{x:m.a*x+m.b*y+m.e,y:m.c*x+m.d*y+m.f}}
+function invertM(m){const det=m.a*m.d-m.b*m.c;return{a:m.d/det,b:-m.b/det,c:-m.c/det,d:m.a/det,e:(m.b*m.f-m.d*m.e)/det,f:(m.c*m.e-m.a*m.f)/det}}
+function rectToWorking(r){ // axis-aligned under our transforms; corners are pixel indices, far edge inclusive
+ const p1=applyM(M,r.x,r.y),p2=applyM(M,r.x+r.w-1,r.y+r.h-1);
+ return{x:Math.round(Math.min(p1.x,p2.x)),y:Math.round(Math.min(p1.y,p2.y)),w:Math.round(Math.abs(p2.x-p1.x))+1,h:Math.round(Math.abs(p2.y-p1.y))+1};
+}
+function pointToOriginal(x,y){const mi=invertM(M);return applyM(mi,x,y)}
+// ---- file loading ----
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])setFile(inp.files[0]);inp.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])};
+function fail(msg,kind){
+ $('result').innerHTML='<p class="er">'+esc(msg)+'</p>';
+ ORIG=null;regions=[];nextId=1;selId=null;$('ctrl').hidden=true;$('stagecard').hidden=true;$('regionscard').hidden=true;
+ window.__oreg={error:kind||'refused'};window.__ready=true;
+}
+function setFile(f){
+ $('result').innerHTML='';window.__oreg=null;window.__ready=false;
+ if(!/\.(png|jpe?g|webp|bmp)$/i.test(f.name))return fail('Unsupported file type - drop a .png, .jpg, .webp or .bmp image.','unsupported-type');
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  URL.revokeObjectURL(url);
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return fail('Could not read this image - the file appears to be corrupt.','corrupt');
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
+  ORIG=ctx.getImageData(0,0,w,h);W0=w;H0=h;
+  resetState(f.name);
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);fail('Could not read this image - the file appears to be corrupt.','corrupt')};
+ img.src=url;
+}
+function resetState(name,keepRegions){
+ M={a:1,b:0,c:0,d:1,e:0,f:0};HISTORY=[];
+ if(!keepRegions){regions=[];nextId=1;selId=null}
+ const c=document.createElement('canvas');c.width=W0;c.height=H0;c.getContext('2d').putImageData(ORIG,0,0);
+ WORK=c;WCW=W0;WCH=H0;
+ $('droplabel').textContent=(name||'image')+' loaded - click to replace';
+ $('ctrl').hidden=false;$('stagecard').hidden=false;$('regionscard').hidden=false;$('result').innerHTML='';
+ layout();renderRegions();
+ window.__oreg=api();window.__ready=true;
+}
+// ---- display ----
+function layout(){
+ const maxw=Math.min(stage.parentElement.clientWidth||WCW,1000);
+ scale=Math.min(1,maxw/WCW);
+ view.width=Math.round(WCW*scale);view.height=Math.round(WCH*scale);
+ ovl.width=view.width;ovl.height=view.height;
+ const ctx=view.getContext('2d');ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(WORK,0,0,view.width,view.height);
+ drawOverlay();
+}
+function drawOverlay(){
+ const c=ovl.getContext('2d');c.clearRect(0,0,ovl.width,ovl.height);
+ c.font='bold 13px system-ui';c.textBaseline='top';
+ regions.forEach(r=>{
+  const rw=rectToWorking(r);
+  const x=rw.x*scale,y=rw.y*scale,w=rw.w*scale,h=rw.h*scale;
+  const sel=r.id===selId;
+  c.strokeStyle=sel?'#fbbf24':'#7c5cff';c.lineWidth=sel?3:2;
+  c.strokeRect(x,y,w,h);
+  c.fillStyle=sel?'#fbbf24':'#7c5cff';
+  c.fillText('#'+r.id,x+3,y+2);
+ });
+}
+window.addEventListener('resize',()=>{if(WORK)layout()});
+// ---- region drawing (pointer -> original coords) ----
+let dragStart=null;
+function evToOriginal(e){
+ const b=view.getBoundingClientRect();
+ const wx=(e.clientX-b.left)*(WCW/b.width),wy=(e.clientY-b.top)*(WCH/b.height);
+ return pointToOriginal(wx,wy);
+}
+view.addEventListener('pointerdown',e=>{
+ if(!WORK||busy)return;
+ e.preventDefault();try{view.setPointerCapture(e.pointerId)}catch(_){}
+ dragStart=evToOriginal(e);
+ window.__lastDown={cx:e.clientX,cy:e.clientY,ox:dragStart.x,oy:dragStart.y};
+});
+view.addEventListener('pointerup',e=>{
+ if(!dragStart)return;
+ const p0=dragStart,p1=evToOriginal(e);dragStart=null;
+ window.__lastUp={cx:e.clientX,cy:e.clientY,ox:p1.x,oy:p1.y};
+ const x=Math.round(Math.min(p0.x,p1.x)),y=Math.round(Math.min(p0.y,p1.y));
+ const w=Math.round(Math.abs(p1.x-p0.x)),h=Math.round(Math.abs(p1.y-p0.y));
+ if(w<8||h<8){note('Region too small - drag a larger rectangle.');return}
+ addRegion(x,y,w,h);
+});
+function addRegion(x,y,w,h){
+ // clamp to original page bounds
+ x=Math.max(0,Math.min(x,W0-1));y=Math.max(0,Math.min(y,H0-1));
+ w=Math.max(1,Math.min(w,W0-x));h=Math.max(1,Math.min(h,H0-y));
+ regions.push({id:nextId++,x,y,w,h,text:null,conf:null});
+ selId=regions[regions.length-1].id;
+ renderRegions();drawOverlay();
+ if(window.__oreg)window.__oreg=api();
+}
+function note(m){$('result').innerHTML='<p class="mu">'+esc(m)+'</p>'}
+// ---- transforms ----
+function applyTransform(T,label,newW,newH,draw){
+ const prev=WORK;
+ const nc=document.createElement('canvas');nc.width=newW;nc.height=newH;
+ const cx=nc.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,newW,newH);draw(cx,prev);
+ WORK=nc;WCW=newW;WCH=newH;
+ M=compose(T,M);HISTORY.push(label);
+ layout();renderRegions();
+}
+function rotate(kind){
+ if(!WORK||busy)return;
+ if(kind==='cw'){const nw=WCH,nh=WCW;
+  applyTransform({a:0,b:-1,c:1,d:0,e:WCH-1,f:0},'rotate 90 CW',nw,nh,
+   (cx,prev)=>{cx.translate(nw,0);cx.rotate(Math.PI/2);cx.drawImage(prev,0,0)});}
+ else if(kind==='ccw'){const nw=WCH,nh=WCW;
+  applyTransform({a:0,b:1,c:-1,d:0,e:0,f:WCW-1},'rotate 90 CCW',nw,nh,
+   (cx,prev)=>{cx.translate(0,nh);cx.rotate(-Math.PI/2);cx.drawImage(prev,0,0)});}
+ else{
+  applyTransform({a:-1,b:0,c:0,d:-1,e:WCW-1,f:WCH-1},'rotate 180',WCW,WCH,
+   (cx,prev)=>{cx.translate(WCW,WCH);cx.rotate(Math.PI);cx.drawImage(prev,0,0)});}
+}
+function cropToRegion(id){
+ if(!WORK||busy)return;
+ const r=regions.find(r=>r.id===id);if(!r)return;
+ const rw=rectToWorking(r);
+ const cx0=Math.max(0,rw.x),cy0=Math.max(0,rw.y);
+ const cw=Math.min(rw.w,WCW-cx0),ch=Math.min(rw.h,WCH-cy0);
+ if(cw<8||ch<8){note('Selected region lies outside the current page after transforms - nothing to crop to.');return}
+ applyTransform({a:1,b:0,c:0,d:1,e:-cx0,f:-cy0},'crop to region #'+id+' ('+cw+'x'+ch+')',cw,ch,
+  (cx,prev)=>{cx.drawImage(prev,cx0,cy0,cw,ch,0,0,cw,ch)});
+ selId=id;
+}
+function resetAll(){
+ if(!ORIG)return;
+ resetState($('droplabel').textContent.replace(/ loaded.*/,''),true);
+ note('Back to the original page; all region coordinates restored.');
+}
+$('rotcw').onclick=()=>rotate('cw');
+$('rotccw').onclick=()=>rotate('ccw');
+$('rot180').onclick=()=>rotate('180');
+$('reset').onclick=resetAll;
+$('sort').onclick=()=>{
+ const hs=regions.map(r=>r.h).sort((a,b)=>a-b);
+ const band=(hs[Math.floor(hs.length/2)]||20)*0.6;
+ regions.sort((p,q)=>Math.abs(p.y-q.y)<=band?p.x-q.x:p.y-q.y);
+ renderRegions();drawOverlay();
+};
+// ---- region table ----
+function renderRegions(){
+ const tb=$('rtbody');tb.innerHTML='';
+ regions.forEach((r,i)=>{
+  const tr=document.createElement('tr');
+  if(r.id===selId)tr.style.outline='1px solid var(--wn)';
+  const rw=rectToWorking(r);
+  const moved=(rw.x!==r.x||rw.y!==r.y||rw.w!==r.w||rw.h!==r.h);
+  tr.innerHTML='<td>#'+r.id+'</td><td>'+r.x+', '+r.y+', '+r.w+', '+r.h
+   +(moved?'<br><span class="mu">now '+rw.x+', '+rw.y+', '+rw.w+', '+rw.h+'</span>':'')+'</td>'
+   +'<td>'+(r.text===null?'<span class="mu">(not transcribed)</span>':r.text===''?'<span class="mu">(no text found)</span>':esc(r.text.slice(0,120)))+'</td>'
+   +'<td>'+(r.conf===null?'':r.conf)+'</td>'
+   +'<td><button data-a="crop">Crop here</button> <button data-a="del">Delete</button></td>';
+  tr.querySelector('[data-a=crop]').onclick=e=>{e.stopPropagation();cropToRegion(r.id)};
+  tr.querySelector('[data-a=del]').onclick=e=>{e.stopPropagation();regions=regions.filter(q=>q.id!==r.id);if(selId===r.id)selId=null;renderRegions();drawOverlay();if(window.__oreg)window.__oreg=api()};
+  tr.onclick=()=>{selId=r.id;renderRegions();drawOverlay()};
+  tb.appendChild(tr);
+ });
+ $('exportrow').hidden=!regions.some(r=>r.text);
+}
+// ---- OCR ----
+async function getWorker(lang){
+ if(workers[lang])return workers[lang];
+ const base=new URL('../assets/ocr/',location.href).href;
+ const w=await Tesseract.createWorker(lang,Tesseract.OEM.LSTM_ONLY,{
+  workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd.wasm.js',langPath:base,gzip:false});
+ workers[lang]=w;return w;
+}
+async function transcribe(){
+ if(!WORK||busy)return;
+ if(!regions.length){note('Draw at least one region first.');return}
+ busy=true;$('go').disabled=true;
+ const lang=$('lang').value;
+ try{
+  const wk=await getWorker(lang);
+  for(const r of regions){
+   const rw=rectToWorking(r);
+   $('busy').textContent='region #'+r.id+'...';
+   const ix=Math.max(0,rw.x),iy=Math.max(0,rw.y);
+   const iw=Math.min(rw.x+rw.w,WCW)-ix,ih=Math.min(rw.y+rw.h,WCH)-iy;
+   if(iw<8||ih<8){r.text='';r.conf=null;r.outOfPage=true;r.partial=false;renderRegions();continue}
+   r.outOfPage=false;r.partial=(iw<rw.w||ih<rw.h);
+   const clip=document.createElement('canvas');clip.width=iw;clip.height=ih;
+   clip.getContext('2d').drawImage(WORK,ix,iy,iw,ih,0,0,iw,ih);
+   const res=await wk.recognize(clip);
+   const ws=(res.data.words||[]).filter(w=>w.text&&w.text.trim());
+   r.conf=ws.length?Math.round(ws.reduce((s,x)=>s+x.confidence,0)/ws.length*10)/10:null;
+   r.text=ws.map(w=>w.confidence<LOWCONF?'[?'+w.text.trim()+']':w.text.trim()).join(' ');
+   renderRegions();
+  }
+  $('busy').textContent='';
+  $('exportrow').hidden=!regions.some(r=>r.text);
+ }catch(e){
+  $('result').innerHTML='<p class="er">OCR failed: '+esc(e.message||'engine error')+'</p>';
+ }
+ busy=false;$('go').disabled=false;
+ window.__oreg=api();
+}
+$('go').onclick=transcribe;
+// ---- export ----
+function exportObj(){
+ return{tool:'ocr-region',version:1,
+  coordinateSpace:'original page pixels, origin top-left, x right, y down',
+  page:{width:W0,height:H0},
+  working:{width:WCW,height:WCH,transforms:HISTORY.slice()},
+  regions:regions.map(r=>{const rw=rectToWorking(r);
+   return{id:r.id,rect:{x:r.x,y:r.y,w:r.w,h:r.h},rectCurrent:rw,
+    outOfPage:!!r.outOfPage,partial:!!r.partial,text:r.text,confidence:r.conf}})};
+}
+$('dljson').onclick=()=>{
+ const blob=new Blob([JSON.stringify(exportObj(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ocr-regions.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+$('copytxt').onclick=()=>{
+ const t=regions.map(r=>'# region '+r.id+' ('+r.x+','+r.y+','+r.w+','+r.h+')\n'+(r.text||'(no text)')).join('\n\n');
+ navigator.clipboard.writeText(t).then(()=>note('Copied.'));
+};
+// ---- test API ----
+function api(){
+ return{
+  page:{w:W0,h:H0},working:{w:WCW,h:WCH},matrix:M,history:HISTORY.slice(),
+  regions:regions.map(r=>{const rw=rectToWorking(r);
+   return{id:r.id,x:r.x,y:r.y,w:r.w,h:r.h,current:rw,text:r.text,conf:r.conf,outOfPage:!!r.outOfPage,partial:!!r.partial}}),
+  scale};
+}
+window.__oregCtl={
+ addRect:(x,y,w,h)=>{addRegion(x,y,w,h);window.__oreg=api()},
+ rotate:k=>{rotate(k);window.__oreg=api()},
+ cropTo:id=>{cropToRegion(id);window.__oreg=api()},
+ reset:()=>{resetAll()},
+ sort:()=>{$('sort').onclick();window.__oreg=api()},
+ setLang:l=>{$('lang').value=l},
+ transcribe:()=>transcribe(),
+ displayToOriginal:(dx,dy)=>{const b=view.getBoundingClientRect();const wx=dx*(WCW/b.width),wy=dy*(WCH/b.height);return pointToOriginal(wx,wy)}
+};
+window.__ready=true;
+</script></body></html>
