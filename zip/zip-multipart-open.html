@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZIP Multipart Open - Join Split Sets | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:960px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-monospace,monospace;font-size:12px}
+#wrap{overflow-x:auto}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>ZIP Multipart Open</h1>
+<p class="mu">Open a split ZIP set (the <code>name.zip.001</code>, <code>.002</code>, ... convention). Upload the parts in any order - they are grouped by base name and sorted numerically. Rules: exactly one set is opened at a time (if you upload parts of several sets, you pick which), the sequence must start at .001 with no gaps (a missing part is named, never guessed past), and files that are not parts are ignored with a note. The joined archive is validated (end-of-central-directory present), then you can extract all entries - every one CRC- and size-verified, with zip-slip names sanitized and duplicates auto-renamed. Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose parts">Drop all parts here or click to choose<input id="file" type="file" multiple hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="groups" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<div id="wrap"><table><thead><tr><th>#</th><th>Archive path</th><th>Size</th><th>Extracts as</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div style="margin-top:10px"><button class="go" id="go">Extract all (verified + sanitized)</button></div>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{take(Array.from(inp.files));inp.value=''};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();take(Array.from(e.dataTransfer.files))};
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return ~c>>>0}
+let U8=null,DV=null,ENT=[];
+function canon(p){p=p.replace(/\\/g,'/').replace(/^[A-Za-z]:/,'');const out=[];
+ for(const seg of p.split('/')){if(seg===''||seg==='.')continue;if(seg==='..'){out.pop();continue}out.push(seg)}
+ return out.join('/')}
+async function take(files){window.__zm=null;window.__zmDone=null;$('#result').textContent='';$('#opts').hidden=true;$('#groups').hidden=true;
+ const info=$('#info');info.hidden=false;
+ const groups={};const ignored=[];
+ for(const f of files){const m=f.name.match(/^(.*\.zip)\.(\d{3,})$/i);
+  if(m){(groups[m[1]]=groups[m[1]]||{})[parseInt(m[2],10)]=f}
+  else if(/\.zip$/i.test(f.name)){(groups[f.name]=groups[f.name]||{})[1]=f}
+  else ignored.push(f.name)}
+ const names=Object.keys(groups);
+ if(ignored.length)info.innerHTML='<span class="mu">Ignored (not parts of a set): '+ignored.join(', ')+'</span> ';
+ else info.textContent='';
+ if(!names.length){info.innerHTML+='<span class="er">No split-set parts found. Parts look like name.zip.001, name.zip.002, ... (a single plain .zip also works).</span>';return}
+ window.__zm={groups:names.map(n=>({base:n,parts:Object.keys(groups[n]).map(Number).sort((a,b)=>a-b)})),ignored};
+ window.__zmGroups=groups;
+ if(names.length===1){choose(names[0])}
+ else{const g=$('#groups');g.hidden=false;g.innerHTML='<b>'+names.length+' different sets uploaded - open which one?</b><br>';
+  for(const n of names){const b=document.createElement('button');b.style.margin='6px 8px 0 0';b.textContent=n+' ('+Object.keys(groups[n]).length+' parts)';
+   b.onclick=()=>{g.hidden=true;choose(n)};g.append(b)}}
+ window.__zm.groupCount=names.length}
+async function choose(base){const groups=window.__zmGroups;const parts=groups[base];const info=$('#info');
+ const nums=Object.keys(parts).map(Number).sort((a,b)=>a-b);
+ const missing=[];for(let i=1;i<=nums[nums.length-1];i++)if(!parts[i])missing.push(i);
+ if(nums[0]!==1||missing.length){info.innerHTML='<span class="er">Set "'+base+'" is incomplete: part(s) '+(nums[0]!==1?['001'].concat(missing.map(m2=>String(m2).padStart(3,'0'))):missing.map(m2=>String(m2).padStart(3,'0'))).join(', ')+' missing. Nothing was opened.</span>';
+  window.__zm.incomplete=base;return}
+ const bufs=[];for(const n of nums)bufs.push(await parts[n].arrayBuffer());
+ const total=bufs.reduce((a,b)=>a+b.byteLength,0);const u8=new Uint8Array(total);let o=0;
+ for(const b of bufs){u8.set(new Uint8Array(b),o);o+=b.byteLength}
+ U8=u8;DV=new DataView(u8.buffer);
+ let eocd=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--){if(DV.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0){info.innerHTML='<span class="er">The joined set has no end-of-central-directory record - a part is missing, reordered, or damaged. Nothing was opened.</span>';window.__zm.incomplete='no-eocd';return}
+ let count=DV.getUint16(eocd+10,true),cdOff=DV.getUint32(eocd+16,true);
+ if(count===0xFFFF||cdOff===0xFFFFFFFF){const z64=Number(DV.getBigUint64(eocd-20+8,true));count=Number(DV.getBigUint64(z64+32,true));cdOff=Number(DV.getBigUint64(z64+48,true))}
+ ENT=[];let p=cdOff;
+ for(let n=0;n<count;n++){
+  if(DV.getUint32(p,true)!==0x02014b50)break;
+  const madeBy=DV.getUint8(p+5),flags=DV.getUint16(p+8,true),method=DV.getUint16(p+10,true);
+  const crc=DV.getUint32(p+16,true);let csize=DV.getUint32(p+20,true),usize=DV.getUint32(p+24,true);
+  const nl=DV.getUint16(p+28,true),el=DV.getUint16(p+30,true),cl=DV.getUint16(p+32,true);
+  const ext=DV.getUint32(p+38,true);let lho=DV.getUint32(p+42,true);
+  if(usize===0xFFFFFFFF){let q=p+46+nl;const end=q+el;
+   while(q+4<=end){if(DV.getUint16(q,true)===1){let r=q+4;if(usize===0xFFFFFFFF){usize=Number(DV.getBigUint64(r,true));r+=8}
+    if(csize===0xFFFFFFFF){csize=Number(DV.getBigUint64(r,true));r+=8}
+    if(lho===0xFFFFFFFF)lho=Number(DV.getBigUint64(r,true));break}q+=4+DV.getUint16(q+2,true)}}
+  const name=new TextDecoder('utf-8').decode(U8.subarray(p+46,p+46+nl));
+  ENT.push({name,flags,method,crc,csize,usize,lho,sym:(madeBy===3&&((ext>>>16)&0xF000)===0xA000),enc:(flags&1)!==0,dir:/\/$/.test(name)});
+  p+=46+nl+el+cl}
+ window.__zm.joined={bytes:total,parts:nums.length,entries:ENT.length};
+ info.innerHTML+='Joined <b>'+base+'</b> from '+nums.length+' parts ('+fmt(total)+') | '+ENT.length+' entries';
+ $('#opts').hidden=false;rows()}
+function rows(){const tb=$('#rows');tb.innerHTML='';const seen={};
+ ENT.forEach((e,i)=>{const tr=document.createElement('tr');
+  let out=e.dir?canon(e.name):(e.enc||e.sym?null:canon(e.name));
+  if(out&&!e.dir){if(seen[out]){const m=out.match(/^(.*?)(\.[^./]*)?$/);let k=seen[out]+1;seen[out]=k;out=(m[1]||out)+' ('+k+')'+(m[2]||'')}else seen[out]=1}
+  e.out=out;
+  tr.innerHTML='<td>'+i+'</td><td class="path"></td><td>'+(e.dir?'folder':fmt(e.usize))+'</td><td class="path">'+(e.enc?'- skipped: encrypted':(e.sym?'- skipped: symlink':(e.dir?(out||''):out)))+'</td>';
+  tr.children[1].textContent=e.name+(e.sym?' [symlink]':'')+(e.enc?' [encrypted]':'');tb.append(tr)})}
+async function rawBytes(e){const nl=DV.getUint16(e.lho+26,true),el=DV.getUint16(e.lho+28,true);
+ const start=e.lho+30+nl+el;const comp=U8.subarray(start,start+e.csize);let data;
+ if(e.method===0)data=new Uint8Array(comp);
+ else if(e.method===8)data=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ else throw new Error('method '+e.method);
+ if(data.length!==e.usize||crc32(data)!==e.crc)throw new Error('"'+e.name+'" failed its integrity check');
+ return data}
+$('#go').onclick=async()=>{const go=$('#go');go.disabled=true;
+ try{
+  const JSZip=await window.AITV.jszip();const z=new JSZip();let n2=0;
+  for(const e of ENT){if(e.dir||e.enc||e.sym)continue;z.file(e.out,await rawBytes(e),{createFolders:false});n2++}
+  for(const e of ENT)if(e.dir&&e.out&&ENT.some(x=>!x.dir&&!x.enc&&!x.sym&&(x.out||'').startsWith(e.out+'/')))z.folder(e.out);
+  const blob=await z.generateAsync({type:'blob',compression:'STORE'});window.__lastBlob=blob;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='joined-extracted.zip';a.click();
+  $('#result').innerHTML='<p class="ok">Extracted '+n2+' verified entries into joined-extracted.zip.</p>';
+  window.__zmDone={count:n2};
+ }catch(err){$('#result').innerHTML='<p class="er">Extraction failed: '+err.message+'</p>'}
+ go.disabled=false};
+window.__ready=true;
+</script></main></body></html>
