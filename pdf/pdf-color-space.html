@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Color Space Checker | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #232733}
+.big{font-size:28px;font-weight:700}.pill{display:inline-block;background:#232733;border-radius:999px;padding:1px 9px;font-size:12px;margin:2px 3px 2px 0}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}table{font-size:12px}td,th{padding:4px 4px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Color Space Checker</h1>
+<p class="mu">Which color spaces a PDF draws in - RGB (screen), grayscale, CMYK (print) or spot colors - page by page. Useful before sending a file to a printer. Read-only: your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+const nm=o=>o==null?'':String(o);
+const OPS={rg:'DeviceRGB',RG:'DeviceRGB',g:'DeviceGray',G:'DeviceGray',k:'DeviceCMYK',K:'DeviceCMYK'};
+function scan(str,csMap){const toks=str.split(/\s+/);const found={};let stack=[],cur={cs:null,CS:null};
+ for(const t of toks){
+  if(OPS[t]){found[OPS[t]]=1;stack=[];continue}
+  if(t==='cs'||t==='CS'){const n=stack.length&&stack[stack.length-1][0]==='/'?stack[stack.length-1].slice(1):null;cur[t]=n&&csMap[n]?csMap[n]:null;stack=[];continue}
+  if(t==='sc'||t==='SC'||t==='scn'||t==='SCN'){const n=stack.length&&stack[stack.length-1][0]==='/'?stack[stack.length-1].slice(1):null;
+   if(n&&csMap[n])found[csMap[n]]=1;
+   else if(cur[t==='sc'||t==='scn'?'cs':'CS'])found[cur[t==='sc'||t==='scn'?'cs':'CS']]=1;
+   stack=[];continue}
+  if(/^[A-Za-z*'"]{1,3}$/.test(t)&&!/^\d/.test(t)){stack=[];continue}
+  stack.push(t);if(stack.length>24)stack=stack.slice(-24)}
+ return found}
+async function load(file){window.__cs=null;$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());
+  const {PDFDocument,PDFName,PDFDict,PDFArray,PDFRef,PDFRawStream,decodePDFRawStream}=await AITV.pdfLib();
+  let d;try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  const lk=v=>v instanceof PDFRef?d.context.lookup(v):v;
+  const dec=new TextDecoder('latin1');
+  const csLabel=v=>{const o=lk(v);
+   const base=s=>{s=String(s).replace(/^\//,'');return s};
+   if(o==null)return null;
+   if(!(o instanceof PDFArray)&&!(o instanceof PDFDict)&&!(o instanceof PDFRawStream))return base(o);
+   if(o instanceof PDFRawStream){const n=o.dict.get(PDFName.of('N'));const nn=n&&n.numberValue!=null?n.numberValue:null;return 'ICCBased('+(nn===1?'Gray':nn===3?'RGB':nn===4?'CMYK':'?')+')'}
+   if(o instanceof PDFDict){const n=o.get(PDFName.of('N'));const nn=n&&lk(n)&&lk(n).numberValue!=null?lk(n).numberValue:null;return 'ICCBased('+(nn===1?'Gray':nn===3?'RGB':nn===4?'CMYK':'?')+')'}
+   const arr=o.asArray();const t=base(lk(arr[0]));
+   if(t==='ICCBased')return csLabel(arr[1]);
+   if(t==='Separation')return 'Separation('+base(lk(arr[1]))+')';
+   if(t==='DeviceN'){const comps=lk(arr[1]);const cn=comps instanceof PDFArray?comps.asArray().map(x=>base(lk(x))).join('+'):'?';return 'DeviceN('+cn+')'}
+   if(t==='Indexed')return 'Indexed('+csLabel(arr[1])+')';
+   if(t==='Lab')return 'Lab';
+   if(t==='Pattern')return 'Pattern';
+   return t};
+  const pages=[];const overall={};
+  for(let i=0;i<d.getPageCount();i++){
+   let node=d.getPage(i).node,res=null,guard=0;
+   while(node&&guard++<20){const r=node.get(PDFName.of('Resources'));if(r){res=lk(r);break}const par=node.get(PDFName.of('Parent'));node=par?lk(par):null}
+   const found={};const imgSpaces=[];const csMap={};
+   if(res instanceof PDFDict){
+    const cs=lk(res.get(PDFName.of('ColorSpace')));
+    if(cs instanceof PDFDict)for(const k of cs.keys()){const lbl=csLabel(cs.get(k));if(lbl)csMap[String(k).replace(/^\//,'')]=lbl}
+    const xo=lk(res.get(PDFName.of('XObject')));
+    if(xo instanceof PDFDict)for(const k of xo.keys()){const v=lk(xo.get(k));
+     if(v instanceof PDFRawStream&&nm(v.dict.get(PDFName.of('Subtype')))==='/Image'){const lbl=csLabel(v.dict.get(PDFName.of('ColorSpace')))||'DeviceGray?';imgSpaces.push(lbl);found[lbl+' (image)']=1}}}
+   // content stream(s)
+   let data='';
+   try{const cont=d.getPage(i).node.get(PDFName.of('Contents'));const cv=lk(cont);
+    const parts=cv instanceof PDFArray?cv.asArray().map(x=>lk(x)):[cv];
+    for(const st of parts)if(st&&st.dict)data+=dec.decode(decodePDFRawStream(st).decode())+'\n'}catch(e){}
+   if(data){const ops=scan(data,csMap);for(const k of Object.keys(ops))found[k]=1}
+   const list=Object.keys(found).sort();
+   pages.push({i:i+1,spaces:list});
+   for(const s of list)overall[s]=(overall[s]||0)+1}
+  window.__cs={pages:pages.length,per:pages.map(q=>q.spaces),overall};
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size);info.append(t);
+  const keys=Object.keys(overall).sort();
+  const hasPrint=keys.some(k=>/CMYK|Separation|DeviceN/.test(k));
+  const onlyGray=keys.length&&keys.every(k=>/Gray/.test(k));
+  const onlyRGB=keys.length&&keys.every(k=>/RGB/.test(k));
+  const verdict=keys.length===0?'No color drawing found':hasPrint?'CMYK or spot colors present - print-oriented':onlyGray?'Grayscale only':onlyRGB?'RGB only - screen-oriented':'Mixed color spaces';
+  let h='<div class="card"><div class="big">'+verdict+'</div><div class="mu">'
+   +(keys.length?keys.map(k=>k+' <span class="pill">'+overall[k]+' page'+(overall[k]>1?'s':'')+'</span>').join(' '):'no color operators or images found')+'</div></div>';
+  h+='<div class="card"><table><tr><th>Page</th><th>Color spaces</th></tr>';
+  for(const q of pages)h+='<tr class="pgrow"><td>'+q.i+'</td><td>'+(q.spaces.length?q.spaces.join(', '):'<span class="mu">none</span>')+'</td></tr>';
+  h+='</table></div>';
+  $('#result').innerHTML=h
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
