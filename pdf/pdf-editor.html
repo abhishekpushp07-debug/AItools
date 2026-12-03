@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Editor | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+input[type=number]{width:64px}#txt{flex:1;min-width:150px}
+.sw{width:26px;height:26px;border-radius:6px;border:2px solid transparent;cursor:pointer;padding:0}.sw.on{border-color:var(--tx)}
+#stage{position:relative;display:inline-block;line-height:0;margin-top:6px;max-width:100%}
+#stage canvas{max-width:100%;height:auto;border-radius:6px;background:#fff;cursor:crosshair}
+.ann{position:absolute;white-space:pre;line-height:1.2;cursor:move;line-height:1.2;font-family:Helvetica,Arial,sans-serif}
+.ann.on{outline:1.5px dashed var(--ac);outline-offset:2px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Editor</h1>
+<p class="mu">Add text anywhere on a page: click the page to place text, drag to move it, restyle it in the panel, then save a new PDF. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden>
+<div class="row"><button id="prev">&larr;</button><span id="pglab" class="mu"></span><button id="next">&rarr;</button></div>
+<div class="row"><input id="txt" type="text" maxlength="300" placeholder="Text to place (click the page)" value="">
+<label>Size <input id="fs" type="number" min="8" max="72" value="16"></label>
+<label><input id="bold" type="checkbox"> Bold</label>
+<span id="swatches"></span>
+<button id="del" disabled>Delete selected</button></div>
+<div class="row mu" id="hint">Click the page to place the text above. Drag placed text to move it; click it to select and edit.</div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div class="row"><button id="go" class="p">Save PDF</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const COLORS={black:[.09,.09,.11],red:[.8,.12,.12],blue:[.16,.3,.85],green:[.1,.55,.25],white:[1,1,1]};
+const CSSC={black:'#17171c',red:'#cc1f1f',blue:'#294cd9',green:'#1a8c40',white:'#ffffff'};
+let cur=null,anns=[],sel=null,seq=0,pageI=0,cssScale=1;
+const cv=$('#cv'),stage=$('#stage');
+let renderChain=Promise.resolve(),rc=0;
+const R=name=>{const job=renderChain.then(()=>window['__r_'+name]());renderChain=job.catch(()=>{});return job};
+for(const s of Object.keys(COLORS)){const b=document.createElement('button');b.className='sw'+(s==='black'?' on':'');b.style.background=CSSC[s];b.dataset.c=s;b.setAttribute('aria-label','Color '+s);
+ b.onclick=()=>{document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(sel){sel.color=s;drawOverlay()}};$('#swatches').append(b)}
+const curColor=()=>document.querySelector('.sw.on').dataset.c;
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount(),dims:[]};
+  for(let i=0;i<cur.n;i++){const p2=d.getPage(i);cur.dims.push([p2.getWidth(),p2.getHeight()])}
+  info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  anns=[];sel=null;pageI=0;$('#opts').hidden=false;
+  try{cur.pj=await (await AITV.pdfjs()).getDocument({data:cur.bytes.slice()}).promise}catch(e){}
+  window.__anns=()=>anns.map(a=>({page:a.page,x:a.x,y:a.y,text:a.text,size:a.size,color:a.color,bold:a.bold}));
+  await showPage(0)}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+async function showPage(i){pageI=i;$('#pglab').textContent='Page '+(i+1)+' of '+cur.n;$('#prev').disabled=i===0;$('#next').disabled=i===cur.n-1;
+ await R('page');drawOverlay()}
+window.__r_page=async()=>{if(!cur.pj)return;const pg=await cur.pj.getPage(pageI+1);
+ const holder=stage.parentElement;const cssW=Math.min(760,holder.clientWidth-4);
+ const[pw2,ph2]=cur.dims[pageI];cssScale=cssW/pw2;
+ const v=pg.getViewport({scale:cssScale*2});cv.width=v.width;cv.height=v.height;cv.style.width=cssW+'px';cv.style.height=(cssW*ph2/pw2)+'px';
+ await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;rc++;window.__rc=rc};
+function drawOverlay(){stage.querySelectorAll('.ann').forEach(x=>x.remove());
+ const ph2=cur.dims[pageI][1];
+ for(const a of anns){if(a.page!==pageI)continue;
+  const d=document.createElement('div');d.className='ann'+(sel===a?' on':'');d.textContent=a.text;
+  d.style.left=(a.x*cssScale)+'px';d.style.top=((ph2-a.y-a.size)*cssScale)+'px';
+  d.style.fontSize=(a.size*cssScale)+'px';d.style.color=CSSC[a.color];d.style.fontWeight=a.bold?'700':'400';
+  d.onpointerdown=ev=>{ev.preventDefault();sel=a;$('#txt').value=a.text;$('#fs').value=a.size;$('#bold').checked=a.bold;
+   document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.c===a.color));$('#del').disabled=false;drawOverlay();
+   const d2=stage.querySelectorAll('.ann')[[...stage.querySelectorAll('.ann')].findIndex(x=>x.classList.contains('on'))]||null;
+   const sx=ev.clientX,sy=ev.clientY,ox=a.x,oy=a.y;
+   const mv=e2=>{a.x=ox+(e2.clientX-sx)/cssScale;a.y=oy-(e2.clientY-sy)/cssScale;drawOverlay()};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);drawOverlay()};
+   addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+  stage.append(d)}
+ window.__anns=()=>anns.map(a=>({page:a.page,x:Math.round(a.x*100)/100,y:Math.round(a.y*100)/100,text:a.text,size:a.size,color:a.color,bold:a.bold}))}
+cv.addEventListener('pointerdown',ev=>{if(!cur)return;
+ const r=cv.getBoundingClientRect();const cx=ev.clientX-r.left,cy=ev.clientY-r.top;
+ const[pw2,ph2]=cur.dims[pageI];
+ const text=$('#txt').value||'Text';
+ const a={id:++seq,page:pageI,x:cx/cssScale,y:ph2-cy/cssScale,text,size:Math.min(72,Math.max(8,+$('#fs').value||16)),color:curColor(),bold:$('#bold').checked};
+ anns.push(a);sel=null;$('#del').disabled=true;drawOverlay()});
+$('#txt').oninput=()=>{if(sel){sel.text=$('#txt').value||'Text';drawOverlay()}};
+$('#fs').oninput=()=>{if(sel){sel.size=Math.min(72,Math.max(8,+$('#fs').value||16));drawOverlay()}};
+$('#bold').onchange=()=>{if(sel){sel.bold=$('#bold').checked;drawOverlay()}};
+$('#del').onclick=()=>{if(sel){anns=anns.filter(a=>a!==sel);sel=null;$('#del').disabled=true;drawOverlay()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;$('#del').disabled=true;drawOverlay()}});
+$('#prev').onclick=()=>{if(pageI>0)showPage(pageI-1)};$('#next').onclick=()=>{if(pageI<cur.n-1)showPage(pageI+1)};
+$('#go').onclick=async()=>{if(!cur)return;const msg=$('#msg');msg.className='';$('#go').disabled=true;msg.textContent='Working ...';
+ try{const {PDFDocument,StandardFonts,rgb}=await AITV.pdfLib();const d=await PDFDocument.load(cur.bytes);
+  const F={r:await d.embedFont(StandardFonts.Helvetica),b:await d.embedFont(StandardFonts.HelveticaBold)};
+  const san=t=>{let out='';for(const ch of t){let ok=1;try{F.r.widthOfTextAtSize(ch,10)}catch(e){ok=0}out+=ok?ch:'?'}return out};
+  for(const a of anns){const pg=d.getPage(a.page);const f=a.bold?F.b:F.r;const c=COLORS[a.color];
+   const lines=a.text.split('\n');lines.forEach((ln,li)=>{pg.drawText(san(ln),{x:a.x,y:a.y-li*a.size*1.2,size:a.size,font:f,color:rgb(c[0],c[1],c[2])})})}
+  const out=await d.save();msg.className='ok';msg.textContent='Done';offer(out,'edited',anns.length+' edit'+(anns.length===1?'':'s'))
+ }catch(e){msg.className='er';msg.textContent='Failed: '+e.message;window.__err=String(e)}finally{$('#go').disabled=false}};
+window.__ready=true;
+</script></main></body></html>
