@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTML to PDF | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:#8b91a1}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:#181b22;border-radius:12px;padding:10px;margin:8px 0}
+select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px;max-width:100%}label{display:flex;gap:6px;align-items:center}
+input[type=number]{width:70px}#title{flex:1;min-width:160px}
+textarea{width:100%;min-height:110px;font:13px ui-monospace,monospace;color:var(--tx);background:#10131a;border:1px solid #2a2f3b;border-radius:8px;padding:8px}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input,select{min-height:40px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>HTML to PDF</h1>
+<p class="mu">Convert a web page's HTML to a clean PDF: headings, styled text, links, lists, quotes, code blocks, rules and tables, typeset with real font metrics. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an HTML file">Drop a .html file here or click to choose<input id="file" type="file" accept=".html,.htm,text/html" hidden></div>
+<details class="card"><summary>Paste HTML instead</summary><textarea id="paste" spellcheck="false" placeholder="<h1>Hello</h1><p>..."></textarea><div class="row"><button id="usepaste">Use pasted HTML</button></div></details>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden>
+<div class="row"><label>Page <select id="size"><option value="a4" selected>A4</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="a5">A5</option></select></label>
+<label>Orientation <select id="ori"><option value="p" selected>Portrait</option><option value="l">Landscape</option></select></label>
+<label>Body size <input id="fs" type="number" min="8" max="20" value="11"></label>
+<label>Spacing <select id="lh"><option value="1.15">1.15</option><option value="1.3" selected>1.3</option><option value="1.5">1.5</option><option value="2">2.0</option></select></label>
+<label>Margins <input id="mg" type="number" min="5" max="60" value="20"> mm</label>
+<label>Body align <select id="al"><option value="l" selected>Left</option><option value="j">Justify</option></select></label></div>
+<div class="row"><label>Title <input id="title" type="text" maxlength="120" placeholder="Untitled page"></label></div>
+<div class="row"><button id="go" class="p">Download PDF</button><span id="msg" role="status"></span></div>
+<div id="uwarn" class="row warn" hidden></div></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const SIZES={a4:[595.28,841.89],letter:[612,792],legal:[612,1008],a5:[419.53,595.28]};
+const FIX=new Map([['\u2018',"'"],['\u2019',"'"],['\u201a',"'"],['\u201b',"'"],['\u201c','"'],['\u201d','"'],['\u201e','"'],['\u2013','-'],['\u2014','--'],['\u2026','...'],['\u00a0',' '],['\u2011','-'],['\u2032',"'"],['\u2033','"'],['\u20ac','EUR'],['\u00ab','<<'],['\u00bb','>>'],['\u2039','<'],['\u203a','>']]);
+let cur=null;
+function inline(el,st,out){ // st {b,i,link,mono}
+ for(const n of el.childNodes){
+  if(n.nodeType===3){const t=n.textContent.replace(/\s+/g,' ');if(t)out.push({t,b:st.b,i:st.i,link:st.link,mono:st.mono});continue}
+  if(n.nodeType!==1)continue;
+  const tag=n.tagName.toLowerCase();
+  if(tag==='br'){out.push({t:'\n'});continue}
+  if(tag==='ul'||tag==='ol'||tag==='script'||tag==='style'||tag==='noscript'||tag==='template')continue;
+  const s2={b:st.b||tag==='b'||tag==='strong',i:st.i||tag==='i'||tag==='em',link:st.link||tag==='a',mono:st.mono||tag==='code'||tag==='kbd'||tag==='samp'||tag==='tt'};
+  inline(n,s2,out)}}
+function parse(html,name){
+ const dom=new DOMParser().parseFromString(html,'text/html');
+ const ttEl=dom.querySelector('title');const docTitle0=ttEl?ttEl.textContent.trim():'';
+ for(const t of dom.querySelectorAll('script,style,noscript,template,iframe,object,svg,canvas,video,audio,head'))t.remove();
+ const blocks=[];let images=0;
+ const walk=(el,level)=>{
+  for(const n of el.children){
+   const tag=n.tagName.toLowerCase();
+   if(/^h[1-6]$/.test(tag)){const segs=[];inline(n,{},segs);if(segs.some(s=>s.t.trim()))blocks.push({type:'h'+Math.min(4,+tag[1]),segs})}
+   else if(tag==='p'){const segs=[];inline(n,{},segs);if(segs.some(s=>s.t.trim()))blocks.push({type:'p',segs})}
+   else if(tag==='blockquote'||tag==='q'){const segs=[];inline(n,{},segs);if(segs.some(s=>s.t.trim()))blocks.push({type:'quote',segs})}
+   else if(tag==='pre'){const t=n.textContent.replace(/\r\n?/g,'\n').replace(/\t/g,'    ');if(t.trim())blocks.push({type:'pre',text:t.replace(/^\n+|\n+$/g,'')})}
+   else if(tag==='hr')blocks.push({type:'hr'})
+   else if(tag==='ul'||tag==='ol'){let k=0;
+    for(const li of n.children){if(li.tagName.toLowerCase()!=='li')continue;k++;
+     const segs=[];inline(li,{},segs);
+     if(segs.some(s=>s.t.trim()))blocks.push({type:'li',level,marker:tag==='ol'?k+'.':'\u2022',segs});
+     for(const sub of li.children){const st2=sub.tagName.toLowerCase();if(st2==='ul'||st2==='ol')walkList(sub,level+1)}}
+    function walkList(list,lv){let j=0;const ordered=list.tagName.toLowerCase()==='ol';
+     for(const li of list.children){if(li.tagName.toLowerCase()!=='li')continue;j++;
+      const segs=[];inline(li,{},segs);
+      if(segs.some(s=>s.t.trim()))blocks.push({type:'li',level:lv,marker:ordered?j+'.':'\u2022',segs});
+      for(const sub of li.children){const st2=sub.tagName.toLowerCase();if(st2==='ul'||st2==='ol')walkList(sub,lv+1)}}}}
+   else if(tag==='table'){const rows=[];let header=false;
+    for(const tr of n.querySelectorAll('tr')){const cells=[];let th=false;
+     for(const c of tr.children){const ct2=c.tagName.toLowerCase();if(ct2!=='td'&&ct2!=='th')continue;if(ct2==='th')th=true;
+      const segs=[];inline(c,{},segs);cells.push(segs.map(s=>s.t).join('').replace(/\s+/g,' ').trim())}
+     if(cells.length){if(th&&rows.length===0)header=true;rows.push(cells)}}
+    if(rows.some(r=>r.some(c=>c)))blocks.push({type:'table',rows,header})}
+   else if(tag==='img')images++;
+   else if(tag==='figure'||tag==='div'||tag==='section'||tag==='article'||tag==='main'||tag==='header'||tag==='footer'||tag==='nav'||tag==='aside'||tag==='form'||tag==='fieldset'||tag==='dl'||tag==='details')walk(n,level);
+   else{const segs=[];inline(n,{},segs);if(segs.some(s=>s.t.trim()))blocks.push({type:'p',segs})}}};
+ walk(dom.body,0);
+ // bare text directly under body
+ for(const n of dom.body.childNodes){if(n.nodeType===3&&n.textContent.trim())blocks.unshift({type:'p',segs:[{t:n.textContent.replace(/\s+/g,' ').trim()}]})}
+ return{blocks,images,docTitle:docTitle0}}
+async function load(file){$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ const text=await file.text();finishParse(text,file.name.replace(/\.html?$/i,''),file.size,file.name)}
+function finishParse(text,name,size,label){
+ const info=$('#info');
+ try{
+  const{blocks,images,docTitle}=parse(text,name);
+  if(!blocks.length)throw new Error('empty');
+  cur={blocks,images,name:name||'page'};
+  info.innerHTML='';const t=document.createElement('div');
+  t.textContent=(label||'pasted HTML')+' | '+(size>1048576?(size/1048576).toFixed(1)+' MB':Math.max(1,Math.ceil(size/1024))+' KB')+' | '+blocks.length+' blocks';
+  info.append(t);
+  if(images){const d=document.createElement('div');d.className='warn';d.textContent=images+' image'+(images===1?'':'s')+' referenced in the HTML will be skipped (text-only conversion).';info.append(d)}
+  if(!$('#title').value)$('#title').value=docTitle||cur.name;
+  $('#opts').hidden=false;window.__parsed={blocks:blocks.length,images}
+ }catch(e){cur=null;info.innerHTML='<span class="er">Could not read any content. Provide HTML with headings, paragraphs, lists or tables.</span>'}}
+$('#usepaste').onclick=()=>{const v=$('#paste').value;if(!v.trim())return;$('#opts').hidden=true;$('#info').hidden=false;$('#info').textContent='Reading pasted HTML ...';finishParse(v,'pasted',new Blob([v]).size)};
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+function wrapSegs(segs,maxW){const tokens=[];
+ for(const s of segs){const parts=s.t.split(/( +)/);for(const p of parts){if(p)tokens.push({t:p,f:s.f,s:s.s,link:s.link})}}
+ const lines=[];let cur=[],curW=0;
+ for(const tk of tokens){const tw=tk.f.widthOfTextAtSize(tk.t,tk.s);
+  if(/^ +$/.test(tk.t)){if(cur.length&&curW+tw<=maxW){cur.push(tk);curW+=tw}continue}
+  if(curW+tw>maxW){if(cur.length){lines.push(cur);cur=[];curW=0}
+   if(tw>maxW){let part='';for(const ch of tk.t){if(part&&tk.f.widthOfTextAtSize(part+ch,tk.s)>maxW){lines.push([{t:part,f:tk.f,s:tk.s,link:tk.link}]);part=ch}else part+=ch}
+    if(part){cur=[{t:part,f:tk.f,s:tk.s,link:tk.link}];curW=tk.f.widthOfTextAtSize(part,tk.s)}}
+   else{cur=[tk];curW=tw}}
+  else{cur.push(tk);curW+=tw}}
+ if(cur.length)lines.push(cur);return lines}
+$('#go').onclick=async()=>{const msg=$('#msg');msg.className='';msg.textContent='';if(!cur){msg.className='er';msg.textContent='Choose an HTML file or paste markup first.';return}
+ msg.textContent='Building PDF ...';
+ try{
+  const {PDFDocument,StandardFonts,rgb}=await AITV.pdfLib();const doc=await PDFDocument.create();
+  const F={r:await doc.embedFont(StandardFonts.Helvetica),b:await doc.embedFont(StandardFonts.HelveticaBold),i:await doc.embedFont(StandardFonts.HelveticaOblique),bi:await doc.embedFont(StandardFonts.HelveticaBoldOblique),m:await doc.embedFont(StandardFonts.Courier),mb:await doc.embedFont(StandardFonts.CourierBold)};
+  const base=Math.min(20,Math.max(8,+$('#fs').value||11));$('#fs').value=base;
+  const lhF=+$('#lh').value,mg=Math.min(60,Math.max(5,+$('#mg').value||20))*72/25.4;$('#mg').value=Math.round(mg*25.4/72);
+  const[pw0,ph0]=SIZES[$('#size').value];const land=$('#ori').value==='l';const PW=land?ph0:pw0,PH=land?pw0:ph0;
+  const maxW=PW-2*mg,al=$('#al').value,lineH=base*lhF;
+  let replaced=0;
+  const san=t=>{let out='';for(const ch of t){if(FIX.has(ch)){out+=FIX.get(ch);replaced++;continue}
+   let ok=1;try{F.r.widthOfTextAtSize(ch,base)}catch(e){ok=0}
+   if(!ok){out+='?';replaced++}else out+=ch}return out};
+  const fit=(segs,size)=>{const out=[];
+   for(const s of segs){for(const piece of s.t.split('\n'))out.push({t:san(piece),f:s.mono?(s.b?F.mb:F.m):s.b&&s.i?F.bi:s.b?F.b:s.i?F.i:F.r,s:size,link:s.link})}
+   return out};
+  const title=$('#title').value.trim();doc.setTitle(title||'Untitled page');doc.setCreator('AItools');doc.setProducer('AItools html-to-pdf');
+  let page,y;const newPage=()=>{page=doc.addPage([PW,PH]);y=PH-mg};const ensure=h=>{if(y-h<mg-0.01)newPage()};
+  newPage();
+  const ink=rgb(0.09,0.09,0.11),linkC=rgb(0.16,0.3,0.85),gray=rgb(0.45,0.47,0.52);
+  const drawSegLine=(line,x0,mw,justify)=>{
+   const words=line.filter(tk=>!/^ +$/.test(tk.t));
+   const gap=justify&&words.length>1?(mw-words.reduce((a,tk)=>a+tk.f.widthOfTextAtSize(tk.t,tk.s),0))/(words.length-1):0;
+   let x=x0;for(const tk of line){if(/^ +$/.test(tk.t)){x+=justify?gap:tk.f.widthOfTextAtSize(tk.t,tk.s);continue}
+    page.drawText(tk.t,{x,y:y-tk.s,size:tk.s,font:tk.f,color:tk.link?linkC:ink});
+    if(tk.link){const w=tk.f.widthOfTextAtSize(tk.t,tk.s);page.drawLine({start:{x,y:y-tk.s-1.5},end:{x:x+w,y:y-tk.s-1.5},thickness:0.5,color:linkC})}
+    x+=tk.f.widthOfTextAtSize(tk.t,tk.s)}};
+  for(const b of cur.blocks){
+   if(b.type==='hr'){ensure(10);page.drawLine({start:{x:mg,y:y-5},end:{x:mg+maxW,y:y-5},thickness:0.7,color:gray});y-=10;continue}
+   if(b.type==='pre'){const size=base-1,lh2=size*lhF;
+    for(const rawLine of b.text.split('\n')){
+     const segs=fit([{t:rawLine||' ',mono:1}],size);const lines=wrapSegs(segs,maxW-8);
+     for(const ln of lines){ensure(lh2);page.drawRectangle({x:mg,y:y-lh2,width:maxW,height:lh2,color:rgb(0.94,0.94,0.96)});
+      let x=mg+4;for(const tk of ln){page.drawText(tk.t,{x,y:y-tk.s,size:tk.s,font:tk.f,color:ink});x+=tk.f.widthOfTextAtSize(tk.t,tk.s)}y-=lh2}}
+    y-=4;continue}
+   if(b.type==='table'){const ncol=Math.max(...b.rows.map(r=>r.length));const cw=maxW/ncol;
+    for(let ri=0;ri<b.rows.length;ri++){const row=b.rows[ri];const hdr=b.header&&ri===0;
+     const cellLines=row.map(c=>{const segs=fit([{t:c}],base);const ls=wrapSegs(segs,cw-8);return ls.length?ls:[[{t:'',f:F.r,s:base}]]});
+     const rh=Math.max(...cellLines.map(cl=>cl.length))*lineH+8;
+     ensure(rh);
+     page.drawRectangle({x:mg,y:y-rh,width:maxW,height:rh,color:hdr?rgb(0.9,0.9,0.92):rgb(1,1,1),borderColor:gray,borderWidth:0.5});
+     for(let ci=0;ci<ncol;ci++){if(ci>0)page.drawLine({start:{x:mg+ci*cw,y:y},end:{x:mg+ci*cw,y:y-rh},thickness:0.5,color:gray});
+      let yy=y-6;for(const ln of (cellLines[ci]||[])){page.drawText(ln.map(t=>t.t).join(''),{x:mg+ci*cw+4,y:yy-base,size:base,font:hdr?F.b:F.r,color:ink});yy-=lineH}}
+     y-=rh}
+    y-=8;continue}
+   if(b.type[0]==='h'){const lvl=+b.type[1];const size=base*[2,1.6,1.3,1.15][lvl-1];
+    ensure(size*lhF+lineH);if(y<PH-mg-0.01)y-=size*0.5;
+    const lines=wrapSegs(fit(b.segs,size).map(s=>({...s,f:F.b})),maxW);
+    for(const ln of lines){ensure(size*lhF);drawSegLine(ln,mg,maxW,false);y-=size*lhF}
+    y-=size*0.25;continue}
+   if(b.type==='quote'){const lines=wrapSegs(fit(b.segs,base),maxW-14);
+    for(const ln of lines){ensure(lineH);page.drawRectangle({x:mg,y:y-lineH,width:2.5,height:lineH,color:gray});drawSegLine(ln,mg+14,maxW-14,false);y-=lineH}
+    y-=4;continue}
+   if(b.type==='li'){const ind=14+b.level*14;
+    const lines=wrapSegs(fit(b.segs,base),maxW-ind);
+    for(let k=0;k<lines.length;k++){ensure(lineH);
+     if(k===0)page.drawText(b.marker,{x:mg+b.level*14,y:y-base,size:base,font:F.r,color:ink});
+     drawSegLine(lines[k],mg+ind,maxW-ind,al==='j'&&k<lines.length-1);y-=lineH}
+    y-=2;continue}
+   const lines=wrapSegs(fit(b.segs,base),maxW);
+   for(let k=0;k<lines.length;k++){ensure(lineH);drawSegLine(lines[k],mg,maxW,al==='j'&&k<lines.length-1);y-=lineH}
+   y-=lineH*0.35}
+  const bytes=await doc.save();const pc=doc.getPageCount();window.__out={bytes,pages:pc,replaced,images:cur.images,name:(title||'page').replace(/[^\w\- ]+/g,'').trim().replace(/ +/g,'-')||'page'};
+  const nm=window.__out.name+'.pdf';const a=document.createElement('a');a.download=nm;a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000);
+  const uw=$('#uwarn');if(replaced){uw.hidden=false;uw.textContent=replaced+' character'+(replaced===1?'':'s')+' not in the PDF character set were replaced (quotes and dashes converted, others became ?).'}else uw.hidden=true;
+  msg.className='ok';msg.textContent='Saved '+nm+' ('+pc+' page'+(pc===1?'':'s')+', '+(bytes.length>1048576?(bytes.length/1048576).toFixed(1)+' MB':Math.ceil(bytes.length/1024)+' KB')+')'
+ }catch(e){msg.className='er';msg.textContent='Failed: '+e.message;window.__err=String(e)}};
+window.__ready=true;
+</script></main></body></html>
