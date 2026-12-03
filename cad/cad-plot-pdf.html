@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DXF Plot to PDF - Scaled Vector Plots | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#ctl label{font-size:13px;color:var(--mu)}
+#stage{background:#000;border-radius:12px;margin:8px 0;overflow:hidden}
+#stage svg{display:block;width:100%;height:420px}
+.kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}#stage svg{height:300px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>DXF Plot to PDF</h1>
+<p class="mu">Plot a DXF drawing's modelspace to a vector PDF at a true physical scale. Choose paper size and orientation, an exact scale (1:1, 1:2, 1:5, 1:10, 1:20, 1:50, 1:100, 2:1) or fit-to-page, a base line weight in millimeters, and color or monochrome output. Geometry is written as PDF vector paths (curves as fine segments), so the printed sheet measures exactly what the scale says in the drawing's declared units. Plotted dimensions are computed from the geometry, not from pixels. Honest limits: modelspace only (paper space layouts are not plotted), text entities are skipped (no font embedding), and splines, hatches and dimensions are reported as skipped rather than drawn wrong. Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose DXF drawing">Drop a .dxf file here or click to choose<input id="file" type="file" accept=".dxf" hidden></div>
+<div id="ctl" hidden>
+<label>Paper <select id="paper"><option>A4</option><option>A3</option><option>A2</option><option>A1</option><option>A0</option><option>Letter</option><option>Legal</option></select></label>
+<label>Orientation <select id="orient"><option value="p">Portrait</option><option value="l">Landscape</option></select></label>
+<label>Scale <select id="scale"><option value="fit">Fit to page</option><option>1:1</option><option>1:2</option><option>1:5</option><option>1:10</option><option>1:20</option><option>1:50</option><option>1:100</option><option>2:1</option></select></label>
+<label>Line weight <input id="lw" type="number" value="0.25" step="0.05" min="0.05" max="3" style="width:70px"> mm</label>
+<label><input id="mono" type="checkbox"> Monochrome</label>
+<button id="plot">Plot to PDF</button></div>
+<div id="info" class="card kv" hidden></div>
+<div id="stage" hidden></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector('#'+s);
+const ACI=[255,255,255,255,0,0,255,255,0,0,255,0,0,255,255,0,0,255,255,0,255,255,255,255,128,128,128,192,192,192,255,0,0,255,127,127,165,0,0,165,82,82,127,0,0,127,63,63,76,0,0,76,38,38,38,0,0,38,19,19,255,63,0,255,159,127,165,41,0,165,103,82,127,31,0,127,79,63,76,19,0,76,47,38,38,9,0,38,28,19,255,127,0,255,191,127,165,82,0,165,124,82,127,63,0,127,95,63,76,38,0,76,57,38,38,19,0,38,28,19,255,191,0,255,223,127,165,124,0,165,145,82,127,95,0,127,111,63,76,57,0,76,66,38,38,28,0,38,33,19,255,255,0,255,255,127,165,165,0,165,165,82,127,127,0,127,127,63,76,76,0,76,76,38,38,38,0,38,38,19,191,255,0,223,255,127,124,165,0,145,165,82,95,127,0,111,127,63,57,76,0,66,76,38,28,38,0,33,38,19,127,255,0,191,255,127,82,165,0,124,165,82,63,127,0,95,127,63,38,76,0,57,76,38,19,38,0,28,38,19,63,255,0,159,255,127,41,165,0,103,165,82,31,127,0,79,127,63,19,76,0,47,76,38,9,38,0,23,38,19,0,255,0,125,255,127,0,165,0,82,165,82,0,127,0,63,127,63,0,76,0,38,76,38,0,38,0,19,38,19,0,255,63,127,255,159,0,165,41,82,165,103,0,127,31,63,127,79,0,76,19,38,76,47,0,38,9,19,88,23,0,255,127,127,255,191,0,165,82,82,165,124,0,127,63,63,127,95,0,76,38,38,76,57,0,38,19,19,88,28,0,255,191,127,255,223,0,165,124,82,165,145,0,127,95,63,127,111,0,76,57,38,76,66,0,38,28,19,88,88,0,255,255,127,255,255,0,165,165,82,165,165,0,127,127,63,127,127,0,76,76,38,76,76,0,38,38,19,88,88,0,191,255,127,223,255,0,124,165,82,145,165,0,95,127,63,111,217,0,57,76,38,66,126,0,28,38,19,88,88,0,127,255,127,191,255,0,82,165,82,124,165,0,63,127,63,95,127,0,38,76,38,57,126,0,19,38,19,28,88,0,63,255,127,159,255,0,41,165,82,103,165,0,31,127,63,79,127,0,19,76,38,47,126,0,9,38,19,23,88,0,0,255,127,127,255,0,0,165,82,82,165,0,0,127,63,63,127,0,0,76,38,38,126,0,0,38,19,19,88,63,0,255,159,127,255,41,0,165,103,82,165,31,0,127,79,63,127,19,0,76,47,38,126,9,0,38,23,19,88,127,0,255,191,127,255,165,0,82,124,82,165,63,0,127,95,63,127,38,0,76,57,38,126,19,0,38,28,19,88,191,0,255,223,127,255,124,0,165,142,82,165,95,0,127,111,63,127,57,0,76,66,38,76,28,0,38,88,19,88,255,0,255,255,127,255,165,0,165,165,82,165,127,0,127,127,63,127,76,0,76,76,38,76,38,0,38,88,19,88,255,0,191,255,127,223,165,0,124,165,82,145,127,0,95,127,63,111,76,0,57,76,38,66,38,0,28,88,19,88,255,0,127,255,127,191,165,0,82,165,82,124,127,0,63,127,63,95,76,0,38,76,38,57,38,0,19,88,19,28,255,0,63,255,127,159,165,0,41,165,82,103,127,0,31,127,63,79,76,0,19,76,38,47,38,0,9,88,19,23,0,0,0,101,101,101,102,102,102,153,153,153,204,204,204,255,255,255];
+const aciRGB=i=>{i=Math.abs(i)|0;if(i<1||i>255)return[255,255,255];return[ACI[i*3],ACI[i*3+1],ACI[i*3+2]]};
+const UNITS={0:'unitless (not declared)',1:'inches',2:'feet',3:'miles',4:'millimeters',5:'centimeters',6:'meters',7:'kilometers',8:'microinches',9:'mils',10:'yards',11:'angstroms',12:'nanometers',13:'microns',14:'decimeters',15:'decameters',16:'hectometers',17:'gigameters',18:'astronomical units',19:'light years',20:'parsecs',21:'US survey feet',22:'US survey inches',23:'US survey yards',24:'US survey miles'};
+const ACADVER={AC1006:'R10',AC1009:'R11/R12',AC1012:'R13',AC1014:'R14',AC1015:'R2000',AC1018:'R2004',AC1021:'R2007',AC1024:'R2010',AC1027:'R2013',AC1032:'R2018'};
+// ---- PDF writer ----
+const n2=v=>{let s=(Math.round(v*10000)/10000).toFixed(4);s=s.replace(/0+$/,'').replace(/\.$/,'.0');return s};
+function makePdf(pageW,pageH,contentOps){
+ const objs=[];
+ objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+ objs[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+ objs[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+n2(pageW)+' '+n2(pageH)+'] /Resources << /ProcSet [/PDF] >> /Contents 4 0 R >>';
+ objs[4]='<< /Length '+contentOps.length+' >>\nstream\n'+contentOps+'\nendstream';
+ let out='%PDF-1.4\n';const offs=[0];
+ for(let i=1;i<=4;i++){offs[i]=out.length;out+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+ const xoff=out.length;
+ out+='xref\n0 5\n0000000000 65535 f \n';
+ for(let i=1;i<=4;i++)out+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ out+='trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n'+xoff+'\n%%EOF\n';
+ return out}
+const PAPER={A4:[595.2756,841.8898],A3:[841.8898,1190.551],A2:[1190.551,1683.78],A1:[1683.78,2383.937],A0:[2383.937,3370.394],Letter:[612,792],Legal:[612,1008]};
+const MMPT=72/25.4;
+const UNITPT={0:MMPT,1:72,2:864,3:72*63360,4:MMPT,5:MMPT*10,6:MMPT*1000,7:MMPT*1e6,9:72/1000,10:MMPT*914.4,21:864,22:72,23:2592,24:72*63360};
+// ---- DXF core (same as sibling CAD tools) ----
+function tokenize(text){const lines=text.split(/\r\n|\r|\n/);const tags=[];
+ for(let i=0;i+1<lines.length;i+=2){const code=parseInt(lines[i].trim(),10);if(!isNaN(code))tags.push([code,lines[i+1]])}
+ return tags}
+function sections(tags){const out={};let i=0;
+ while(i<tags.length){
+  if(tags[i][0]===0&&tags[i][1]==='SECTION'&&i+1<tags.length){const name=tags[i+1][1];i+=2;const body=[];
+   while(i<tags.length&&!(tags[i][0]===0&&tags[i][1]==='ENDSEC'))body.push(tags[i++]);
+   i++;out[name]=body}else i++}
+ return out}
+function splitEntities(tags){const out=[];let cur=null;
+ for(const t of tags){if(t[0]===0){if(cur)out.push(cur);cur=[t]}else if(cur)cur.push(t)}
+ if(cur)out.push(cur);return out}
+function attr(tags){const m={};for(const[c,v]of tags){(m[c]=m[c]||[]).push(v)}return m}
+const F=(m,c,d)=>m[c]!==undefined?parseFloat(m[c][0]):d;
+const S=(m,c,d)=>m[c]!==undefined?m[c][0]:d;
+const TIDENT=[1,0,0,1,0,0];
+function tmul(t,u){return[t[0]*u[0]+t[2]*u[1],t[1]*u[0]+t[3]*u[1],t[0]*u[2]+t[2]*u[3],t[1]*u[2]+t[3]*u[3],t[0]*u[4]+t[2]*u[5]+t[4],t[1]*u[4]+t[3]*u[5]+t[5]]}
+const tpt=(t,x,y)=>[t[0]*x+t[2]*y+t[4],t[1]*x+t[3]*y+t[5]];
+function arcPts(cx,cy,r,a1,a2,ccw=true,step){
+ let sweep=((a2-a1)%360+360)%360;if(sweep===0)sweep=360;
+ if(!ccw)sweep=sweep-360;
+ const n=Math.max(8,Math.ceil(Math.abs(sweep)/(step||2)));const pts=[];
+ for(let i=0;i<=n;i++){const a=(a1+sweep*i/n)*Math.PI/180;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
+ return pts}
+function arcBBox(cx,cy,r,a1,a2,bb,ccw=true){
+ let sweep=((a2-a1)%360+360)%360;if(sweep===0)sweep=360;if(!ccw)sweep-=360;
+ bb(cx+r*Math.cos(a1*Math.PI/180),cy+r*Math.sin(a1*Math.PI/180));
+ bb(cx+r*Math.cos(a2*Math.PI/180),cy+r*Math.sin(a2*Math.PI/180));
+ for(const g of[0,90,180,270]){let d=((g-a1)%360+360)%360;if(sweep>0&&d<=sweep||sweep<0&&d-360>=sweep)bb(cx+r*Math.cos(g*Math.PI/180),cy+r*Math.sin(g*Math.PI/180))}}
+function bulgeArc(p1,p2,b){
+ const dx=p2[0]-p1[0],dy=p2[1]-p1[1],d=Math.hypot(dx,dy);
+ if(d===0)return null;
+ const theta=4*Math.atan(Math.abs(b));
+ const r=(d/2)/Math.sin(theta/2);
+ const apo=(d/2)/Math.tan(theta/2);
+ const ux=dx/d,uy=dy/d,mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+ let cx,cy,ccw;
+ if(b>0){cx=mx-uy*apo;cy=my+ux*apo;ccw=true}else{cx=mx+uy*apo;cy=my-ux*apo;ccw=false}
+ const a1=Math.atan2(p1[1]-cy,p1[0]-cx)*180/Math.PI,a2=Math.atan2(p2[1]-cy,p2[0]-cx)*180/Math.PI;
+ return{cx,cy,r,a1,a2,ccw}}
+function parseHeader(tags){const h={};for(let i=0;i<tags.length;i++){
+ if(tags[i][0]===9){const name=tags[i][1];const vals=[];let j=i+1;
+  while(j<tags.length&&tags[j][0]!==9){vals.push(tags[j]);j++}
+  h[name]=vals;i=j-1}}
+ return h}
+const hval=(h,n)=>h[n]&&h[n].length?h[n][0][1]:undefined;
+function parseLayers(tables){const layers={};if(!tables)return layers;
+ const tabs=splitEntities(tables);let inL=false;
+ for(const tab of tabs){
+  if(tab[0][1]==='TABLE'){inL=S(attr(tab),2,'')==='LAYER';continue}
+  if(tab[0][1]==='ENDTAB'){inL=false;continue}
+  if(inL&&tab[0][1]==='LAYER'){const m=attr(tab);const name=S(m,2,'');if(name)layers[name]={name,aci:F(m,62,7)}}}
+ return layers}
+function parseBlocks(tags){const blocks={};if(!tags)return blocks;
+ const ents=splitEntities(tags);let i=0;
+ while(i<ents.length){const e=ents[i],m=attr(e);
+  if(e[0][1]==='BLOCK'){const name=S(m,2,''),bx=F(m,10,0),by=F(m,20,0);const body=[];
+   i++;while(i<ents.length&&ents[i][0][1]!=='ENDBLK'){body.push(ents[i]);i++}
+   if(name)blocks[name]={base:[bx,by],body}}
+  i++}
+ return blocks}
+function entityColor(m,ctx,inherited){
+ let aci=m[62]!==undefined?parseInt(m[62][0],10):256;
+ if(aci===0)return inherited||[255,255,255];
+ if(aci===256){const L=ctx.layers[S(m,8,'0')];return aciRGB(L?L.aci:7)}
+ return aciRGB(aci)}
+// shapes: same model as cad-measure-2d
+function processShapes(ents,ctx,t,inherited,depth,approx,skipped){
+ let i=0;
+ while(i<ents.length){const e=ents[i],type=e[0][1],m=attr(e);
+  const col=()=>entityColor(m,ctx,inherited);
+  if(type==='LINE')ctx.shapes.push({kind:'line',a:tpt(t,F(m,10,0),F(m,20,0)),b:tpt(t,F(m,11,0),F(m,21,0)),color:col()});
+  else if(type==='CIRCLE'){const c=tpt(t,F(m,10,0),F(m,20,0));const s=Math.sqrt(Math.abs(t[0]*t[3]-t[1]*t[2]))||1;
+   ctx.shapes.push({kind:'circle',c,r:F(m,40,0)*s,color:col()})}
+  else if(type==='ARC'){const c=tpt(t,F(m,10,0),F(m,20,0));const s1=Math.hypot(t[0],t[1]),s2=Math.hypot(t[2],t[3]);
+   if(Math.abs(s1-s2)>1e-6*s1){approx.flag=true;
+    ctx.shapes.push({kind:'poly',verts:arcPts(0,0,F(m,40,0),F(m,50,0),F(m,51,0),true,4).map(p=>{const q=tpt(t,p[0]+F(m,10,0),p[1]+F(m,20,0));return[q[0],q[1],0]}),closed:false,color:col()})}
+   else{const rot=Math.atan2(t[1],t[0])*180/Math.PI;
+    ctx.shapes.push({kind:'arc',c,r:F(m,40,0)*s1,a1:F(m,50,0)+rot,a2:F(m,51,0)+rot,ccw:true,color:col()})}}
+  else if(type==='LWPOLYLINE'||type==='POLYLINE'){
+   let verts=[],closed=false;
+   if(type==='LWPOLYLINE'){closed=(F(m,70,0)&1)===1;
+    const xs=m[10]||[],ys=m[20]||[],bs=m[42]||[];
+    for(let k=0;k<xs.length;k++)verts.push([parseFloat(xs[k]),parseFloat(ys[k]!==undefined?ys[k]:0),bs[k]!==undefined?parseFloat(bs[k]):0])}
+   else{closed=(F(m,70,0)&1)===1;i++;
+    while(i<ents.length&&ents[i][0][1]==='VERTEX'){const vm=attr(ents[i]);verts.push([F(vm,10,0),F(vm,20,0),F(vm,42,0)]);i++}
+    if(i<ents.length&&ents[i][0][1]==='SEQEND')i++;i--}
+   const s1=Math.hypot(t[0],t[1]),s2=Math.hypot(t[2],t[3]),det=t[0]*t[3]-t[1]*t[2];
+   if(Math.abs(s1-s2)>1e-6*s1&&verts.some(v=>Math.abs(v[2])>1e-12)){approx.flag=true;
+    const flat=[];
+    for(let k=0;k<verts.length;k++){const v=verts[k];
+     if(k<verts.length-1&&Math.abs(v[2])>1e-12){const a=bulgeArc([v[0],v[1]],[verts[k+1][0],verts[k+1][1]],v[2]);
+      if(a){for(const p of arcPts(a.cx,a.cy,a.r,a.a1,a.a2,a.ccw,true,4))flat.push([p[0],p[1],0])}else flat.push([v[0],v[1],0])}
+     else flat.push([v[0],v[1],0])}
+    verts=flat.map(v=>{const q=tpt(t,v[0],v[1]);return[q[0],q[1],0]})}
+   else{verts=verts.map(v=>{const q=tpt(t,v[0],v[1]);return[q[0],q[1],det<0?-v[2]:v[2]]})}
+   ctx.shapes.push({kind:'poly',verts,closed,color:col()})}
+  else if(type==='ELLIPSE'){const c=tpt(t,F(m,10,0),F(m,20,0));
+   const U=[t[0]*F(m,11,0)+t[2]*F(m,21,0),t[1]*F(m,11,0)+t[3]*F(m,21,0)];const ratio=F(m,40,1);const V=[-U[1]*ratio,U[0]*ratio];
+   const a1=F(m,41,0),a2=F(m,42,Math.PI*2);
+   ctx.shapes.push({kind:'ellipse',c,U,V,full:Math.abs(a2-a1-Math.PI*2)<1e-6||Math.abs(a2-a1)<1e-9,a1,a2,color:col()})}
+  else if(type==='POINT')ctx.shapes.push({kind:'point',p:tpt(t,F(m,10,0),F(m,20,0)),color:col()});
+  else if(type==='SOLID'||type==='3DFACE'){const pts=[[10,20],[11,21],[12,22],[13,23]].map(([xc,yc])=>tpt(t,F(m,xc,0),F(m,yc,0)));
+   ctx.shapes.push({kind:'poly',verts:pts.map(p=>[p[0],p[1],0]),closed:true,color:col()})}
+  else if(type==='TEXT'||type==='MTEXT'){skipped.text=(skipped.text||0)+1}
+  else if(type==='INSERT'){const name=S(m,2,'');const blk=ctx.blocks[name];
+   if(blk&&depth<8){const x=F(m,10,0),y=F(m,20,0),sx=F(m,41,1),sy=F(m,42,1),rot=F(m,50,0)*Math.PI/180;
+    const co=Math.cos(rot),si=Math.sin(rot);
+    const lt=[sx*co,sx*si,-sy*si,sy*co,x-blk.base[0]*(sx*co)+blk.base[1]*(sy*si),y-blk.base[0]*(sx*si)-blk.base[1]*(sy*co)];
+    processShapes(blk.body,ctx,tmul(t,lt),col(),depth+1,approx,skipped)}}
+  else{skipped[type]=(skipped[type]||0)+1}
+  i++}}
+function shapePaths(sh){ // -> array of {pts,closed,color}
+ const out=[];
+ for(const s of sh){
+  if(s.kind==='line')out.push({pts:[s.a,s.b],closed:false,color:s.color});
+  else if(s.kind==='poly'){const pts=[];
+   for(let k=0;k<s.verts.length-1;k++){const v=s.verts[k],w=s.verts[k+1];
+    if(Math.abs(v[2])<1e-12){if(k===0)pts.push([v[0],v[1]]);pts.push([w[0],w[1]])}
+    else{const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);
+     if(a){const ap=arcPts(a.cx,a.cy,a.r,a.a1,a.a2,a.ccw,true,2);if(k===0)pts.push(ap[0]);for(let q=1;q<ap.length;q++)pts.push(ap[q])}
+     else{if(k===0)pts.push([v[0],v[1]]);pts.push([w[0],w[1]])}}}
+   if(s.closed&&s.verts.length>1){const v=s.verts[s.verts.length-1],w=s.verts[0];
+    if(Math.abs(v[2])>1e-12){const a=bulgeArc([v[0],v[1]],[w[0],w[1]],v[2]);if(a){const ap=arcPts(a.cx,a.cy,a.r,a.a1,a.a2,a.ccw,true,2);for(let q=1;q<ap.length;q++)pts.push(ap[q])}}}
+   out.push({pts,closed:s.closed,color:s.color})}
+  else if(s.kind==='circle')out.push({pts:arcPts(s.c[0],s.c[1],s.r,0,360,true,2),closed:true,color:s.color});
+  else if(s.kind==='arc')out.push({pts:arcPts(s.c[0],s.c[1],s.r,s.a1,s.a2,s.ccw,true,2),closed:false,color:s.color});
+  else if(s.kind==='ellipse'){const pts=[];const a2=s.full?Math.PI*2:s.a2,a1=s.full?0:s.a1;
+   for(let k=0;k<=128;k++){const a=a1+(a2-a1)*k/128;pts.push([s.c[0]+s.U[0]*Math.cos(a)+s.V[0]*Math.sin(a),s.c[1]+s.U[1]*Math.cos(a)+s.V[1]*Math.sin(a)])}
+   out.push({pts,closed:s.full,color:s.color})}
+  else if(s.kind==='point'){const r=0.5;out.push({pts:[[s.p[0]-r,s.p[1]],[s.p[0]+r,s.p[1]]],closed:false,color:s.color});out.push({pts:[[s.p[0],s.p[1]-r],[s.p[0],s.p[1]+r]],closed:false,color:s.color})}}
+ return out}
+function shapeExtents(sh){let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
+ const bb=(x,y)=>{if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y};
+ for(const p of shapePaths(sh))for(const q of p.pts)bb(q[0],q[1]);
+ return minx===Infinity?null:{minx,miny,maxx,maxy,w:maxx-minx,h:maxy-miny}}
+// ---- driver ----
+const drop=$('drop'),inp=$('file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0]){take(inp.files[0]);inp.value=''}};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])take(e.dataTransfer.files[0])};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+let G=null;
+function currentPlot(){ // returns {pdf, pageW, pageH, s, skipped, plotted}
+ const paper=PAPER[$('paper').value];let [pw,ph]=paper;
+ if($('orient').value==='l'){const t=pw;pw=ph;ph=t}
+ const lwmm=Math.max(0.05,Math.min(3,parseFloat($('lw').value)||0.25));
+ const mono=$('mono').checked;
+ const sv=$('scale').value;
+ const unitPt=UNITPT[G.units]!==undefined?UNITPT[G.units]:MMPT;
+ const margin=10*MMPT;
+ let s;
+ if(sv==='fit')s=Math.min((pw-2*margin)/G.ext.w,(ph-2*margin)/G.ext.h);
+ else{const[pa,pb]=sv.split(':').map(Number);s=unitPt*pa/pb}
+ const ox=(pw-G.ext.w*s)/2-G.ext.minx*s, oy=(ph-G.ext.h*s)/2-G.ext.miny*s;
+ let ops=n2(lwmm*MMPT)+' w\n1 J 1 j\n';let plotted=0;
+ for(const path of shapePaths(G.shapes)){
+  const c=mono?[0,0,0]:path.color;
+  ops+=n2(c[0]/255)+' '+n2(c[1]/255)+' '+n2(c[2]/255)+' RG\n';
+  for(let i=0;i<path.pts.length;i++)ops+=n2(path.pts[i][0]*s+ox)+' '+n2(path.pts[i][1]*s+oy)+(i?' l':' m')+'\n';
+  if(path.closed)ops+='h\n';
+  ops+='S\n';plotted++}
+ return{pdf:makePdf(pw,ph,ops),pageW:pw,pageH:ph,s,plotted,skipped:G.skipped,scaleLabel:sv,unitPt}}
+function b64(str){const u=new TextEncoder().encode(str);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b)}
+$('plot').onclick=()=>{
+ const r=currentPlot();
+ window.__cp={b64:b64(r.pdf),pageW:r.pageW,pageH:r.pageH,s:r.s,plotted:r.plotted,scaleLabel:r.scaleLabel};
+ const blob=new Blob([r.pdf],{type:'application/pdf'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=(G.filename||'plot').replace(/\.dxf$/i,'')+'-'+$('paper').value+'-'+r.scaleLabel.replace(':','-')+'.pdf';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ $('result').innerHTML='<p class="ok">PDF written: '+esc(a.download)+' ('+r.plotted+' paths plotted'+(Object.keys(r.skipped).length?', skipped: '+Object.entries(r.skipped).map(([k,v])=>esc(k)+' '+v).join(', '):'')+').</p>'};
+async function take(f){
+ window.__cp=null;window.__ready=false;$('result').textContent='';$('info').hidden=true;$('stage').hidden=true;$('ctl').hidden=true;
+ try{
+  const u8=new Uint8Array(await f.arrayBuffer());
+  const head=new TextDecoder('latin1').decode(u8.subarray(0,Math.min(u8.length,64)));
+  if(head.indexOf('AutoCAD Binary DXF')===0){
+   $('result').innerHTML='<p class="er">This is a binary DXF file. This tool reads ASCII DXF only.</p>';
+   window.__cp={error:'binary-dxf'};window.__ready=true;return}
+  const text=new TextDecoder('utf-8').decode(u8);
+  const tags=tokenize(text);
+  if(!tags.length)throw new Error('no DXF group codes found - this does not look like a DXF file');
+  const secs=sections(tags);
+  if(!secs.ENTITIES)throw new Error('no ENTITIES section found');
+  const hdr=parseHeader(secs.HEADER||[]);
+  const insu=hval(hdr,'$INSUNITS')!==undefined?parseInt(hval(hdr,'$INSUNITS'),10):0;
+  const ctx={layers:parseLayers(secs.TABLES||[]),blocks:parseBlocks(secs.BLOCKS||[]),shapes:[]};
+  const approx={flag:false},skipped={};
+  processShapes(splitEntities(secs.ENTITIES),ctx,TIDENT,null,0,approx,skipped);
+  const ext=shapeExtents(ctx.shapes);
+  if(!ext)throw new Error('no plottable geometry found in this drawing');
+  G={shapes:ctx.shapes,ext,units:insu,skipped,filename:f.name};
+  // preview (same svg approach as siblings)
+  const pad=Math.max(ext.w,ext.h)*0.05||1;
+  const vb=[ext.minx-pad,-(ext.maxy+pad),ext.w+2*pad,ext.h+2*pad];
+  let svg='<svg viewBox="'+vb.join(' ')+'" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(1,0,0,-1,0,0)" fill="none">';
+  for(const path of shapePaths(ctx.shapes)){const c=path.color;
+   svg+='<polyline vector-effect="non-scaling-stroke" stroke="rgb('+c[0]+','+c[1]+','+c[2]+')" stroke-width="1" points="'+path.pts.map(q=>q[0]+','+q[1]).join(' ')+(path.closed&&path.pts.length?' '+path.pts[0][0]+','+path.pts[0][1]:'')+'"/>'}
+  svg+='</g></svg>';
+  $('stage').innerHTML=svg;$('stage').hidden=false;$('ctl').hidden=false;
+  $('info').innerHTML='<span><b>Version</b> '+esc(ACADVER[hval(hdr,'$ACADVER')]||hval(hdr,'$ACADVER')||'unknown')+'</span><span><b>Units</b> '+esc(UNITS[insu]||('code '+insu))+'</span><span><b>Extents</b> '+ext.w.toPrecision(6)+' &times; '+ext.h.toPrecision(6)+'</span><span><b>Drawable entities</b> '+ctx.shapes.length+'</span>'+(Object.keys(skipped).length?'<span class="wn"><b>Skipped</b> '+Object.entries(skipped).map(([k,v])=>esc(k)+' '+v).join(', ')+'</span>':'')+(approx.flag?'<span class="wn">Some curves approximated under non-uniform block scaling</span>':'');
+  $('info').hidden=false;
+  $('result').innerHTML='<p class="ok">Ready. Set paper, orientation, scale and line weight, then Plot to PDF.</p>';
+  window.__cp={units:insu,unitsLabel:UNITS[insu]||('code '+insu),shapes:ctx.shapes.length,skipped,approx:approx.flag,extents:{minx:ext.minx,miny:ext.miny,maxx:ext.maxx,maxy:ext.maxy}};
+  window.__ready=true;
+ }catch(e){
+  $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
+  window.__cp={error:String(e.message||e)};window.__ready=true}}
+</script></main></body></html>
