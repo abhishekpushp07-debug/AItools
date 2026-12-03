@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interleave PDFs | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}button.p{background:var(--ac);border:0}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:10px;margin:8px 0}.out{display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}}
+.t{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px;margin:6px 0}.t canvas{width:44px;height:58px;background:#fff;flex:none}.t .n{flex:1}.t.drag{opacity:.4}select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}label{display:flex;gap:6px;align-items:center}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Interleave PDFs</h1>
+<p class="mu">Weave two PDFs into one: page 1 of A, page 1 of B, page 2 of A, and so on. Good for combining separately scanned front and back sides. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop PDF A here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" hidden><div class="row"><label>PDF B <input id="file2" type="file" accept="application/pdf,.pdf"></label></div><div id="info2" class="card" hidden></div><div class="row"><label><input id="rev" type="checkbox"> Reverse the order of PDF B (back sides scanned last page first)</label></div><div class="row"><button id="go" class="p" disabled>Interleave</button><span id="msg" role="status"></span></div></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector(s);let cur=null;const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+async function load(file){$('#result').textContent='';$('#opts').hidden=true;const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;
+  try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';cur=null;return}
+  cur={name:file.name.replace(/\.pdf$/i,''),bytes,n:d.getPageCount()};info.innerHTML='';const t=document.createElement('div');t.textContent=file.name+' | '+fmt(file.size)+' | '+cur.n+' pages';info.append(t);
+  if(file.size>100*1048576){const w=document.createElement('div');w.className='warn';w.textContent='Large file: this may be slow on phones.';info.append(w)}
+  $('#opts').hidden=false;if(window.onLoaded)await window.onLoaded()}catch(e){info.innerHTML='<span class="er">Could not read this file.</span>'}}
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)load(f)};
+function offer(out,suf,desc){window.__lastOut=out;const res=$('#result');res.textContent='';const c=document.createElement('div');c.className='card out';const s=document.createElement('span');const nm=cur.name+'_'+suf+'.pdf';s.textContent=nm+' ('+desc+', '+fmt(out.length)+')';const a=document.createElement('a');a.className='dl';a.download=nm;a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.textContent='Download';c.append(s,a);res.append(c)}
+
+// visual (u,v) on the displayed page -> page-space (x,y) + text angle, honoring /Rotate
+const place=(page,u,v)=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;
+ if(r===90)return{x:W-v,y:u,a:90};if(r===180)return{x:W-u,y:H-v,a:180};if(r===270)return{x:v,y:H-u,a:270};return{x:u,y:v,a:0}};
+const vsize=page=>{const {width:W,height:H}=page.getSize();const r=((page.getRotation().angle%360)+360)%360;return r===90||r===270?{w:H,h:W}:{w:W,h:H}};
+const AITN=window.AITN={};
+let cur2=null;
+$('#file2').onchange=async()=>{const f=$('#file2').files[0];cur2=null;$('#go').disabled=true;const i=$('#info2');if(!f)return;i.hidden=false;i.textContent='Reading '+f.name+' ...';
+ try{const bytes=new Uint8Array(await f.arrayBuffer());const {PDFDocument}=await AITV.pdfLib();let d;try{d=await PDFDocument.load(bytes)}catch(e){i.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'PDF B is password-protected. Remove the password first.':'PDF B is damaged or is not a PDF.')+'</span>';return}
+  cur2={name:f.name,bytes,n:d.getPageCount()};i.textContent='B: '+f.name+' | '+fmt(f.size)+' | '+cur2.n+' pages';$('#go').disabled=false}catch(e){i.innerHTML='<span class="er">Could not read PDF B.</span>'}};
+window.onLoaded=async()=>{$('#go').disabled=!cur2};
+AITN.order=(na,nb,rev)=>{const o=[];const bi=i=>rev?nb-1-i:i;const m=Math.max(na,nb);for(let i=0;i<m;i++){if(i<na)o.push(['A',i]);if(i<nb)o.push(['B',bi(i)])}return o};
+AITN.run=async(a,b,order)=>{const {PDFDocument}=await AITV.pdfLib();const A=await PDFDocument.load(a),B=await PDFDocument.load(b);const out=await PDFDocument.create();
+ const ca=await out.copyPages(A,A.getPageIndices()),cb=await out.copyPages(B,B.getPageIndices());for(const [w,i] of order)out.addPage(w==='A'?ca[i]:cb[i]);return out.save()};
+$('#go').onclick=async()=>{if(!cur||!cur2)return;$('#msg').className='';$('#go').disabled=true;$('#msg').textContent='Working ...';window.__lastOut=null;
+ try{const order=AITN.order(cur.n,cur2.n,$('#rev').checked);const out=await AITN.run(cur.bytes,cur2.bytes,order);$('#msg').className='ok';$('#msg').textContent='Done';offer(out,'interleaved',order.length+' pages')}catch(e){$('#msg').className='er';$('#msg').textContent='Failed: '+e.message}finally{$('#go').disabled=false}};
+</script><script src="../lib/vendor.js"></script></main></body></html>
