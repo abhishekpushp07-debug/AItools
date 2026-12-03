@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Counter and Case Converter | AItools</title>
+<meta name="description" content="Count words, characters, sentences and reading time, convert text to UPPER, lower, Title, camelCase, snake_case, kebab-case and more, and sort, dedupe or clean lines. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/text-tools.html"><meta property="og:title" content="Word Counter and Case Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/text-tools.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Word Counter and Case Converter","description":"Count words and convert text case in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/text-tools.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1000px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:12px 0 6px}.mu{color:var(--mu)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:6px 10px}button{cursor:pointer}
+textarea{width:100%;min-height:200px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.g div{background:#232733;border-radius:8px;padding:8px}.g b{display:block;font-size:20px}.g span{color:var(--mu);font-size:12px}
+table{border-collapse:collapse;font-size:13px}td{padding:2px 12px 2px 0}
+@media(max-width:560px){main{padding:12px}}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Word Counter and Case Converter</h1>
+<p class="mu">Count, convert and clean text. Runs in your browser; your text never leaves your device.</p>
+<textarea id="t" spellcheck="false" aria-label="Your text"></textarea>
+<div id="stats" class="g card" role="status" aria-live="polite"></div>
+<div class="card"><h2>Case</h2><div class="row" id="cases"></div></div>
+<div class="card"><h2>Lines</h2><div class="row" id="lines"></div></div>
+<div class="row"><button id="undo">Undo</button><button id="cp">Copy text</button><button id="clr">Clear</button></div>
+<div class="card"><h2>Most used words</h2><table id="top"></table></div>
+<footer class="mu"><p>Related: <a href="text-diff.html">Text Diff</a> &middot; <a href="../data/csv-studio.html">CSV Studio</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const WORD=/[\p{L}\p{N}]+(?:['\u2019\-][\p{L}\p{N}]+)*/gu;
+function cp(s){let n=0;for(const _ of s)n++;return n}
+function stats(t){
+  const words=t.match(WORD)||[];
+  const noSp=t.replace(/\s/gu,"");
+  const sentences=(t.match(/[^.!?]*[\p{L}\p{N}][^.!?]*(?:[.!?]+|$)/gu)||[]).length;
+  const paragraphs=t.split(/\n[ \t\r]*\n/).filter(p=>p.trim()!=="").length;
+  const lines=t===""?0:t.split(/\r\n|\r|\n/).length-(/(\r\n|\r|\n)$/.test(t)?1:0);
+  const freq=new Map();words.forEach(w=>{const k=w.toLowerCase();freq.set(k,(freq.get(k)||0)+1)});
+  const top=[...freq.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,10);
+  return {chars:cp(t),charsNoSpaces:cp(noSp),words:words.length,sentences,paragraphs,lines,readMin:Math.ceil(words.length/238),speakMin:Math.ceil(words.length/130),unique:freq.size,top}}
+function tokens(t){
+  return t.replace(/([\p{Ll}\p{N}])(\p{Lu})/gu,"$1 $2").replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu,"$1 $2").split(/[^\p{L}\p{N}]+/u).filter(Boolean)}
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+function convert(t,k){
+  switch(k){
+    case"upper":return t.toUpperCase();
+    case"lower":return t.toLowerCase();
+    case"title":return t.toLowerCase().replace(/(^|[^\p{L}\p{N}'\u2019])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+    case"sentence":{let out="",start=true;for(const ch of t.toLowerCase()){if(start&&/\p{L}/u.test(ch)){out+=ch.toUpperCase();start=false}else{out+=ch;if(/[.!?]/.test(ch)||ch==="\n")start=true;else if(/[\p{L}\p{N}]/u.test(ch))start=false}}return out}
+    case"alternating":{let i=0,o="";for(const ch of t){if(/\p{L}/u.test(ch)){o+=i%2?ch.toUpperCase():ch.toLowerCase();i++}else o+=ch}return o}
+    case"inverse":return Array.from(t).map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join("");
+    case"camel":{const w=tokens(t);return w.map((x,i)=>i?cap(x):x.toLowerCase()).join("")}
+    case"pascal":return tokens(t).map(cap).join("");
+    case"snake":return tokens(t).map(x=>x.toLowerCase()).join("_");
+    case"kebab":return tokens(t).map(x=>x.toLowerCase()).join("-");
+    case"constant":return tokens(t).map(x=>x.toUpperCase()).join("_");
+    case"dot":return tokens(t).map(x=>x.toLowerCase()).join(".");
+  }throw new Error("unknown "+k)}
+function lines(t,op){
+  const trail=/(\r\n|\r|\n)$/.test(t);let L=t===""?[]:t.split(/\r\n|\r|\n/);if(trail)L.pop();
+  switch(op){
+    case"sort":L.sort((a,b)=>a<b?-1:a>b?1:0);break;
+    case"sortdesc":L.sort((a,b)=>a<b?1:a>b?-1:0);break;
+    case"sortnum":{const n=x=>{const m=/^\s*(-?\d+(?:\.\d+)?)/.exec(x);return m?parseFloat(m[1]):Infinity};L=L.map((x,i)=>[x,i]).sort((a,b)=>n(a[0])-n(b[0])||a[1]-b[1]).map(x=>x[0]);break}
+    case"unique":{const s=new Set();L=L.filter(x=>!s.has(x)&&s.add(x));break}
+    case"reverse":L.reverse();break;
+    case"trim":L=L.map(x=>x.trim());break;
+    case"noempty":L=L.filter(x=>x.trim()!=="");break;
+    case"number":L=L.map((x,i)=>(i+1)+". "+x);break;
+    default:throw new Error("unknown "+op)}
+  return L.join("\n")+(L.length&&trail?"\n":"")}
+window.__tt={stats,convert,lines,tokens};
+const CASES=[["upper","UPPER"],["lower","lower"],["title","Title Case"],["sentence","Sentence case"],["alternating","aLtErNaTiNg"],["inverse","iNVERSE"],["camel","camelCase"],["pascal","PascalCase"],["snake","snake_case"],["kebab","kebab-case"],["constant","CONSTANT_CASE"],["dot","dot.case"]];
+const LINES=[["sort","Sort A-Z"],["sortdesc","Sort Z-A"],["sortnum","Sort numeric"],["unique","Remove duplicates"],["reverse","Reverse"],["trim","Trim"],["noempty","Remove empty"],["number","Number"]];
+let hist=[];
+function setText(v){hist.push($("t").value);if(hist.length>50)hist.shift();$("t").value=v;render()}
+CASES.forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.case=k;b.onclick=()=>setText(convert($("t").value,k));$("cases").appendChild(b)});
+LINES.forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.line=k;b.onclick=()=>setText(lines($("t").value,k));$("lines").appendChild(b)});
+function render(){
+  const s=stats($("t").value);
+  const items=[["Words",s.words],["Characters",s.chars],["No spaces",s.charsNoSpaces],["Sentences",s.sentences],["Paragraphs",s.paragraphs],["Lines",s.lines],["Unique words",s.unique],["Reading time",s.words?s.readMin+" min":"0 min"],["Speaking time",s.words?s.speakMin+" min":"0 min"]];
+  $("stats").textContent="";items.forEach(([n,v])=>{const d=document.createElement("div");const b=document.createElement("b");b.textContent=v;b.dataset.k=n;const sp=document.createElement("span");sp.textContent=n;d.append(b,sp);$("stats").appendChild(d)});
+  $("top").textContent="";s.top.forEach(([w,c])=>{const r=$("top").insertRow();r.insertCell().textContent=w;r.insertCell().textContent=c});
+  if(!s.top.length){const r=$("top").insertRow();r.insertCell().textContent="No words yet"}}
+$("t").addEventListener("input",render);
+$("undo").onclick=()=>{if(hist.length){$("t").value=hist.pop();render()}};
+$("clr").onclick=()=>{if($("t").value)setText("")};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("t").value)}catch(e){$("t").select();document.execCommand("copy")}$("cp").textContent="Copied";setTimeout(()=>$("cp").textContent="Copy text",1200)};
+render();
+})();
+</script></body></html>
