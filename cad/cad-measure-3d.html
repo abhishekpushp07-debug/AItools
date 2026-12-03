@@ -1,0 +1,368 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measure 3D - Volume, Area and Bounding Box from STEP | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80;--wn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1020px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}h2{font-size:16px;margin:14px 0 4px}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+input,button{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}
+.card{background:#181b22;border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 6px;text-align:left;border-bottom:1px solid #232733}
+th{color:var(--mu);font-weight:600}td.mono{font-family:ui-monospace,monospace;font-size:12px;text-align:right}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700;letter-spacing:.04em}
+.badge.ex{background:#12351f;color:var(--ok)}.badge.ap{background:#3a2b0d;color:var(--wn)}
+.kv span{display:inline-block;margin:0 14px 4px 0}.kv b{color:var(--mu);font-weight:600}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}table{font-size:11px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Measure 3D</h1>
+<p class="mu">Measure solids in an ASCII STEP file (AP203/AP214): volume, surface area, face count and bounding box per body, plus totals for assemblies. For planar-faced solids these are <b>exact</b> values computed by the divergence theorem on the analytic B-rep, with face orientation reconciled against the declared surface normals. Bodies containing curved edges or non-planar surfaces (cylinders, cones, B-splines) are measured from vertex walks and are explicitly labeled <b>approximate</b> - the curved portion is treated as chords and flat patches, so their volume and area are mesh estimates, never silent exact claims. Declared units and coordinate space are preserved; values are reported in the file's own units. Binary or non-STEP files are declined honestly. Your files never leave your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose STEP file">Drop a .stp / .step file here or click to choose<input id="file" type="file" accept=".stp,.step" hidden></div>
+<div id="info" class="card kv" hidden></div>
+<div id="bodies" class="card" hidden></div>
+<div id="result"></div>
+<script>
+const $=s=>document.querySelector('#'+s);
+// STEP Part 21 (ASCII) parser + planar B-rep subset walker. No dependencies.
+function lexSTEP(text){
+ const toks=[];let i=0;const n=text.length;
+ while(i<n){const c=text[i];
+  if(c==='/'&&text[i+1]==='*'){const e=text.indexOf('*/',i+2);i=e<0?n:e+2;continue}
+  if(/\s/.test(c)){i++;continue}
+  if(c==="'"){let s='';i++;
+   while(i<n){if(text[i]==="'"){if(text[i+1]==="'"){s+="'";i+=2}else{i++;break}}else{s+=text[i];i++}}
+   toks.push({t:'str',v:s});continue}
+  if(c==='#'){let j=i+1;while(j<n&&/[0-9]/.test(text[j]))j++;toks.push({t:'ref',v:parseInt(text.slice(i+1,j),10)});i=j;continue}
+  if(c==='.'){let j=i+1;while(j<n&&/[A-Z0-9_]/.test(text[j]))j++;if(j<n&&text[j]==='.')j++;toks.push({t:'enum',v:text.slice(i,j)});i=j;continue}
+  if(/[A-Z]/.test(c)){let j=i+1;while(j<n&&/[A-Z0-9_]/.test(text[j]))j++;toks.push({t:'kw',v:text.slice(i,j)});i=j;continue}
+  if(/[0-9+\-.]/.test(c)){let j=i;while(j<n&&/[0-9+\-.E]/.test(text[j]))j++;toks.push({t:'num',v:parseFloat(text.slice(i,j))});i=j;continue}
+  if('(),;=*$'.includes(c)){toks.push({t:c});i++;continue}
+  i++}
+ return toks}
+function parseParams(toks,pos){ // returns [value,pos]; value: nested arrays/refs/enums/{kw:}
+ const t=toks[pos];
+ if(t.t==='('){const arr=[];pos++;
+  if(toks[pos]&&toks[pos].t===')')return[arr,pos+1];
+  while(pos<toks.length){const[v,p2]=parseParams(toks,pos);arr.push(v);pos=p2;
+   if(toks[pos]&&toks[pos].t===','){pos++;continue}
+   if(toks[pos]&&toks[pos].t===')')return[arr,pos+1];
+   continue}
+  return[arr,pos]}
+ if(t.t==='kw'){ // typed parameter KW(...) or bare keyword
+  if(toks[pos+1]&&toks[pos+1].t==='('){const[v,p2]=parseParams(toks,pos+1);return[{kw:t.v,params:v},p2]}
+  return[{kw:t.v},pos+1]}
+ if(t.t==='ref')return[{ref:t.v},pos+1];
+ if(t.t==='enum')return[{enum:t.v},pos+1];
+ if(t.t==='str')return[t.v,pos+1];
+ if(t.t==='num')return[t.v,pos+1];
+ if(t.t==='$')return[null,pos+1];
+ if(t.t==='*')return[{derived:true},pos+1];
+ return[null,pos+1]}
+function parseSTEP(text){
+ const toks=lexSTEP(text);
+ const ents={};const complexIds={};let schema='';let i=0;
+ while(i<toks.length){
+  const t=toks[i];
+  if(t.t==='ref'&&toks[i+1]&&toks[i+1].t==='='){const id=t.v;i+=2;
+   if(toks[i].t==='('){ // complex instance
+    const[v,p2]=parseParams(toks,i);i=p2;
+    ents[id]={complex:v};continue}
+   if(toks[i].t==='kw'){const name=toks[i].v;const[v,p2]=parseParams(toks,i+1);
+    ents[id]={name,params:v};i=p2;continue}
+   i++;continue}
+  if(t.t==='kw'&&t.v==='FILE_SCHEMA'){const[v,p2]=parseParams(toks,i+1);schema=JSON.stringify(v);i=p2;continue}
+  i++}
+ return{ents,schema}}
+// helpers
+const R=(ents,id)=>ents[id]||null;
+const refId=v=>v&&v.ref!==undefined?v.ref:null;
+const isKw=(v,n)=>v&&v.kw===n;
+function complexNames(c){return c.complex.filter(x=>x&&x.kw).map(x=>x.kw)}
+function complexGet(c,n){return c.complex.find(x=>x&&x.kw===n)}
+// units: find complex instance with LENGTH_UNIT + SI_UNIT
+function stepUnits(ents){
+ for(const id in ents){const e=ents[id];
+  if(e.complex){const si=complexGet(e,'SI_UNIT');
+   if(si&&complexNames(e).includes('LENGTH_UNIT')&&si.params&&si.params.length>=2){
+    const pre=si.params[0]&&si.params[0].enum,unit=si.params[1]&&si.params[1].enum;
+    return{prefix:pre?pre.replace(/\./g,''):'',unit:unit?unit.replace(/\./g,''):''}}}}
+ return null}
+const SIPRE={EXA:1e18,PETA:1e15,TERA:1e12,GIGA:1e9,MEGA:1e6,KILO:1e3,HECTO:1e2,DECA:1e1,DECI:1e-1,CENTI:1e-2,MILLI:1e-3,MICRO:1e-6,NANO:1e-9,PICO:1e-12,'':1};
+// 3D transform from AXIS2_PLACEMENT_3D: [x',y',z'] = origin + X*x + Y*y + Z*z
+function placement(ents,id){
+ const e=R(ents,id);if(!e||e.name!=='AXIS2_PLACEMENT_3D')return null;
+ const p=ents[refId(e.params[1])];
+ const o=p&&Array.isArray(p.params[1])?p.params[1].slice(0,3):[0,0,0];
+ const z=e.params[2]&&refId(e.params[2])&&Array.isArray(ents[refId(e.params[2])].params[1])?ents[refId(e.params[2])].params[1].slice(0,3):[0,0,1];
+ const x=e.params[3]&&refId(e.params[3])&&Array.isArray(ents[refId(e.params[3])].params[1])?ents[refId(e.params[3])].params[1].slice(0,3):[1,0,0];
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const y=cross(z,x);
+ return{o,x,y,z}}
+const applyPl=(pl,p)=>[pl.o[0]+pl.x[0]*p[0]+pl.y[0]*p[1]+pl.z[0]*p[2],pl.o[1]+pl.x[1]*p[0]+pl.y[1]*p[1]+pl.z[1]*p[2],pl.o[2]+pl.x[2]*p[0]+pl.y[2]*p[1]+pl.z[2]*p[2]];
+// walk one solid/shell entity -> faces (arrays of 3D points), with caveats counted
+function walkShell(ents,id,cav){
+ const e=R(ents,id);if(!e)return[];
+ const faces=[];
+ let shellRef=null;
+ if(e.name==='MANIFOLD_SOLID_BREP'||e.name==='FACETED_BREP'||e.name==='BREP_WITH_VOIDS')shellRef=refId(e.params[1]);
+ else if(e.name==='CLOSED_SHELL'||e.name==='OPEN_SHELL')shellRef=id;
+ else if(e.name==='SHELL_BASED_SURFACE_MODEL'){for(const s of e.params[1])faces.push(...walkShell(ents,refId(s),cav));return faces}
+ else{cav.unsupportedRep=(cav.unsupportedRep||0)+1;return faces}
+ if(shellRef===null)return faces;
+ const sh=R(ents,shellRef);if(!sh||!sh.params[1])return faces;
+ for(const fref of sh.params[1]){
+  const f=R(ents,refId(fref));if(!f||f.name!=='ADVANCED_FACE'&&f.name!=='FACE')continue;
+  const surf=R(ents,refId(f.params[2]));
+  if(surf&&surf.name!=='PLANE')cav.nonPlanar=(cav.nonPlanar||0)+1;
+  const bounds=f.params[1]||[];
+  for(const bref of bounds){
+   const b=R(ents,refId(bref));if(!b)continue;
+   const loop=R(ents,refId(b.params[1]));if(!loop||!loop.params[1])continue;
+   const pts=[];
+   for(const oeref of loop.params[1]){
+    const oe=R(ents,refId(oeref));if(!oe||oe.name!=='ORIENTED_EDGE')continue;
+    const ec=R(ents,refId(oe.params[3]));if(!ec||ec.name!=='EDGE_CURVE')continue;
+    const fwd=oe.params[4]&&oe.params[4].enum==='.T.';
+    const vref=fwd?ec.params[1]:ec.params[2];
+    const geo=R(ents,refId(ec.params[3]));
+    if(geo&&geo.name!=='LINE')cav.curvedEdges=(cav.curvedEdges||0)+1;
+    const vp=R(ents,refId(vref));if(!vp)continue;
+    const cp=R(ents,refId(vp.params[1]));if(!cp||!cp.params||!Array.isArray(cp.params[1]))continue;
+    pts.push(cp.params[1].slice(0,3))}
+   if(pts.length>=3)faces.push(pts)}}
+ return faces}
+function stepModel(text){
+ const{ents,schema}=parseSTEP(text);
+ const cav={};
+ const units=stepUnits(ents);
+ // products
+ const products=[];
+ for(const id in ents)if(ents[id].name==='PRODUCT')products.push({id:+id,name:ents[id].params[0],desc:ents[id].params[1]||''});
+ // shape representations
+ const reps=[];
+ const counts={};
+ for(const id in ents){const e=ents[id];counts[e.name||'complex']=(counts[e.name||'complex']||0)+1;
+  if(e.name==='SHAPE_REPRESENTATION'){
+   let pl=null;const faces=[];
+   for(const item of e.params[1]){
+    const ie=R(ents,refId(item));if(!ie)continue;
+    if(ie.name==='AXIS2_PLACEMENT_3D')pl=placement(ents,refId(item));
+    else if(['MANIFOLD_SOLID_BREP','FACETED_BREP','BREP_WITH_VOIDS','CLOSED_SHELL','OPEN_SHELL','SHELL_BASED_SURFACE_MODEL'].includes(ie.name)){
+     for(const f of walkShell(ents,refId(item),cav))faces.push(f)}
+    else cav.skippedRepItem=(cav.skippedRepItem||0)+1}
+   reps.push({id:+id,name:e.params[0],hasPlacement:!!pl,faces,placement:pl})}}
+ // world faces (apply placement), bbox
+ let bbox=null;
+ const bb=p=>{if(!bbox)bbox=[[p[0],p[1],p[2]],[p[0],p[1],p[2]]];
+  else for(let k=0;k<3;k++){if(p[k]<bbox[0][k])bbox[0][k]=p[k];if(p[k]>bbox[1][k])bbox[1][k]=p[k]}};
+ const worldReps=reps.map(r=>{const faces=r.faces.map(f=>{const w=r.placement?f.map(p=>applyPl(r.placement,p)):f;w.forEach(bb);return w});
+  return{id:r.id,name:r.name,faces,faceCount:faces.length,edgeCount:faces.reduce((a,f)=>a+f.length,0)}});
+ return{schema,units,products,reps:worldReps,counts,caveats:cav,bbox,entityTotal:Object.keys(ents).length}}
+// ---- assembly walking ----
+function matFromPl(pl){return[pl.x[0],pl.y[0],pl.z[0],pl.o[0],pl.x[1],pl.y[1],pl.z[1],pl.o[1],pl.x[2],pl.y[2],pl.z[2],pl.o[2]]} // column-basis rows: [xx,yx,zx,ox, xy,yy,zy,oy, xz,yz,zz,oz]
+function matMul(a,b){const o=new Array(12);
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++)o[r*4+c]=a[r*4]*b[c]+a[r*4+1]*b[4+c]+a[r*4+2]*b[8+c]+(c===3?a[r*4+3]:0);
+ return o}
+const matPt=(m,p)=>[m[0]*p[0]+m[1]*p[1]+m[2]*p[2]+m[3],m[4]*p[0]+m[5]*p[1]+m[6]*p[2]+m[7],m[8]*p[0]+m[9]*p[1]+m[10]*p[2]+m[11]];
+function matInvRigid(m){ // orthonormal basis
+ const o=[m[0],m[4],m[8],0,m[1],m[5],m[9],0,m[2],m[6],m[10],0];
+ o[3]=-(o[0]*m[3]+o[1]*m[7]+o[2]*m[11]);
+ o[7]=-(o[4]*m[3]+o[5]*m[7]+o[6]*m[11]);
+ o[11]=-(o[8]*m[3]+o[9]*m[7]+o[10]*m[11]);
+ return o}
+const MIDENT=[1,0,0,0,0,1,0,0,0,0,1,0];
+function stepAssemblies(ents){
+ // PD -> rep via PDS -> SDS chain
+ const pdRep={};
+ for(const id in ents){const e=ents[id];
+  if(e.name==='SHAPE_DEFINITION_REPRESENTATION'){
+   const pds=R(ents,refId(e.params[0]));const rep=refId(e.params[1]);
+   if(pds&&pds.name==='PRODUCT_DEFINITION_SHAPE'){const pd=refId(pds.params[2]);if(pd!==null)pdRep[pd]=rep}}}
+ // product name by PD
+ const pdProduct={};
+ for(const id in ents){const e=ents[id];
+  if(e.name==='PRODUCT_DEFINITION'){const pdf=R(ents,refId(e.params[2]));
+   if(pdf&&pdf.name==='PRODUCT_DEFINITION_FORMATION')pdProduct[+id]=refId(pdf.params[2])}}
+ const prodName={};for(const id in ents)if(ents[id].name==='PRODUCT')prodName[+id]=ents[id].params[0];
+ // transformations: complex entities with REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION
+ const rrs=[];
+ for(const id in ents){const e=ents[id];
+  if(e.complex){const rr=complexGet(e,'REPRESENTATION_RELATIONSHIP');
+   const rwt=complexGet(e,'REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION');
+   if(rr&&rwt){const t=R(ents,refId(rwt.params[0]));
+    if(t&&t.name==='ITEM_DEFINED_TRANSFORMATION'){
+     const pl1=placement(ents,refId(t.params[2])),pl2=placement(ents,refId(t.params[3]));
+     if(pl1&&pl2)rrs.push({parentRep:refId(rr.params[2]),childRep:refId(rr.params[3]),
+      m:matMul(matInvRigid(matFromPl(pl1)),matFromPl(pl2))})}}}}
+ // NAUOs
+ const nauos=[];
+ for(const id in ents){const e=ents[id];
+  if(e.name==='NEXT_ASSEMBLY_USAGE_OCCURRENCE'){
+   nauos.push({name:e.params[0],parentPD:refId(e.params[3]),childPD:refId(e.params[4])})}}
+ // pair nauos with rrs by (parentRep,childRep) in order
+ const rrPool={};
+ for(const r of rrs){const k=r.parentRep+'>'+r.childRep;(rrPool[k]=rrPool[k]||[]).push(r)}
+ const insts=[];
+ for(const na of nauos){
+  const pr=pdRep[na.parentPD],cr=pdRep[na.childPD];
+  const k=pr+'>'+cr;const pool=rrPool[k]||[];
+  const rr=pool.length>1?pool.shift():(pool[0]||rrPool[k]&&rrPool[k][0]);
+  insts.push({name:na.name,
+   parent:prodName[pdProduct[na.parentPD]]||('PD#'+na.parentPD),
+   child:prodName[pdProduct[na.childPD]]||('PD#'+na.childPD),
+   childRep:cr,m:rr?rr.m:null})}
+ return insts}
+// ---- face extraction with surface normals (additive, for measure tools) ----
+function walkShellFaces(ents,id,cav){
+ const e=R(ents,id);if(!e)return[];
+ const faces=[];
+ let shellRef=null;
+ if(e.name==='MANIFOLD_SOLID_BREP'||e.name==='FACETED_BREP'||e.name==='BREP_WITH_VOIDS')shellRef=refId(e.params[1]);
+ else if(e.name==='CLOSED_SHELL'||e.name==='OPEN_SHELL')shellRef=id;
+ else if(e.name==='SHELL_BASED_SURFACE_MODEL'){for(const s of e.params[1])faces.push(...walkShellFaces(ents,refId(s),cav));return faces}
+ else{cav.unsupportedRep=(cav.unsupportedRep||0)+1;return faces}
+ if(shellRef===null)return faces;
+ const sh=R(ents,shellRef);if(!sh||!sh.params[1])return faces;
+ for(const fref of sh.params[1]){
+  const f=R(ents,refId(fref));if(!f||f.name!=='ADVANCED_FACE'&&f.name!=='FACE')continue;
+  const surf=R(ents,refId(f.params[2]));
+  let normal=null;
+  if(surf&&surf.name==='PLANE'){
+   const pl=placement(ents,refId(surf.params[1]));
+   if(pl){normal=pl.z.slice();
+    const sameSense=f.params[3]&&f.params[3].enum==='.T.';
+    if(!sameSense)normal=[-normal[0],-normal[1],-normal[2]]}}
+  else if(surf)cav.nonPlanar=(cav.nonPlanar||0)+1;
+  const bounds=f.params[1]||[];
+  for(const bref of bounds){
+   const b=R(ents,refId(bref));if(!b)continue;
+   const loop=R(ents,refId(b.params[1]));if(!loop||!loop.params[1])continue;
+   const pts=[];
+   for(const oeref of loop.params[1]){
+    const oe=R(ents,refId(oeref));if(!oe||oe.name!=='ORIENTED_EDGE')continue;
+    const ec=R(ents,refId(oe.params[3]));if(!ec||ec.name!=='EDGE_CURVE')continue;
+    const fwd=oe.params[4]&&oe.params[4].enum==='.T.';
+    const vref=fwd?ec.params[1]:ec.params[2];
+    const geo=R(ents,refId(ec.params[3]));
+    if(geo&&geo.name!=='LINE')cav.curvedEdges=(cav.curvedEdges||0)+1;
+    const vp=R(ents,refId(vref));if(!vp)continue;
+    const cp=R(ents,refId(vp.params[1]));if(!cp||!cp.params||!Array.isArray(cp.params[1]))continue;
+    pts.push(cp.params[1].slice(0,3))}
+   if(pts.length>=3)faces.push({pts,normal})}}
+ return faces}
+
+// measure-core.js - exact planar B-rep measurements (volume, area, perimeters, bbox) with plane-normal reconciliation.
+// Input: array of bodies; each body = {name, faces:[[[x,y,z],...]], normals:[[nx,ny,nz]|null per face], planar:bool}
+// Volume uses the divergence theorem (fan per face); face winding reconciled against the surface normal when known.
+function measureBodies(bodies){
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const out=[];
+ let bbox=null;
+ const bb=p=>{if(!bbox)bbox=[[p[0],p[1],p[2]],[p[0],p[1],p[2]]];
+  else for(let k=0;k<3;k++){if(p[k]<bbox[0][k])bbox[0][k]=p[k];if(p[k]>bbox[1][k])bbox[1][k]=p[k]}};
+ for(const body of bodies){
+  let vol=0,area=0,perim=0,flipped=0,unoriented=0;
+  body.faces.forEach((f,fi)=>{
+   f.forEach(bb);
+   // Newell normal (magnitude = 2*area)
+   let nx=0,ny=0,nz=0;
+   for(let i=0;i<f.length;i++){const a=f[i],b=f[(i+1)%f.length];
+    nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1])}
+   const nlen=Math.hypot(nx,ny,nz);
+   area+=nlen/2;
+   for(let i=0;i<f.length;i++)perim+=Math.hypot(...sub(f[(i+1)%f.length],f[i]));
+   let pts=f;
+   const nrm=body.normals&&body.normals[fi];
+   if(nrm&&nlen>0){
+    const d=(nx*nrm[0]+ny*nrm[1]+nz*nrm[2])/nlen;
+    if(d<0){pts=f.slice().reverse();flipped++}}
+   else if(!nrm)unoriented++;
+   for(let i=1;i<pts.length-1;i++)vol+=dot(pts[0],cross(pts[i],pts[i+1]))/6});
+  out.push({name:body.name,volume:Math.abs(vol),signedVolume:vol,area,perimeter:perim,
+   exact:!!body.planar,flipped,unoriented,faceCount:body.faces.length})}
+ // totals
+ const tot={volume:0,area:0};
+ let allExact=true;
+ for(const r of out){tot.volume+=r.volume;tot.area+=r.area;if(!r.exact)allExact=false}
+ return{bodies:out,total:tot,bbox,exact:allExact}}
+
+
+function matPtDir(m,d){
+ const v=[m[0]*d[0]+m[1]*d[1]+m[2]*d[2],m[4]*d[0]+m[5]*d[1]+m[6]*d[2],m[8]*d[0]+m[9]*d[1]+m[10]*d[2]];
+ const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]}
+function bodiesFrom(text){
+ const{ents}=parseSTEP(text);const cav={};
+ const bodies=[];
+ for(const id in ents){const e=ents[id];
+  if(e.name==='SHAPE_REPRESENTATION'){
+   const ff=[];let pl=null;
+   for(const item of e.params[1]){const ie=R(ents,refId(item));if(!ie)continue;
+    if(ie.name==='AXIS2_PLACEMENT_3D')pl=placement(ents,refId(item));
+    else if(['MANIFOLD_SOLID_BREP','FACETED_BREP','BREP_WITH_VOIDS','CLOSED_SHELL','OPEN_SHELL','SHELL_BASED_SURFACE_MODEL'].includes(ie.name))
+     for(const f2 of walkShellFaces(ents,refId(item),cav))ff.push(f2)}
+   const m=pl?matFromPl(pl):null;
+   bodies.push({name:e.params[0],faces:ff.map(f2=>m?f2.pts.map(p=>matPt(m,p)):f2.pts),
+    normals:ff.map(f2=>f2.normal&&m?matPtDir(m,f2.normal):f2.normal),planar:true})}}
+ // assembly instances: duplicate child bodies at instance transforms
+ const insts=stepAssemblies(ents);
+ const repBodies={};for(const b of bodies)repBodies[b.name]=b;
+ const childReps={};
+ for(const b of bodies){ // rep name -> body (rep names match rep ids via products lookup later; use insts childRep id)
+ }
+ // map rep id -> body index by entity order
+ const repById={};
+ for(const id in ents)if(ents[id].name==='SHAPE_REPRESENTATION')repById[+id]=null;
+ const repIds=Object.keys(repById).map(Number).sort((a,b)=>a-b);
+ bodies.forEach((b,i)=>{repById[repIds[i]]=b});
+ const usedAsChild=new Set();
+ for(const inst of insts){
+  const child=repById[inst.childRep];if(!child||!inst.m)continue;
+  usedAsChild.add(inst.childRep);
+  bodies.push({name:inst.name+' ('+inst.child+')',
+   faces:child.faces.map(f=>f.map(p=>matPt(inst.m,p))),
+   normals:child.normals.map(n=>n&&matPtDir(inst.m,n)),planar:true})}
+ // bodies used as assembly children are measured via their instances, not standalone
+ const finalBodies=bodies.filter((b,i)=>!usedAsChild.has(repIds[i]));
+ return{bodies:finalBodies,cav}}
+// ---- driver ----
+const drop=$('drop'),inp=$('file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0]){take(inp.files[0]);inp.value=''}};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files[0])take(e.dataTransfer.files[0])};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+const fmt=(n,d=4)=>{if(!isFinite(n))return'-';const a=Math.abs(n);
+ if(a>=1e6||a<1e-3&&a>0)return n.toExponential(3);
+ return (+n.toPrecision(7)).toLocaleString('en-US',{maximumFractionDigits:4})};
+async function take(f){
+ window.__m3=null;window.__ready=false;$('result').textContent='';$('info').hidden=true;$('bodies').hidden=true;
+ try{
+  const text=await f.text();
+  if(!/^\s*ISO-10303-21;/.test(text))throw new Error('missing ISO-10303-21 header - this is not an ASCII STEP Part 21 file (binary, zipped or other formats are not supported)');
+  const M=stepModel(text);
+  const{bodies,cav}=bodiesFrom(text);
+  const planar=!cav.nonPlanar&&!cav.curvedEdges;
+  for(const b of bodies){b.planar=planar}
+  const solidBodies=bodies.filter(b=>b.faces.length>0);
+  for(const b of solidBodies)b.planar=planar;
+  const R2=measureBodies(solidBodies);
+  if(!planar)R2.exact=false;
+  const u=M.units?(M.units.prefix+' '+M.units.unit).toLowerCase().replace(/^\w/,c=>c.toUpperCase()):'file units';
+  const out={units:M.units,unitsLabel:u,exact:R2.exact,caveats:cav,
+   bodies:R2.bodies.map(b=>({name:b.name,volume:b.volume,area:b.area,perimeter:b.perimeter,faceCount:b.faceCount,exact:b.exact,flipped:b.flipped,unoriented:b.unoriented})),
+   total:R2.total,bbox:R2.bbox,faceTotal:R2.bodies.reduce((a,b)=>a+b.faceCount,0)};
+  window.__m3=out;
+  let ih='<span><b>Units</b> '+esc(u)+'</span><span><b>Bodies</b> '+out.bodies.length+'</span><span><b>Faces</b> '+out.faceTotal+'</span>';
+  if(out.bbox)ih+='<span><b>Overall bounding box</b> <span class="mono">'+out.bbox[0].map(fmt).join(', ')+' &rarr; '+out.bbox[1].map(fmt).join(', ')+'</span></span>';
+  ih+='<span class="'+(out.exact?'ok':'wn')+'"><b>'+(out.exact?'EXACT analytic values':'APPROXIMATE (mesh estimate - curved geometry present)')+'</b></span>';
+  if(cav.curvedEdges)ih+='<span class="wn"><b>Curved edges as chords</b> '+cav.curvedEdges+'</span>';
+  if(cav.nonPlanar)ih+='<span class="wn"><b>Non-planar surfaces flattened</b> '+cav.nonPlanar+'</span>';
+  $('info').innerHTML=ih;$('info').hidden=false;
+  let th='<h2>Bodies</h2><table><thead><tr><th>Body</th><th>Volume ('+esc(u)+'&sup3;)</th><th>Area ('+esc(u)+'&sup2;)</th><th>Perimeter sum ('+esc(u)+')</th><th>Faces</th><th>Class</th></tr></thead><tbody>';
+  for(const b of out.bodies)
+   th+='<tr><td>'+esc(b.name)+'</td><td class="mono">'+fmt(b.volume)+'</td><td class="mono">'+fmt(b.area)+'</td><td class="mono">'+fmt(b.perimeter)+'</td><td class="mono">'+b.faceCount+'</td><td><span class="badge '+(b.exact?'ex">EXACT':'ap">APPROX')+'</span></td></tr>';
+  th+='<tr><td><b>Total</b></td><td class="mono"><b>'+fmt(out.total.volume)+'</b></td><td class="mono"><b>'+fmt(out.total.area)+'</b></td><td></td><td class="mono"><b>'+out.faceTotal+'</b></td><td></td></tr>';
+  th+='</tbody></table>';$('bodies').innerHTML=th;$('bodies').hidden=false;
+  $('result').innerHTML=out.bodies.length?'<p class="ok">'+out.bodies.length+' bodies measured. '+(out.exact?'All values are exact analytic results.':'Some values are mesh estimates - see labels.')+'</p>':'<p class="wn">No supported solid bodies found in this file.</p>';
+  window.__ready=true;
+ }catch(e){
+  $('result').innerHTML='<p class="er">'+esc(String(e.message||e))+'</p>';
+  window.__m3={error:String(e.message||e)};window.__ready=true}}
+</script></main></body></html>
