@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDF Size Analyzer | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.er{color:var(--er)}.ok{color:var(--ok)}.warn{color:#fbbf24}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #232733}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:4px;background:var(--ac);min-width:2px}
+.big{font-size:26px;font-weight:700}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}button,input{min-height:40px}table{font-size:13px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>PDF Size Analyzer</h1>
+<p class="mu">See exactly where a PDF's bytes go: images, fonts, metadata and everything else, plus the largest individual objects. Runs in your browser; your file never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">Drop a PDF here or click to choose<input id="file" type="file" accept="application/pdf,.pdf" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':b>1024?(b/1024).toFixed(1)+' KB':b+' B';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+async function load(file){$('#result').textContent='';const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bytes=new Uint8Array(await file.arrayBuffer());const {PDFDocument,PDFName,PDFDict,PDFRawStream,PDFStream}=await AITV.pdfLib();
+  let d;try{d=await PDFDocument.load(bytes)}catch(e){info.innerHTML='<span class="er">'+(/encrypt/i.test(e.message)?'This PDF is password-protected. Remove the password first.':'This file is damaged or is not a PDF.')+'</span>';return}
+  const objs=d.context.enumerateIndirectObjects();
+  const cats={Images:0,Fonts:0,'Content streams':0,Metadata:0,'Other streams':0,Structure:0};
+  const rows=[];let total=0;
+  for(const [ref,obj] of objs){let size=0,cat='Structure',desc=obj.constructor.name;
+   const dict=obj instanceof PDFRawStream?obj.dict:(obj instanceof PDFDict?obj:null);
+   if(obj instanceof PDFRawStream){size=obj.contents.length;
+    const st=dict.get(PDFName.of('Subtype')),ty=dict.get(PDFName.of('Type'));
+    const sts=st&&String(st),tss=ty&&String(ty);
+    if(sts==='/Image'){cat='Images';desc='Image '+(dict.get(PDFName.of('Width'))||'?')+'x'+(dict.get(PDFName.of('Height'))||'?')+' '+String(dict.get(PDFName.of('Filter'))||'')}
+    else if(tss==='/Metadata'){cat='Metadata';desc='XMP metadata stream'}
+    else if(dict.get(PDFName.of('Length1'))||sts==='/CIDFontType0'||sts==='/OpenType'){cat='Fonts';desc='Font file stream'}
+    else{cat='Content streams';desc='Stream ('+(dict.get(PDFName.of('Filter'))?String(dict.get(PDFName.of('Filter'))):'uncompressed')+')'}}
+   else if(dict){const ty=dict.get(PDFName.of('Type'));const tss=ty&&ty.name;
+    if(tss==='/Font'){cat='Fonts';desc='Font '+String(dict.get(PDFName.of('BaseFont'))||'')}
+    size=Math.min(4000,(obj.toString()||'').length)}
+   else size=Math.min(4000,(obj.toString()||'').length);
+   cats[cat]+=size;total+=size;rows.push({ref:ref.toString(),cat,desc,size})}
+  rows.sort((a,b)=>b.size-a.size);
+  const nPages=d.getPageCount();
+  window.__ana={bytes:file.size,pages:nPages,objects:objs.length,cats:{...cats},total,top:rows.slice(0,3).map(r=>r.size)};
+  let h='<div class="card"><div class="big">'+fmt(file.size)+'</div><div class="mu">'+file.name+' | '+nPages+' page'+(nPages===1?'':'s')+' | '+objs.length+' objects</div></div>';
+  h+='<div class="card"><table><tr><th>Category</th><th class="n">Bytes</th><th class="n">%</th><th style="width:34%"></th></tr>';
+  const CC={Images:'#7c5cff',Fonts:'#4ade80','Content streams':'#60a5fa',Metadata:'#fbbf24','Other streams':'#f472b6',Structure:'#8b91a1'};
+  for(const c of Object.keys(cats)){if(!cats[c])continue;const pct=(100*cats[c]/total);
+   h+='<tr class="catrow" data-c="'+c+'"><td>'+c+'</td><td class="n">'+fmt(cats[c])+'</td><td class="n">'+pct.toFixed(1)+'%</td><td><div class="bar" style="width:'+Math.max(2,pct).toFixed(1)+'%;background:'+CC[c]+'"></div></td></tr>'}
+  h+='</table></div>';
+  h+='<div class="card"><b>Largest objects</b><table><tr><th>Object</th><th>What</th><th>Category</th><th class="n">Bytes</th><th class="n">%</th></tr>';
+  for(const r of rows.slice(0,15)){h+='<tr><td>'+r.ref+'</td><td>'+r.desc.replace(/</g,'&lt;')+'</td><td>'+r.cat+'</td><td class="n">'+fmt(r.size)+'</td><td class="n">'+(100*r.size/total).toFixed(1)+'%</td></tr>'}
+  h+='</table></div>';
+  const tips=[];
+  if(cats.Images/total>0.5)tips.push('Images take '+Math.round(100*cats.Images/total)+'% of this file. Compressing or downscaling them (Compress PDF, Strong profile) would shrink it most.');
+  if(cats.Fonts/total>0.3)tips.push('Embedded fonts take '+Math.round(100*cats.Fonts/total)+'%: consider re-embedding with font subsetting.');
+  if(cats.Metadata/total>0.1)tips.push('Metadata takes '+Math.round(100*cats.Metadata/total)+'%: Remove Metadata can strip it.');
+  if(!tips.length)tips.push('No single category dominates; size looks structural. Compress PDF may still save space on content streams.');
+  h+='<div class="card"><b>How to shrink it</b><div class="mu" id="tips">'+tips.join('<br>')+'</div></div>';
+  $('#result').innerHTML=h
+ }catch(e){$('#info').innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+window.__ready=true;
+</script></main></body></html>
