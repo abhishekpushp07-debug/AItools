@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Watermark | AItools</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1;--er:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+#drop{border:2px dashed #3a4052;border-radius:14px;padding:36px;text-align:center;cursor:pointer}#drop.over{border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}.er{color:var(--er)}.ok{color:var(--ok)}
+label{display:block;margin:8px 0;font-size:14px;color:var(--mu)}
+button.go{background:var(--ac);border-color:var(--ac);font-weight:600;padding:10px 18px}
+#pos{display:grid;grid-template-columns:repeat(3,42px);gap:4px;margin:6px 0}
+#pos button{width:42px;height:32px;padding:0}#pos button.on{background:var(--ac);border-color:var(--ac)}
+#pos button.tile{grid-column:1/4;width:auto}
+#view{max-width:100%;border-radius:8px;display:block;background:#0a0c10}
+@media(max-width:560px){main{padding:12px}#drop{padding:24px}}</style></head><body><main>
+<p><a href="../">&larr; All tools</a></p><h1>Image Watermark</h1>
+<p class="mu">Stamp text or a logo on your image: 9 placement points or tiled, size as a share of the image, opacity, rotation. Preview is the export. Your image never leaves your device.</p>
+<div id="drop" tabindex="0" role="button" aria-label="Choose an image">Drop an image here or click to choose<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp" hidden></div>
+<div id="info" class="card" hidden></div>
+<div id="opts" class="card" hidden>
+<label><input type="radio" name="wt" value="text" checked> Text watermark</label>
+<div id="o_text">
+<label>Text <input id="wtext" type="text" value="AItools" style="width:60%"></label>
+<label>Size <input id="wsize" type="range" min="2" max="40" value="10"> <span id="wsizev">10%</span> of image width &nbsp; Color <input type="color" id="wcolor" value="#ffffff"></label>
+</div>
+<label><input type="radio" name="wt" value="image"> Image watermark</label>
+<div id="o_image" hidden>
+<label>Logo file <input id="wlogo" type="file" accept="image/png,image/webp,image/gif,.png,.webp,.gif" style="font-size:13px"></label>
+<label>Logo width <input id="lsize" type="range" min="5" max="60" value="25"> <span id="lsizev">25%</span> of image width</label>
+</div>
+<label>Opacity <input id="wop" type="range" min="5" max="100" value="50"> <span id="wopv">50%</span> &nbsp; Rotation <input id="wrot" type="range" min="-90" max="90" value="0"> <span id="wrotv">0&deg;</span> &nbsp; Margin <input id="wmar" type="range" min="0" max="20" value="2"> <span id="wmarv">2%</span></label>
+<div id="pos">
+<button data-p="0,0">&#8598;</button><button data-p="0.5,0">&uarr;</button><button data-p="1,0">&#8599;</button>
+<button data-p="0,0.5">&larr;</button><button data-p="0.5,0.5" class="on">&#9679;</button><button data-p="1,0.5">&rarr;</button>
+<button data-p="0,1">&#8601;</button><button data-p="0.5,1">&darr;</button><button data-p="1,1">&#8600;</button>
+<button data-p="tile" class="tile">Tiled everywhere</button>
+</div>
+<canvas id="view"></canvas>
+<label>Format <select id="fmt"><option value="png">PNG (lossless)</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select> <span id="qrow" hidden>Quality <input id="q" type="range" min="0.1" max="1" step="0.05" value="0.92"> <span id="qv">92%</span></span></label>
+<label id="bgrow">Transparency becomes <input type="color" id="bg" value="#ffffff"></label>
+<button class="go" id="go">Watermark and download</button>
+</div>
+<div id="result"></div>
+<script src="../lib/vendor.js"></script>
+<script>
+const $=s=>document.querySelector(s);const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.ceil(b/1024)+' KB';
+const drop=$('#drop'),inp=$('#file');drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+inp.onchange=()=>{if(inp.files[0])load(inp.files[0])};drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();const f=e.dataTransfer.files[0];if(f)load(f)};
+let IMG=null,FNAME='image',IW=0,IH=0,ALPHA=false,LOGO=null,POS=[0.5,0.5];
+document.querySelectorAll('input[name=wt]').forEach(r=>r.onchange=()=>{const v=document.querySelector('input[name=wt]:checked').value;
+ $('#o_text').hidden=v!=='text';$('#o_image').hidden=v!=='image';preview()});
+$('#wsize').oninput=()=>{$('#wsizev').textContent=$('#wsize').value+'%';preview()};
+$('#lsize').oninput=()=>{$('#lsizev').textContent=$('#lsize').value+'%';preview()};
+$('#wop').oninput=()=>{$('#wopv').textContent=$('#wop').value+'%';preview()};
+$('#wrot').oninput=()=>{$('#wrotv').textContent=$('#wrot').value+'\u00B0';preview()};
+$('#wmar').oninput=()=>{$('#wmarv').textContent=$('#wmar').value+'%';preview()};
+$('#wtext').oninput=()=>preview();$('#wcolor').oninput=()=>preview();
+$('#q').oninput=()=>{$('#qv').textContent=Math.round($('#q').value*100)+'%'};
+$('#fmt').onchange=()=>{$('#qrow').hidden=$('#fmt').value==='png'};
+document.querySelectorAll('#pos button').forEach(b=>b.onclick=e=>{e.preventDefault();
+ document.querySelectorAll('#pos button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ POS=b.dataset.p==='tile'?'tile':b.dataset.p.split(',').map(Number);preview()});
+$('#wlogo').onchange=async()=>{const f=$('#wlogo').files[0];if(!f)return;
+ LOGO=await createImageBitmap(f).catch(()=>null);preview()};
+/* returns {cv, marks:[[x,y,w,h]...]} full-res watermarked canvas */
+function build(){
+ const cv=document.createElement('canvas');cv.width=IW;cv.height=IH;const cx=cv.getContext('2d');
+ cx.drawImage(IMG,0,0);
+ const op=+$('#wop').value/100,rot=+$('#wrot').value*Math.PI/180,mar=+$('#wmar').value/100;
+ const isText=document.querySelector('input[name=wt]:checked').value==='text';
+ let ww,wh,draw;
+ if(isText){const txt=$('#wtext').value||' ';const px=Math.max(8,Math.round(IW*(+$('#wsize').value)/100));
+  cx.font='bold '+px+'px system-ui,sans-serif';const m=cx.measureText(txt);ww=m.width;wh=px;
+  draw=(x,y)=>{cx.save();cx.translate(x+ww/2,y+wh/2);cx.rotate(rot);cx.globalAlpha=op;cx.fillStyle=$('#wcolor').value;
+   cx.font='bold '+px+'px system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,0,0);cx.restore()}}
+ else{if(!LOGO)return {cv,marks:[]};ww=Math.round(IW*(+$('#lsize').value)/100);wh=Math.round(ww*LOGO.height/LOGO.width);
+  draw=(x,y)=>{cx.save();cx.translate(x+ww/2,y+wh/2);cx.rotate(rot);cx.globalAlpha=op;cx.drawImage(LOGO,-ww/2,-wh/2,ww,wh);cx.restore()}}
+ const marks=[];
+ if(POS==='tile'){const sx=ww*1.6,sy=wh*2.2;
+  for(let y=0;y<IH;y+=sy)for(let x=0;x<IW;x+=sx){const rx=Math.round(x),ry=Math.round(y);draw(rx,ry);marks.push([rx,ry,ww,wh])}}
+ else{const mx=IW*mar,my=IH*mar;
+  const x=Math.round(mx+POS[0]*(IW-2*mx-ww)),y=Math.round(my+POS[1]*(IH-2*my-wh));
+  draw(x,y);marks.push([x,y,ww,wh])}
+ window.__iwmMarks=marks;
+ return {cv,marks}}
+function preview(){if(!IMG)return;const {cv}=build();const view=$('#view');const maxW=$('#opts').clientWidth-26||800;
+ const sc=Math.min(1,maxW/cv.width);view.width=Math.round(cv.width*sc);view.height=Math.round(cv.height*sc);
+ view.getContext('2d').drawImage(cv,0,0,view.width,view.height)}
+async function load(file){window.__iwm=null;window.__iwmMarks=null;$('#result').textContent='';$('#opts').hidden=true;
+ const info=$('#info');info.hidden=false;info.textContent='Reading '+file.name+' ...';
+ try{const bmp=await createImageBitmap(file).catch(()=>null);
+  if(!bmp){info.innerHTML='<span class="er">This file is not an image I can read (PNG, JPG, WebP, GIF or BMP).</span>';return}
+  IMG=bmp;FNAME=file.name.replace(/\.[^.]+$/,'');IW=bmp.width;IH=bmp.height;
+  const cv=document.createElement('canvas');cv.width=Math.min(64,IW);cv.height=Math.min(64,IH);
+  const cx=cv.getContext('2d');cx.drawImage(bmp,0,0,cv.width,cv.height);
+  const d=cx.getImageData(0,0,cv.width,cv.height).data;ALPHA=false;
+  for(let i=3;i<d.length;i+=4)if(d[i]<255){ALPHA=true;break}
+  window.__iwm={w:IW,h:IH,alpha:ALPHA};
+  info.textContent=file.name+' | '+fmt(file.size)+' | '+IW+' x '+IH+' px'+(ALPHA?' | has transparency':'');
+  $('#bgrow').style.display=ALPHA?'block':'none';
+  $('#opts').hidden=false;preview();
+ }catch(e){info.innerHTML='<span class="er">Could not read this file.</span>';window.__err=String(e)}}
+async function enc(f,q){const {cv}=build();
+ let out=cv;
+ if(ALPHA&&f==='jpeg'){out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;
+  const cx=out.getContext('2d');cx.fillStyle=$('#bg').value;cx.fillRect(0,0,out.width,out.height);cx.drawImage(cv,0,0)}
+ const b=await new Promise(r=>out.toBlob(r,'image/'+f,q));
+ if(b&&b.type!=='image/'+f)return null;return b}
+$('#go').onclick=async()=>{if(!IMG)return;window.__iwmDone=null;window.__lastBlob=null;
+ const f=$('#fmt').value;const blob=await enc(f,+$('#q').value);
+ if(!blob){$('#result').innerHTML='<span class="er">This browser cannot write '+f.toUpperCase()+'. Try PNG.</span>';return}
+ window.__lastBlob=blob;
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=FNAME+'-watermarked.'+(f==='jpeg'?'jpg':f);document.body.append(a);a.click();a.remove();
+ $('#result').innerHTML='<span class="ok">Watermarked | '+IW+' x '+IH+' px | '+fmt(blob.size)+'</span>';
+ window.__iwmDone={fmt:f,bytes:blob.size,w:IW,h:IH}};
+window.__ready=true;
+</script></main></body></html>
