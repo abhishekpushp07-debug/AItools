@@ -76,3 +76,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - Index now 152 tools, 128 dedicated pages (REG has 128 rows). ix.test args: BASE EXP_REG EXP_DEDICATED. Test harness lives in /tmp/pw and is lost on sandbox reset; rebuild with npm i playwright-core and npx playwright-core install firefox.
 - Next: small popular tools (lorem ipsum, minifiers, URL encode, base converter), Recent/Favorites + light theme + Cmd+K, ffmpeg.wasm, 7 languages.
 - util/base-converter LIVE (8481 checks x3 engines vs Python int oracle, bases 2-36, up to 1000-bit). Index now 153 tools, 129 dedicated pages (ix.test args 129 129).
+- util/url-tools LIVE (11001 checks x3 engines vs Python urllib oracle). Index now 154 tools, 130 dedicated pages (ix.test args 130 130).

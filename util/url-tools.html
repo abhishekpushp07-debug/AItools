@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>URL Encode, Decode and Parse - Query String Tool | AItools</title>
+<meta name="description" content="Percent-encode and decode URLs and URL components (UTF-8), choose plus-as-space for form data, and split any URL into scheme, host, path, query parameters and fragment. Runs locally; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/url-tools.html"><meta property="og:title" content="URL Encoder, Decoder and Parser | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/url-tools.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"URL Encoder, Decoder and Parser","description":"Encode, decode and parse URLs and query strings.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/url-tools.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>URL Encoder, Decoder and Parser</h1>
+<p class="mu">Percent-encode text as UTF-8, decode it back, or split a full URL into its parts and query parameters. Component mode encodes everything except letters, digits and - _ . ! ~ * ' ( ). Full URL mode also keeps ; , / ? : @ &amp; = + $ #.</p>
+<textarea id="in" aria-label="Input" spellcheck="false">https://example.com/a path/café?q=hello world&lang=en#top</textarea>
+<div class="row"><button id="ec">Encode component</button><button id="eu">Encode full URL</button><button id="de">Decode</button><label><input type="checkbox" id="pl"> Plus means space when decoding</label><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<textarea id="out" aria-label="Result" readonly spellcheck="false"></textarea>
+<div class="row"><button id="cp">Copy result</button></div>
+<h2>URL parts</h2>
+<div class="card"><table id="parts"></table></div>
+<footer class="mu"><p>Related: <a href="../dev/encode-hash.html">Base64, Hash and JWT</a> &middot; <a href="base-converter.html">Number Base Converter</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function encComp(s){return encodeURIComponent(s)}
+function encUri(s){return encodeURI(s).replace(/%5B/g,"[").replace(/%5D/g,"]")}
+function dec(s,plus){if(plus)s=s.replace(/\+/g," ");return decodeURIComponent(s)}
+function parseUrl(s){
+  let u;try{u=new URL(s.trim())}catch(e){return null}
+  const q=[];u.searchParams.forEach((v,k)=>q.push([k,v]));
+  return{scheme:u.protocol.replace(/:$/,""),user:u.username,password:u.password,host:u.hostname,port:u.port,path:u.pathname,query:u.search.replace(/^\?/,""),fragment:u.hash.replace(/^#/,""),params:q}}
+window.__url={encComp,encUri,dec,parseUrl};
+function put(v){$("out").value=v;$("st").textContent=""}
+function err(e){$("out").value="";$("st").textContent=e}
+function parts(){
+  const t=$("parts");t.textContent="";const p=parseUrl($("in").value);
+  const row=(k,v)=>{const tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td");a.textContent=k;b.textContent=v;tr.append(a,b);t.append(tr)};
+  if(!p){row("Parse","Not an absolute URL (include https://).");return}
+  [["Scheme",p.scheme],["Host",p.host],["Port",p.port],["Path",p.path],["Query",p.query],["Fragment",p.fragment]].forEach(([k,v])=>{if(v)row(k,v)});
+  if(p.user)row("User",p.user);
+  p.params.forEach(([k,v],i)=>row("Param "+(i+1)+": "+k,v))}
+$("ec").addEventListener("click",()=>{try{put(encComp($("in").value))}catch(e){err("Cannot encode: unpaired surrogate character.")}});
+$("eu").addEventListener("click",()=>{try{put(encUri($("in").value))}catch(e){err("Cannot encode: unpaired surrogate character.")}});
+$("de").addEventListener("click",()=>{try{put(dec($("in").value,$("pl").checked))}catch(e){err("Cannot decode: invalid percent sequence or bad UTF-8.")}});
+$("cp").addEventListener("click",()=>{const v=$("out").value;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).catch(()=>{});$("st").textContent="Copied."});
+$("in").addEventListener("input",parts);parts();
+})();
+</script></body></html>
