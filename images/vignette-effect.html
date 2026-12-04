@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vignette Effect | AItools</title>
+<meta name="description" content="Darken the edges of a photo for a soft vignette look.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/vignette-effect.html"><meta property="og:title" content="Vignette Effect | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/vignette-effect.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Vignette Effect","description":"Darken the edges of a photo for a soft vignette look.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/vignette-effect.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Vignette Effect</h1>
+<p class="mu">Darken the edges of a photo for a soft vignette look. Runs in your browser; your image is never uploaded. A sample is shown until you choose a file.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><input id="f" type="file" accept="image/*" aria-label="Choose an image"><label>Strength % <input class="opt" type="range" name="amount" min="0" max="100" step="1" value="60"> <span id="v_amount">60</span></label><button id="dl">Download PNG</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"><figure style="margin:0"><figcaption class="mu">Original</figcaption><canvas id="src" style="max-width:100%;height:auto"></canvas></figure><figure style="margin:0"><figcaption class="mu">Result</figcaption><canvas id="out" style="max-width:100%;height:auto"></canvas></figure></div>
+<footer class="mu"><p>Related: <a href="sepia-filter.html">Sepia Filter</a> &middot; <a href="image-color-adjust.html">Image Color Adjust</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="vignette";const $=id=>document.getElementById(id);
+const hx=s=>[1,3,5].map(i=>parseInt(String(s).slice(i,i+2),16));
+const rnd=x=>Math.floor(x+0.5);const cl=x=>x<0?0:x>255?255:x;
+const lin=c=>{c=c/255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
+const unl=v=>{v=v<=0.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-0.055;return cl(rnd(v*255))};
+const CB={protan:[[0.152286,1.052583,-0.204868],[0.114503,0.786281,0.099216],[-0.003882,-0.048116,1.051998]],deutan:[[0.367322,0.860646,-0.227968],[0.280085,0.672501,0.047413],[-0.011820,0.042940,0.968881]],tritan:[[1.255528,-0.076749,-0.178779],[-0.078411,0.930809,0.147602],[0.004733,0.691367,0.303900]],achroma:[[0.2126,0.7152,0.0722],[0.2126,0.7152,0.0722],[0.2126,0.7152,0.0722]]};
+function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function process(kind,d,w,h,o){o=o||{};
+ if(kind==="noisetex"){const W=Math.max(1,Math.min(2048,Math.floor(o.w||64))),H=Math.max(1,Math.min(2048,Math.floor(o.h||48)));const r=mb(Math.floor(o.seed||0));const out=new Uint8ClampedArray(W*H*4);const col=o.color==="color";
+  for(let i=0;i<W*H;i++){if(col){out[i*4]=Math.floor(r()*256);out[i*4+1]=Math.floor(r()*256);out[i*4+2]=Math.floor(r()*256)}else{const v=Math.floor(r()*256);out[i*4]=out[i*4+1]=out[i*4+2]=v}out[i*4+3]=255}
+  return{w:W,h:H,data:out}}
+ const out=new Uint8ClampedArray(d.length);
+ if(kind==="cbsim"){const M=CB[o.mode||"protan"];for(let i=0;i<d.length;i+=4){const l=[lin(d[i]),lin(d[i+1]),lin(d[i+2])];for(let c=0;c<3;c++){const v=M[c][0]*l[0]+M[c][1]*l[1]+M[c][2]*l[2];out[i+c]=unl(v<0?0:v>1?1:v)}out[i+3]=d[i+3]}return{w,h,data:out}}
+ if(kind==="vignette"){const s=(o.amount===undefined?60:o.amount)/100;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(x+0.5-w/2)/(w/2),ny=(y+0.5-h/2)/(h/2);const r2=(nx*nx+ny*ny)/2;const f=1-s*r2;const i=(y*w+x)*4;for(let c=0;c<3;c++)out[i+c]=cl(rnd(d[i+c]*f));out[i+3]=d[i+3]}return{w,h,data:out}}
+ if(kind==="grain"){const a=(o.amount===undefined?25:o.amount)*2.55;const r=mb(Math.floor(o.seed||0));for(let i=0;i<d.length;i+=4){const n=(r()-0.5)*2*a;for(let c=0;c<3;c++)out[i+c]=cl(rnd(d[i+c]+n));out[i+3]=d[i+3]}return{w,h,data:out}}
+ return{w,h,data:d}}
+function opts(){const o={};document.querySelectorAll(".opt").forEach(e=>{o[e.name]=e.type==="range"?Number(e.value):e.value;const l=document.getElementById("v_"+e.name);if(l)l.textContent=e.value});return o}
+let img=null;
+function sample(){const c=document.createElement("canvas");c.width=160;c.height=100;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,160,0);g.addColorStop(0,"#e63946");g.addColorStop(0.5,"#f1fa8c");g.addColorStop(1,"#1d3557");x.fillStyle=g;x.fillRect(0,0,160,100);x.fillStyle="#fff";x.fillRect(20,20,40,40);x.fillStyle="#111";x.beginPath();x.arc(110,55,28,0,7);x.fill();return c}
+function draw(){const s=$("src"),o=$("out");s.width=img.width;s.height=img.height;const sx=s.getContext("2d");sx.drawImage(img,0,0);const id=sx.getImageData(0,0,s.width,s.height);
+ const r=process(KIND,id.data,s.width,s.height,opts());o.width=r.w;o.height=r.h;o.getContext("2d").putImageData(new ImageData(r.data,r.w,r.h),0,0);$("st").textContent=r.w+" x "+r.h+" px"}
+window.__img={process,kind:KIND,opts,draw};
+$("f").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const i=new Image();i.onload=()=>{img=i;draw();URL.revokeObjectURL(u)};i.onerror=()=>{$("st").textContent="Could not read that image"};i.src=u});
+document.querySelectorAll(".opt").forEach(e=>e.addEventListener("input",()=>{if(img)draw()}));
+$("dl").addEventListener("click",()=>{$("out").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=KIND+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
+img=sample();draw()})();</script></body></html>
