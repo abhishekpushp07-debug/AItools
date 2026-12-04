@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Placeholder Image Generator | AItools</title>
+<meta name="description" content="Make a placeholder image of any size with your own colors and text.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/placeholder-image.html"><meta property="og:title" content="Placeholder Image Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/placeholder-image.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Placeholder Image Generator","description":"Make a placeholder image of any size with your own colors and text.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/placeholder-image.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Placeholder Image Generator</h1>
+<p class="mu">Make a placeholder image of any size with your own colors and text. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><label>Width <input class="f" name="w" value="600" type="text" autocomplete="off"></label><label>Height <input class="f" name="h" value="400" type="text" autocomplete="off"></label><label>Background <input class="f" name="bg" value="#cccccc" type="color" autocomplete="off"></label><label>Text color <input class="f" name="fg" value="#333333" type="color" autocomplete="off"></label><label>Text (blank = size, - = none) <input class="f" name="text" value="" type="text" autocomplete="off"></label><button id="dl">Download PNG</button><span id="st" class="mu" role="status" aria-live="polite"></span></div><canvas id="out" style="max-width:100%;height:auto;margin-top:12px"></canvas>
+<footer class="mu"><p>Related: <a href="image-border.html">Image Border</a> &middot; <a href="image-convert.html">Image Convert</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+function render(o){const w=Math.floor(Number(o.w)),h=Math.floor(Number(o.h));if(!(w>=1&&w<=4000&&h>=1&&h<=4000))throw new Error("Width and height must be 1 to 4000");
+ if(!/^#[0-9a-fA-F]{6}$/.test(o.bg)||!/^#[0-9a-fA-F]{6}$/.test(o.fg))throw new Error("Colors must look like #aabbcc");
+ const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle=o.bg;x.fillRect(0,0,w,h);
+ const t=o.text===""||o.text===undefined?w+" x "+h:String(o.text);
+ if(o.text!=="-"){x.fillStyle=o.fg;x.textAlign="center";x.textBaseline="middle";const fs=Math.max(8,Math.floor(Math.min(h*0.25,w/Math.max(4,t.length)*1.6)));x.font="bold "+fs+"px system-ui,sans-serif";x.fillText(t,w/2,h/2,w*0.9)}
+ return c}
+window.__ph={render};
+function run(){const o={};document.querySelectorAll(".f").forEach(e=>o[e.name]=e.value);try{const c=render(o);const out=$("out");out.width=c.width;out.height=c.height;out.getContext("2d").drawImage(c,0,0);$("st").textContent=c.width+" x "+c.height+" px"}catch(e){$("st").textContent="Error: "+e.message}}
+document.querySelectorAll(".f").forEach(e=>e.addEventListener("input",run));
+$("dl").addEventListener("click",()=>{$("out").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="placeholder-"+$("out").width+"x"+$("out").height+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
+run()})();</script></body></html>
