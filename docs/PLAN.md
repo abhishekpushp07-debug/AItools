@@ -112,3 +112,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: util4 increment: 7 tools (unix-timestamp, amount-in-words, semver-calculator, git-branch-name, conventional-commit, utm-builder, url-cleaner), index 382. number-base-converter dropped as duplicate of util/base-converter. Oracle 2670 checks x3 engines.
 - 2026-12-04: util5 increment: 5 tools (ipv6-calculator, unicode-inspector, whitespace-visualizer, sql-minifier, github-url-parser), index 387. Oracle 3297 checks x3 engines.
 - 2026-12-04: util6 increment: 5 CSV tools (csv-validator, csv-sort-filter, csv-split-column, csv-merge-columns, csv-missing-values), index 392. Oracle: python csv strict, 1644 checks x3 engines.
+- 2026-12-04: media4 increment: 3 video tools (video-inspector, video-frames 'Video Frames at Chosen Times', video-thumbnails), index 395. Oracle: ffprobe/ffmpeg on VP8 webm fixtures (tests/harness/vfx), 876 checks x3 engines.
