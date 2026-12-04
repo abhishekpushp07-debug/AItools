@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paragraph Counter | AItools</title>
+<meta name="description" content="Count paragraphs separated by blank lines.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/paragraph-counter.html"><meta property="og:title" content="Paragraph Counter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/paragraph-counter.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Paragraph Counter","description":"Count paragraphs separated by blank lines.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/paragraph-counter.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Paragraph Counter</h1>
+<p class="mu">Count paragraphs separated by blank lines. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Text<br><textarea class="f" name="text" rows="4" spellcheck="false">Para one.
+
+Para two
+still two.
+
+Para three.</textarea></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="paragraphs";const OUT=[["paragraphs", "Paragraphs"], ["words", "Words"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const WRE=/[\p{L}\p{N}]+(?:['\u2019][\p{L}\p{N}]+)*/gu;
+const words=t=>t.match(WRE)||[];
+const cpn=t=>Array.from(t).length;
+const sents=t=>t.split(/[.!?\u2026]+(?:\s+|$)/).filter(x=>x.trim()!=="");
+const paras=t=>t.split(/\n[ \t\r]*\n/).filter(x=>x.trim()!=="");
+const CALC={
+ words(v){const t=String(v.text),w=words(t);return{words:w.length,unique:new Set(w.map(x=>x.toLowerCase())).size,chars:cpn(t),nospace:Array.from(t).filter(c=>!/\s/.test(c)).length}},
+ chars(v){const t=String(v.text),a=Array.from(t);return{chars:a.length,nospace:a.filter(c=>!/\s/.test(c)).length,letters:a.filter(c=>/\p{L}/u.test(c)).length,digits:a.filter(c=>/\p{Nd}/u.test(c)).length,spaces:a.filter(c=>/\s/.test(c)).length,punct:a.filter(c=>/\p{P}/u.test(c)).length,bytes:new TextEncoder().encode(t).length}},
+ sentences(v){const t=String(v.text),s=sents(t),w=words(t).length;return{sentences:s.length,words:w,avg:s.length?w/s.length:null}},
+ paragraphs(v){const t=String(v.text);return{paragraphs:paras(t).length,words:words(t).length}},
+ lines(v){const t=String(v.text);if(t==="")return{lines:0,blank:0,nonblank:0,longest:0};const L=t.split("\n");const nb=L.filter(x=>x.trim()!=="").length;return{lines:L.length,nonblank:nb,blank:L.length-nb,longest:Math.max(...L.map(x=>cpn(x.replace(/\r$/,""))))}},
+ reading(v){const t=String(v.text),n=words(t).length;const rs=Math.floor(n/238*60+0.5),ss=Math.floor(n/150*60+0.5);const f=s=>s<60?s+" sec":Math.floor(s/60)+" min "+(s%60)+" sec";return{words:n,read:f(rs),readsec:rs,speak:f(ss),speaksec:ss}},
+ analyzer(v){const t=String(v.text),w=words(t);if(!w.length)return E("Enter some text");const m=new Map();for(const x of w){const k=x.toLowerCase();m.set(k,(m.get(k)||0)+1)}let top=null,tc=0;for(const [k,c] of m){if(c>tc){top=k;tc=c}}let lw=w[0];for(const x of w)if(cpn(x)>cpn(lw))lw=x;const s=sents(t);
+  return{words:w.length,unique:m.size,diversity:m.size/w.length,avgword:w.reduce((a,x)=>a+cpn(x),0)/w.length,longest:lw,top:top,topcount:tc,sentences:s.length,avgsent:s.length?w.length/s.length:null}}
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
