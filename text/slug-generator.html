@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slug Generator - URL-Friendly Text from Any Title | AItools</title>
+<meta name="description" content="Turn titles into clean URL slugs: removes accents, handles ligatures and full-width letters, choose the separator, case and maximum length. One slug per line. Runs locally.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/slug-generator.html"><meta property="og:title" content="Slug Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/slug-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Slug Generator","description":"Turn titles into URL slugs.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/slug-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Slug Generator</h1>
+<p class="mu">One title per line, one slug per line. Accents are removed (caf&eacute; becomes cafe), letters outside A to Z (for example Chinese or emoji) are dropped.</p>
+<textarea id="in" aria-label="Titles" spellcheck="false" placeholder="Hello, World! Caf&eacute; &amp; Cr&egrave;me">Hello, World! Caf&eacute; &amp; Cr&egrave;me</textarea>
+<div class="row"><label>Separator <select id="sep"><option value="-" selected>hyphen (-)</option><option value="_">underscore (_)</option><option value=".">dot (.)</option></select></label>
+<label><input type="checkbox" id="lc" checked> Lowercase</label>
+<label>Max length <input type="number" id="max" min="0" step="1" value="0" style="width:90px"> <span class="mu">(0 = no limit)</span></label></div>
+<div class="row"><button id="cp">Copy</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<textarea id="out" aria-label="Slugs" readonly spellcheck="false"></textarea>
+<footer class="mu"><p>Related: <a href="text-tools.html">Text Tools</a> &middot; <a href="../util/url-tools.html">URL Tools</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const MAP={"\u00df":"ss","\u00e6":"ae","\u00c6":"AE","\u0153":"oe","\u0152":"OE","\u00f8":"o","\u00d8":"O","\u0111":"d","\u0110":"D","\u0142":"l","\u0141":"L","\u00fe":"th","\u00de":"TH","\u00f0":"d","\u00d0":"D"};
+function slug(s,sep,lower,max){
+  s=s.normalize("NFKD").replace(/\p{Mn}/gu,"").replace(/[\u00df\u00e6\u00c6\u0153\u0152\u00f8\u00d8\u0111\u0110\u0142\u0141\u00fe\u00de\u00f0\u00d0]/g,c=>MAP[c]);
+  if(lower)s=s.toLowerCase();
+  s=s.replace(/[^A-Za-z0-9]+/g,sep);
+  const esc=sep.replace(/[.]/g,"\\.");
+  s=s.replace(new RegExp("^("+esc+")+|("+esc+")+$","g"),"");
+  if(max>0&&s.length>max){s=s.slice(0,max).replace(new RegExp("("+esc+")+$"),"")}
+  return s}
+window.__slug={slug};
+function run(){const max=parseInt($("max").value,10)||0;
+  $("out").value=$("in").value.split(/\r?\n/).map(l=>slug(l,$("sep").value,$("lc").checked,max)).join("\n")}
+["in","max"].forEach(i=>$(i).addEventListener("input",run));["sep","lc"].forEach(i=>$(i).addEventListener("change",run));
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Copied."}catch(e){$("out").select();$("st").textContent="Press Ctrl+C to copy."}});
+run();
+})();
+</script></body></html>
