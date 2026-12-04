@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>snake_case Converter | AItools</title>
+<meta name="description" content="Convert text or identifiers to snake_case.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/snake-case.html"><meta property="og:title" content="snake_case Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/snake-case.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"snake_case Converter","description":"Convert text or identifiers to snake_case.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/snake-case.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>snake_case Converter</h1>
+<p class="mu">Convert text or identifiers to snake_case. Runs in your browser; nothing is uploaded.</p>
+<textarea id="in" aria-label="Input text" spellcheck="false" placeholder="Type or paste text">Hello World, this is my Sample_text-for XMLHttpRequest2</textarea>
+<div class="row"><button id="cp">Copy result</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<textarea id="out" aria-label="Result" readonly spellcheck="false"></textarea>
+<footer class="mu"><p>Related: <a href="text-tools.html">Text Tools</a> &middot; <a href="slug-generator.html">Slug Generator</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const MODE="snake";
+const $=id=>document.getElementById(id);
+function words(line){const out=[];let cur="",prev="";const cls=c=>/\p{Lu}/u.test(c)?"U":/\p{Nd}/u.test(c)?"D":/\p{L}|\p{M}/u.test(c)?"L":"S";
+  const cs=[...line];
+  for(let i=0;i<cs.length;i++){const c=cs[i],k=cls(c);
+    if(k==="S"){if(cur){out.push(cur);cur=""}prev="S";continue}
+    if(cur){const p=prev,n=i+1<cs.length?cls(cs[i+1]):"S";
+      if(k==="U"&&p==="L")  {out.push(cur);cur=""}
+      else if(k==="U"&&p==="U"&&n==="L"){out.push(cur);cur=""}}
+    cur+=c;prev=k}
+  if(cur)out.push(cur);return out}
+const cap=w=>{const a=[...w];return a[0].toUpperCase()+a.slice(1).join("").toLowerCase()};
+function ident(line,m){const w=words(line);
+  switch(m){case"camel":return w.map((x,i)=>i?cap(x):x.toLowerCase()).join("");
+   case"pascal":return w.map(cap).join("");case"snake":return w.map(x=>x.toLowerCase()).join("_");
+   case"kebab":return w.map(x=>x.toLowerCase()).join("-");case"constant":return w.map(x=>x.toUpperCase()).join("_");
+   case"dot":return w.map(x=>x.toLowerCase()).join(".");case"path":return w.map(x=>x.toLowerCase()).join("/")}}
+function title(s){return s.toLowerCase().replace(/(^|[^\p{L}\p{N}'\u2019])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())}
+function sentence(s){s=s.toLowerCase();let out="",up=true;for(const c of s){if(up&&/\p{L}/u.test(c)){out+=c.toUpperCase();up=false}else{out+=c;if(/[.!?]/.test(c))up=true;else if(/\p{L}|\p{N}/u.test(c))up=false}}
+  return out}
+function convert(text,m){
+  if(m==="lower")return text.toLowerCase();if(m==="upper")return text.toUpperCase();
+  if(m==="title")return text.split("\n").map(title).join("\n");if(m==="sentence")return sentence(text);
+  return text.split("\n").map(l=>ident(l,m)).join("\n")}
+window.__case={convert,words,mode:MODE};
+function run(){$("out").value=convert($("in").value,MODE)}
+$("in").addEventListener("input",run);
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Copied."}catch(e){$("out").select();$("st").textContent="Press Ctrl+C to copy."}});
+run();
+})();
+</script></body></html>
