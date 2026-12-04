@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Date Calculator - Days Between Dates, Add or Subtract Time | AItools</title>
+<meta name="description" content="Find the difference between two dates in years, months and days, total days and weekdays, or add and subtract days, weeks, months and years from a date. Runs locally.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/date-calculator.html"><meta property="og:title" content="Date Calculator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/date-calculator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Date Calculator","description":"Date difference and date arithmetic.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/date-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Date Calculator</h1>
+<p class="mu">Difference between two dates, or add and subtract time from a date. Dates are calendar dates, no time zones.</p>
+<div class="card"><b>Difference</b>
+<div class="row"><label>From <input type="date" id="d1" value="2024-01-31"></label><label>To <input type="date" id="d2" value="2024-03-01"></label></div>
+<div id="diff" role="status" aria-live="polite"></div></div>
+<div class="card"><b>Add or subtract</b>
+<div class="row"><label>Date <input type="date" id="d3" value="2024-01-31"></label>
+<label><select id="op"><option value="1">Add</option><option value="-1">Subtract</option></select></label>
+<label><input type="number" id="n" value="1" min="0" step="1" style="width:90px"></label>
+<label><select id="u"><option value="d">days</option><option value="w">weeks</option><option value="m" selected>months</option><option value="y">years</option></select></label></div>
+<div id="add" role="status" aria-live="polite"></div></div>
+<footer class="mu"><p>Months use the last valid day when the target month is shorter (31 Jan + 1 month = 29 Feb in a leap year). Related: <a href="timestamp-converter.html">Timestamp Converter</a> &middot; <a href="unit-converter.html">Unit Converter</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const DAY=86400000;
+function parse(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];const t=Date.UTC(y,mo-1,d);const x=new Date(t);if(y<100)x.setUTCFullYear(y);
+  const tt=x.getTime();const c=new Date(tt);return(c.getUTCFullYear()===y&&c.getUTCMonth()===mo-1&&c.getUTCDate()===d)?[y,mo,d]:null}
+function utc(y,m,d){const x=new Date(0);x.setUTCFullYear(y,m-1,d);x.setUTCHours(0,0,0,0);return x.getTime()}
+function dim(y,m){return new Date(utc(y,m+1,0)).getUTCDate()}
+function iso(t){const x=new Date(t);return String(x.getUTCFullYear()).padStart(4,"0")+"-"+String(x.getUTCMonth()+1).padStart(2,"0")+"-"+String(x.getUTCDate()).padStart(2,"0")}
+const WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function addMonths(a,k){const tot=a[0]*12+(a[1]-1)+k;const y=Math.floor(tot/12),m=tot-y*12+1;return [y,m,Math.min(a[2],dim(y,m))]}
+function addDays(a,k){return utc(a[0],a[1],a[2]+k)}
+function weekdaysBetween(t1,t2){let c=0;const days=Math.round((t2-t1)/DAY);for(let i=0;i<days;i++){const w=new Date(t1+i*DAY).getUTCDay();if(w!==0&&w!==6)c++}return c}
+function diff(A,B){let t1=utc(...A),t2=utc(...B),sign=1;if(t2<t1){[A,B]=[B,A];[t1,t2]=[t2,t1];sign=-1}
+  const days=Math.round((t2-t1)/DAY);
+  let months=(B[0]-A[0])*12+(B[1]-A[1]);let cur=addMonths(A,months);if(utc(...cur)>t2){months--;cur=addMonths(A,months)}
+  const rem=Math.round((t2-utc(...cur))/DAY);
+  return {sign,days,years:Math.floor(months/12),months:months%12,rem,totalMonths:months,weeks:Math.floor(days/7),wdays:days%7,weekdays:weekdaysBetween(t1,t2)}}
+function addTo(a,sign,n,u){if(u==="d")return utc(...a.slice(0,2),a[2]+sign*n);if(u==="w")return utc(a[0],a[1],a[2]+sign*7*n);
+  const r=addMonths(a,sign*n*(u==="y"?12:1));return utc(...r)}
+window.__dc={parse,diff,addTo,iso,weekdaysBetween};
+function run(){
+  const A=parse($("d1").value),B=parse($("d2").value);
+  if(!A||!B)$("diff").textContent="Enter two valid dates.";else{const r=diff(A,B);
+    const pl=(n,w)=>n+" "+w+(n===1?"":"s");
+    $("diff").textContent=(r.sign<0?"To is before From. ":"")+pl(r.years,"year")+", "+pl(r.months,"month")+", "+pl(r.rem,"day")+" | "+pl(r.days,"day")+" total ("+pl(r.weeks,"week")+", "+pl(r.wdays,"day")+") | "+pl(r.weekdays,"weekday")+" (Mon-Fri, From included, To excluded)"}
+  const C=parse($("d3").value),n=parseInt($("n").value,10);
+  if(!C||!(n>=0))$("add").textContent="Enter a valid date and a whole number.";else{const t=addTo(C,+$("op").value,n,$("u").value);const w=new Date(t).getUTCDay();$("add").textContent=iso(t)+" ("+WD[w]+")"}}
+["d1","d2","d3","n"].forEach(i=>$(i).addEventListener("input",run));["op","u"].forEach(i=>$(i).addEventListener("change",run));run();
+})();
+</script></body></html>

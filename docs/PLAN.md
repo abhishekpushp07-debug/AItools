@@ -85,3 +85,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: media/audio-trim-wav (browser-native audio trim and 16-bit WAV, exact PCM16 WAV reader; no ffmpeg.wasm); new Media category; 600 oracle checks vs ffmpeg/ffprobe.
 - 2026-12-04: util/unit-converter (8 categories, exact factors; 5907 checks vs Fraction oracle).
 - 2026-12-04: dev/jwt-decoder (decode, expiry times, HS256/384/512 verify via WebCrypto; 2298 checks vs Python hmac oracle).
+- 2026-12-04: util/date-calculator (difference in y/m/d, days, weekdays; add/subtract with month-end clamp; 16131 checks vs Python datetime oracle).
