@@ -117,3 +117,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: rnd increment: 5 random tools (random-number, random-string-generator, random-picker, dice-roller, random-color-generator), index 406. Optional seed (mulberry32 + FNV-1a) gives exact oracle match; unseeded uses crypto with property/chi-square tests.
 - media5: 5 synthesis tools (tone, binaural, dtmf, sweep, metronome); index 411
 - sec6: hash-generator, jwt-generator, jwt-inspect, totp-generator; index 415
+- dev7: ascii-table, markdown-toc, markdown-link-extractor, cron-helper; index 419
