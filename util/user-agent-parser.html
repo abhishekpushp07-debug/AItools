@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>User Agent Parser | AItools</title>
+<meta name="description" content="Read the browser, version, system and device type from a user agent string.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/user-agent-parser.html"><meta property="og:title" content="User Agent Parser | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/user-agent-parser.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"User Agent Parser","description":"Read the browser, version, system and device type from a user agent string.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/user-agent-parser.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>User Agent Parser</h1>
+<p class="mu">Read the browser, version, system and device type from a user agent string. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>User agent<br><textarea class="f" name="text" rows="4" spellcheck="false">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36</textarea></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res" style="white-space:pre-wrap"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="ua";const OUT=[["browser", "Browser"], ["version", "Version"], ["os", "System"], ["device", "Device"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const wrap=fn=>v=>{try{return fn(v)}catch(e){return E(e.message)}};
+function ua(v){const s=String(v.text).trim();if(s==="")throw new Error("Paste a user agent string");if(s.length>1000)throw new Error("Too long");let m,b="Unknown",bv="";
+ if(m=/Edg(?:e|A|iOS)?\/([\d.]+)/.exec(s)){b="Edge";bv=m[1]}else if(m=/OPR\/([\d.]+)/.exec(s)){b="Opera";bv=m[1]}else if(m=/(?:Firefox|FxiOS)\/([\d.]+)/.exec(s)){b="Firefox";bv=m[1]}
+ else if(m=/(?:Chrome|CriOS)\/([\d.]+)/.exec(s)){b="Chrome";bv=m[1]}else if((m=/Version\/([\d.]+)/.exec(s))&&/Safari\//.test(s)){b="Safari";bv=m[1]}
+ let os="Unknown";
+ if(m=/Windows NT ([\d.]+)/.exec(s))os="Windows NT "+m[1];else if(m=/(?:iPhone|CPU) OS (\d+(?:_\d+)*)/.exec(s))os="iOS "+m[1].replace(/_/g,".");else if(m=/Android ([\d.]+)/.exec(s))os="Android "+m[1];
+ else if(m=/Mac OS X (\d+(?:[_.]\d+)*)/.exec(s))os="macOS "+m[1].replace(/_/g,".");else if(/CrOS/.test(s))os="ChromeOS";else if(/Linux/.test(s))os="Linux";
+ let d="Desktop";if(/iPad/.test(s)||(/Android/.test(s)&&!/Mobile/.test(s)))d="Tablet";else if(/Mobi|iPhone/.test(s))d="Mobile";
+ return{browser:b,version:bv===""?"n/a":bv,os:os,device:d}}
+const CALC={ua:wrap(ua)};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
