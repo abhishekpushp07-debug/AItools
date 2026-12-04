@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIME Type Lookup | AItools</title>
+<meta name="description" content="Find the MIME type for a file extension or file name.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/mime-lookup.html"><meta property="og:title" content="MIME Type Lookup | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/mime-lookup.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MIME Type Lookup","description":"Find the MIME type for a file extension or file name.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/mime-lookup.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>MIME Type Lookup</h1>
+<p class="mu">Find the MIME type for a file extension or file name. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>File name or extension <input class="f" name="q" value="photo.png" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="mime";const OUT=[["ext", "Extension"], ["mime", "MIME type"], ["family", "Family"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const MT={"html": "text/html", "htm": "text/html", "css": "text/css", "js": "text/javascript", "json": "application/json", "xml": "application/xml", "txt": "text/plain", "csv": "text/csv", "md": "text/markdown", "pdf": "application/pdf", "zip": "application/zip", "gz": "application/gzip", "tar": "application/x-tar", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "svg": "image/svg+xml", "ico": "image/vnd.microsoft.icon", "bmp": "image/bmp", "tiff": "image/tiff", "avif": "image/avif", "mp3": "audio/mpeg", "wav": "audio/x-wav", "ogg": "audio/ogg", "flac": "audio/flac", "mp4": "video/mp4", "webm": "video/webm", "mov": "video/quicktime", "avi": "video/x-msvideo", "mkv": "video/x-matroska", "woff": "font/woff", "woff2": "font/woff2", "ttf": "font/ttf", "otf": "font/otf", "doc": "application/msword", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "xls": "application/vnd.ms-excel", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "ppt": "application/vnd.ms-powerpoint", "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation", "rtf": "application/rtf", "wasm": "application/wasm", "sql": "application/sql", "sh": "text/x-sh", "py": "text/x-python", "java": "text/x-java", "c": "text/x-csrc", "cpp": "text/x-c++src", "mjs": "text/javascript", "epub": "application/epub+zip", "webp": "image/webp", "yaml": "application/yaml", "yml": "application/yaml"};
+const num=x=>typeof x==="number"&&isFinite(x);
+const CALC={
+ vp(v){const W=v.w,H=v.h,x=v.value;if(![W,H,x].every(num))return E("Enter numbers");if(W<=0||H<=0)return E("Viewport must be positive");
+  const mn=Math.min(W,H),mx=Math.max(W,H);const base={px:1,vw:W/100,vh:H/100,vmin:mn/100,vmax:mx/100}[v.unit];if(base===undefined)return E("Choose a unit");
+  const px=x*base;return{px:px,vw:px/(W/100),vh:px/(H/100),vmin:px/(mn/100),vmax:px/(mx/100)}},
+ grid(v){const W=v.w,c=v.cols,g=v.gutter,m=v.margin;if(![W,c,g,m].every(num))return E("Enter numbers");if(!Number.isInteger(c)||c<1||c>64)return E("Columns must be a whole number from 1 to 64");
+  if(W<=0||g<0||m<0)return E("Width must be positive; gutter and margin cannot be negative");const col=(W-2*m-(c-1)*g)/c;if(col<=0)return E("Gutters and margins leave no room for columns");
+  const sp=n=>n*col+(n-1)*g;return{col:col,gutters:(c-1)*g,span2:c>=2?sp(2):null,span3:c>=3?sp(3):null,span4:c>=4?sp(4):null,pct:col/W*100}},
+ mime(v){let t=String(v.q).trim().toLowerCase();if(!t)return E("Enter a file name or extension");const i=t.lastIndexOf(".");const e=i>=0?t.slice(i+1):t;if(!e||/[^a-z0-9]/.test(e))return E("No usable extension");
+  const m=MT[e];if(!m)return E("Unknown extension: "+e);return{ext:e,mime:m,family:m.split("/")[0]}}
+};
+function compute(kind,v){if(kind!=="mime"){v=Object.assign({},v);for(const k of Object.keys(v)){if(k!=="unit"){const s=String(v[k]).trim();v[k]=s===""?NaN:Number(s)}}}return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
