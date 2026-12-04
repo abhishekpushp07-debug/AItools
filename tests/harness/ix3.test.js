@@ -6,13 +6,13 @@ const S={hi:/[\u0900-\u097F]/,ar:/[\u0600-\u06FF]/};
  const f0=f,c0=c;const b=await L();const ctx=await b.newContext({...o,locale:'en-US'});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto(BASE);await pg.waitForFunction('window.__i18n');
  ck('default en',await pg.evaluate(()=>document.documentElement.lang),'en');
- ck('en count',await pg.textContent('#count'),'291 of 291 tools');
+ ck('en count',await pg.textContent('#count'),'299 of 299 tools');
  for(const l of ['hi','es','fr','de','pt','ar']){
   await pg.selectOption('#langsel',l);
   ck(l+' html lang',await pg.evaluate(()=>document.documentElement.lang),l);
   ck(l+' dir',await pg.evaluate(()=>document.documentElement.dir),l==='ar'?'rtl':'ltr');
   ck(l+' stored',await pg.evaluate(()=>JSON.parse(localStorage.getItem('aitools.lang'))),l);
-  ck(l+' count',await pg.textContent('#count'),I.ui[l].count.replace('{n}','291').replace('{m}','291'));
+  ck(l+' count',await pg.textContent('#count'),I.ui[l].count.replace('{n}','299').replace('{m}','299'));
   ck(l+' placeholder',await pg.getAttribute('#q','placeholder'),I.ui[l].ph);
   ck(l+' sub',await pg.textContent('header p.s'),I.ui[l].sub);
   ck(l+' theme btn',await pg.textContent('#themebtn'),I.ui[l].light);
@@ -45,8 +45,8 @@ const S={hi:/[\u0900-\u097F]/,ar:/[\u0600-\u06FF]/};
  }
  // persistence
  await pg.selectOption('#langsel','de');await pg.reload();await pg.waitForFunction('window.__i18n');ck('persist de',await pg.evaluate(()=>window.__i18n.lang()),'de');
- ck('persisted count',await pg.textContent('#count'),'156 von 156 Tools'.length?I.ui.de.count.replace('{n}','291').replace('{m}','291'):'');
- await pg.selectOption('#langsel','en');ck('back en',await pg.textContent('#count'),'291 of 291 tools');ck('back en names',await pg.evaluate(()=>[...document.querySelectorAll('#grid .card b')].map(x=>x.textContent)),D.tools.map(t=>t.name));
+ ck('persisted count',await pg.textContent('#count'),'156 von 156 Tools'.length?I.ui.de.count.replace('{n}','299').replace('{m}','299'):'');
+ await pg.selectOption('#langsel','en');ck('back en',await pg.textContent('#count'),'299 of 299 tools');ck('back en names',await pg.evaluate(()=>[...document.querySelectorAll('#grid .card b')].map(x=>x.textContent)),D.tools.map(t=>t.name));
  ck(name+' no page errors',errs,[]);
  // browser locale default
  const c2=await b.newContext({...o,locale:'fr-FR'});const p2=await c2.newPage();await p2.goto(BASE);await p2.waitForFunction('window.__i18n');ck('fr locale default',await p2.evaluate(()=>document.documentElement.lang),'fr');

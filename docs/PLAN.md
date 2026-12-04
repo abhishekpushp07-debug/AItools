@@ -100,3 +100,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: 15 data tools (JSON/CSV) and 14 calculators (statistics, business), index at 278 tools.
 - 2026-12-04: 6 design calculators and 3 social text tools (design/, social/), index at 287 tools.
 - 2026-12-04: 4 security generators (random hex, random base64, PIN, passphrase), index at 291 tools.
+- 2026-12-04: 8 CSS generators with live preview (design/), index at 299 tools.

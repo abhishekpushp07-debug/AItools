@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Button Generator | AItools</title>
+<meta name="description" content="Style a button and copy the CSS.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/design/css-button-generator.html"><meta property="og:title" content="CSS Button Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/design/css-button-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CSS Button Generator","description":"Style a button and copy the CSS.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/design/css-button-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>CSS Button Generator</h1>
+<p class="mu">Style a button and copy the CSS. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Background <input class="f" name="bg" value="#3366ff" inputmode="decimal" autocomplete="off"></label><label>Text color <input class="f" name="fg" value="#ffffff" inputmode="decimal" autocomplete="off"></label><label>Radius (px) <input class="f" name="radius" value="8" inputmode="decimal" autocomplete="off"></label><label>Padding vertical (px) <input class="f" name="py" value="12" inputmode="decimal" autocomplete="off"></label><label>Padding horizontal (px) <input class="f" name="px" value="24" inputmode="decimal" autocomplete="off"></label><label>Font size (px) <input class="f" name="size" value="16" inputmode="decimal" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<div id="pv" aria-label="Preview" style="margin:12px 0;padding:32px;border-radius:8px;background:linear-gradient(135deg,#7f7fd5,#86a8e7,#91eae4);text-align:center"><div id="pvb" style="display:inline-block;padding:24px 32px;background:#e8e8ee;color:#222">Preview</div></div>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="button";const OUT=[["css", "CSS"]];const $=id=>document.getElementById(id);
+
+const num=s=>{s=String(s).trim();if(s==="")return NaN;const n=Number(s);return Number.isFinite(n)?n:NaN};
+const E=m=>({error:m});
+const r4=x=>String(+x.toFixed(4));
+const hex=s=>{s=String(s).trim().toLowerCase();if(/^#[0-9a-f]{3}$/.test(s))s="#"+s[1]+s[1]+s[2]+s[2]+s[3]+s[3];return /^#[0-9a-f]{6}$/.test(s)?s:null};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=a=>"#"+a.map(x=>x.toString(16).padStart(2,"0")).join("");
+const rgba=(h,p)=>{const c=rgb(h);return "rgba("+c[0]+", "+c[1]+", "+c[2]+", "+r4(p/100)+")"};
+const px=x=>r4(x)+"px";
+const BAD=E("Check the numbers and use colors like #3366ff");
+const CALC={
+ boxshadow(v){const x=num(v.x),y=num(v.y),b=num(v.blur),s=num(v.spread),c=hex(v.color),o=num(v.opacity);if([x,y,b,s,o].some(isNaN)||b<0||o<0||o>100||!c)return BAD;
+  return{css:"box-shadow: "+(v.inset==="yes"?"inset ":"")+px(x)+" "+px(y)+" "+px(b)+" "+px(s)+" "+rgba(c,o)+";"}},
+ textshadow(v){const x=num(v.x),y=num(v.y),b=num(v.blur),c=hex(v.color),o=num(v.opacity);if([x,y,b,o].some(isNaN)||b<0||o<0||o>100||!c)return BAD;
+  return{css:"text-shadow: "+px(x)+" "+px(y)+" "+px(b)+" "+rgba(c,o)+";"}},
+ radius(v){const a=[v.tl,v.tr,v.br,v.bl].map(num);if(a.some(x=>isNaN(x)||x<0))return E("Enter four radii of 0 or more");const [tl,tr,br,bl]=a;let l;
+  if(tl===tr&&tr===br&&br===bl)l=[tl];else if(tl===br&&tr===bl)l=[tl,tr];else if(tr===bl)l=[tl,tr,br];else l=[tl,tr,br,bl];
+  return{css:"border-radius: "+l.map(px).join(" ")+";"}},
+ gradient(v){const a=num(v.angle),p=num(v.s1),q=num(v.s2),c1=hex(v.c1),c2=hex(v.c2);if([a,p,q].some(isNaN)||!c1||!c2||p<0||q>100||p>q)return E("Use two colors, stops from 0 to 100 (first not above second) and an angle");
+  const st=" "+c1+" "+r4(p)+"%, "+c2+" "+r4(q)+"%";return{css:"background: "+(v.type==="radial"?"radial-gradient(circle,"+st+")":"linear-gradient("+r4(a)+"deg,"+st+")")+";"}},
+ glass(v){const b=num(v.blur),o=num(v.opacity),bo=num(v.border),r=num(v.radius),c=hex(v.color);if([b,o,bo,r].some(isNaN)||b<0||r<0||o<0||o>100||bo<0||bo>100||!c)return BAD;
+  return{css:"background: "+rgba(c,o)+";\nbackdrop-filter: blur("+px(b)+");\n-webkit-backdrop-filter: blur("+px(b)+");\nborder: 1px solid "+rgba(c,bo)+";\nborder-radius: "+px(r)+";"}},
+ neu(v){const c=hex(v.bg),d=num(v.dist),b=num(v.blur),k=num(v.int),r=num(v.radius);if(!c||[d,b,k,r].some(isNaN)||d<0||b<0||r<0||k<0||k>100)return BAD;
+  const f=k/100,rg=rgb(c),lt=toHex(rg.map(x=>Math.min(255,Math.floor(x+(255-x)*f+0.5)))),dk=toHex(rg.map(x=>Math.max(0,Math.floor(x*(1-f)+0.5))));
+  return{light:lt,dark:dk,css:"background: "+c+";\nborder-radius: "+px(r)+";\nbox-shadow: "+px(d)+" "+px(d)+" "+px(b)+" "+dk+", "+px(-d)+" "+px(-d)+" "+px(b)+" "+lt+";"}},
+ brutal(v){const c=hex(v.bg),bc=hex(v.bcolor),w=num(v.width),o=num(v.offset),r=num(v.radius);if(!c||!bc||[w,o,r].some(isNaN)||w<0||r<0)return BAD;
+  return{css:"background: "+c+";\nborder: "+px(w)+" solid "+bc+";\nborder-radius: "+px(r)+";\nbox-shadow: "+px(o)+" "+px(o)+" 0 "+bc+";"}},
+ button(v){const c=hex(v.bg),t=hex(v.fg),r=num(v.radius),py=num(v.py),pxx=num(v.px),fs=num(v.size);if(!c||!t||[r,py,pxx,fs].some(isNaN)||r<0||py<0||pxx<0||!(fs>0))return BAD;
+  return{css:"background: "+c+";\ncolor: "+t+";\nborder: none;\nborder-radius: "+px(r)+";\npadding: "+px(py)+" "+px(pxx)+";\nfont-size: "+px(fs)+";\ncursor: pointer;"}}
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script>
+<script>(function(){var b=document.getElementById("pvb");function pv(){var r=window.__calc.compute(window.__calc.kind,(function(){var v={};document.querySelectorAll(".f").forEach(function(e){v[e.name]=e.value});return v})());b.removeAttribute("style");b.style.display="inline-block";b.style.padding="24px 32px";b.style.background="#e8e8ee";b.style.color="#222";if(!r||r.error)return;r.css.split("\n").forEach(function(l){var m=/^([a-z-]+):\s*(.*);$/.exec(l);if(m)b.style.setProperty(m[1],m[2])})}
+document.addEventListener("input",function(){setTimeout(pv,0)});document.addEventListener("change",function(){setTimeout(pv,0)});pv()})();</script></body></html>
