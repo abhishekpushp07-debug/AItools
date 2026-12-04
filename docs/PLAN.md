@@ -125,3 +125,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev10: regex-library, regex-match-extractor, regex-splitter, wifi-qr, vcard-qr; index 435
 - util/: 3 barcode tools (ean-barcode, upc-barcode, barcode-generator with EAN-13/UPC-A/Code 39 + SVG preview). Index 438. Oracle: python-barcode patterns, bars decoded by zxing-cpp (450/450). 4683 checks x3 engines.
 - util/: viewport-calculator, grid-calculator, mime-lookup. Index 441. Oracle: exact Fractions for units/grid; mime table from Python mimetypes (plus webp/yaml). 5499 checks x3 engines.
+- data/: mock-csv, mock-json, mock-data-generator (seeded mulberry32, 11 field types, CSV/JSON/NDJSON). Index 444. Oracle: independent Python mulberry32 + generators, exact output compare. 1059 checks x3 engines.

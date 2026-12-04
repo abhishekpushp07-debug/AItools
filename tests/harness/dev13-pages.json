@@ -1,0 +1,1 @@
+[["ca", "data/mock-csv", "mockcsv", ["seed", "rows", "fields"]], ["ca", "data/mock-json", "mockjson", ["seed", "rows", "fields"]], ["ca", "data/mock-data-generator", "mockdata", ["seed", "rows", "fields", "format"]]]
