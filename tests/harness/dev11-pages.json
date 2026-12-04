@@ -1,0 +1,1 @@
+[["ca", "util/ean-barcode", "eanbc", ["code"]], ["ca", "util/upc-barcode", "upcbc", ["code"]], ["ca", "util/barcode-generator", "barcode", ["type", "code"]]]
