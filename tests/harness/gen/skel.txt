@@ -1,0 +1,14 @@
+JS=r'''(function(){"use strict";const KIND=%KIND%;const OUT=%OUT%;const $=id=>document.getElementById(id);
+%LIB%
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();'''
+def inp(n,l,d,typ='text',opts=None):
+    if typ=='select':
+        return '<label>%s <select class="f" name="%s">%s</select></label>'%(l,n,''.join('<option value="%s"%s>%s</option>'%(v,' selected' if v==d else '',t) for v,t in opts))
+    if typ=='area':return '<label>%s<br><textarea class="f" name="%s" rows="4" spellcheck="false">%s</textarea></label>'%(l,n,html.escape(d))
+    return '<label>%s <input class="f" name="%s" value="%s" inputmode="decimal" autocomplete="off"></label>'%(l,n,html.escape(d))

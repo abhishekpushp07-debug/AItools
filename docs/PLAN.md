@@ -94,3 +94,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: 13 line/extract tools (text/), index at 164 tools.
 - 2026-12-04: 16 encoder/converter tools (dev/), index at 180 tools.
 - 2026-12-04: 24 unit and calculator tools (util/), index at 204 tools.
+- 2026-12-04: 17 developer and date tools, index at 221 tools.

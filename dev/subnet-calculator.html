@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IPv4 Subnet Calculator | AItools</title>
+<meta name="description" content="Network, broadcast, mask, wildcard and host range for an IPv4 CIDR block.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/subnet-calculator.html"><meta property="og:title" content="IPv4 Subnet Calculator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/subnet-calculator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"IPv4 Subnet Calculator","description":"Network, broadcast, mask, wildcard and host range for an IPv4 CIDR block.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/subnet-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>IPv4 Subnet Calculator</h1>
+<p class="mu">Network, broadcast, mask, wildcard and host range for an IPv4 CIDR block. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Address/prefix <input class="f" name="cidr" value="192.168.10.77/26" inputmode="decimal" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res" style="white-space:pre-wrap"></dl>
+<footer class="mu"><p>Related: <a href="../util/unit-converter.html">Unit Converter</a> &middot; <a href="../util/date-calculator.html">Date Calculator</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="subnet";const OUT=[["network", "Network"], ["broadcast", "Broadcast"], ["mask", "Subnet mask"], ["wildcard", "Wildcard"], ["first", "First host"], ["last", "Last host"], ["hosts", "Usable hosts"]];const $=id=>document.getElementById(id);
+
+const num=s=>{s=String(s).trim();if(s==="")return NaN;const n=Number(s);return Number.isFinite(n)?n:NaN};
+const E=m=>({error:m});
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function pd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];if(y<1900||y>2100)return null;const t=Date.UTC(y,mo-1,d);const x=new Date(t);if(x.getUTCFullYear()!==y||x.getUTCMonth()!==mo-1||x.getUTCDate()!==d)return null;return t}
+const iso=t=>{const x=new Date(t);return String(x.getUTCFullYear()).padStart(4,"0")+"-"+String(x.getUTCMonth()+1).padStart(2,"0")+"-"+String(x.getUTCDate()).padStart(2,"0")};
+const DAY=864e5;
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+function addMonths(t,n){const x=new Date(t);let y=x.getUTCFullYear(),m=x.getUTCMonth()+n;y+=Math.floor(m/12);m=((m%12)+12)%12;const d=Math.min(x.getUTCDate(),dim(y,m+1));return Date.UTC(y,m,d)}
+function ymd(a,b){const x=new Date(a),y=new Date(b);let m=(y.getUTCFullYear()-x.getUTCFullYear())*12+(y.getUTCMonth()-x.getUTCMonth());if(addMonths(a,m)>b)m--;const d=Math.round((b-addMonths(a,m))/DAY);return{years:Math.floor(m/12),months:m%12,days:d}}
+function ip4(s){const m=/^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$/.exec(String(s).trim());if(!m)return null;const p=m.slice(1).map(Number);if(p.some(x=>x>255))return null;return((p[0]*256+p[1])*256+p[2])*256+p[3]}
+const str4=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
+const tr=x=>{const s=x.toFixed(4).replace(/\.?0+$/,"");return s==="-0"?"0":s};
+const SYM="rwxrwxrwx";
+function sym(o){const sp=o>>9&7;let r="";for(let i=0;i<3;i++){const d=o>>(6-3*i)&7;r+=(d&4?"r":"-")+(d&2?"w":"-");const x=!!(d&1),sb=!!(sp&(4>>i));r+=i<2?(sb?(x?"s":"S"):(x?"x":"-")):(sb?(x?"t":"T"):(x?"x":"-"))}return r}
+const SEMV=/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
+const TRK=new Set(["fbclid","gclid","msclkid","mc_eid","igshid","yclid","dclid"]);
+const lines=s=>String(s).split(/\r?\n/);
+const CALC={
+ chmod(v){const s=String(v.value).trim();let o;if(/^[0-7]{3,4}$/.test(s))o=parseInt(s,8);else{const t=s.length===10&&/^[-dl]/.test(s)?s.slice(1):s;if(!/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/.test(t))return E("Use octal like 755 or symbolic like rwxr-xr-x");o=0;for(let i=0;i<3;i++){const a=t[3*i],b=t[3*i+1],c=t[3*i+2];let d=(a==="r"?4:0)+(b==="w"?2:0);if(c==="x"||c==="s"||c==="t")d+=1;o|=d<<(6-3*i);if(c==="s"||c==="S"||c==="t"||c==="T")o|=(4>>i)<<9}}
+  const octal=o>0o777?o.toString(8).padStart(4,"0"):o.toString(8).padStart(3,"0");return{octal,symbolic:sym(o),command:"chmod "+octal+" file"}},
+ pxrem(v){const x=num(v.value),b=num(v.base);if(isNaN(x)||!(b>0))return E("Enter a value and a base size above 0");return{result:v.dir==="r2p"?x*b:x/b}},
+ semver(v){const m=SEMV.exec(String(v.v).trim());if(!m)return E("Not a valid semantic version (e.g. 1.2.3-beta.1+build.5)");return{major:m[1],minor:m[2],patch:m[3],pre:m[4]||"",build:m[5]||""}},
+ reesc(v){return{result:String(v.s).replace(/[.*+?^${}()|[\]\\\/-]/g,"\\$&")}},
+ sqlin(v){const a=lines(v.list).map(x=>x.trim()).filter(Boolean);if(!a.length)return E("Enter at least one value");return{result:"IN ("+a.map(x=>/^-?\d+(\.\d+)?$/.test(x)?x:"'"+x.replace(/'/g,"''")+"'").join(", ")+")",count:a.length}},
+ qsparse(v){let s=String(v.qs).trim();const h=s.indexOf("#");if(h>=0)s=s.slice(0,h);const q=s.indexOf("?");if(q>=0)s=s.slice(q+1);const dec=x=>{x=x.replace(/\+/g," ");try{return decodeURIComponent(x)}catch(e){return x}};
+  const p=s.split("&").filter(Boolean).map(x=>{const i=x.indexOf("=");return i<0?[dec(x),""]:[dec(x.slice(0,i)),dec(x.slice(i+1))]});if(!p.length)return E("No parameters found");return{result:p.map(a=>a[0]+" = "+a[1]).join("\n"),count:p.length}},
+ qsbuild(v){const p=lines(v.pairs).filter(x=>x.trim()!=="").map(x=>{const i=x.indexOf("=");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]});if(!p.length)return E("Enter key=value lines");return{result:p.map(a=>encodeURIComponent(a[0])+"="+encodeURIComponent(a[1])).join("&"),count:p.length}},
+ utm(v){let u=String(v.url).trim();if(!u)return E("Enter a URL");let hash="";const h=u.indexOf("#");if(h>=0){hash=u.slice(h);u=u.slice(0,h)}const q=u.indexOf("?");if(q<0)return{result:u+hash,removed:0};const base=u.slice(0,q);const ps=u.slice(q+1).split("&").filter(Boolean);const keep=ps.filter(p=>{const k=p.split("=")[0].toLowerCase();return !(k.startsWith("utm_")||TRK.has(k))});return{result:base+(keep.length?"?"+keep.join("&"):"")+hash,removed:ps.length-keep.length}},
+ ipconv(v){const s=String(v.ip).trim();let n;if(/^\d{1,10}$/.test(s)&&Number(s)<=4294967295)n=Number(s);else n=ip4(s);if(n===null||n===undefined)return E("Enter an IPv4 address or an integer from 0 to 4294967295");return{ip:str4(n),int:n,hex:"0x"+n.toString(16).padStart(8,"0"),binary:[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].map(x=>x.toString(2).padStart(8,"0")).join(".")}},
+ subnet(v){const m=/^([^\/]+)(?:\/(\d{1,2}))?$/.exec(String(v.cidr).trim());if(!m)return E("Use a.b.c.d/prefix");const ip=ip4(m[1]);const p=m[2]===undefined?32:Number(m[2]);if(ip===null||p>32)return E("Use a valid IPv4 address and a prefix from 0 to 32");const mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0;const net=(ip&mask)>>>0,bc=(net|(~mask>>>0))>>>0;
+  let first=net+1,last=bc-1,hosts=Math.pow(2,32-p)-2;if(p===32){first=net;last=net;hosts=1}else if(p===31){first=net;last=bc;hosts=2}return{network:str4(net),broadcast:str4(bc),mask:str4(mask),wildcard:str4((~mask)>>>0),first:str4(first),last:str4(last),hosts}},
+ range2cidr(v){let a=ip4(v.start),b=ip4(v.end);if(a===null||b===null)return E("Enter two valid IPv4 addresses");if(a>b)return E("Start must not be after end");const out=[];let x=a;while(x<=b){let size=1;while(true){const ns=size*2;if(x%ns!==0||x+ns-1>b||ns>4294967296)break;size=ns}out.push(str4(x)+"/"+(32-Math.log2(size)));x+=size}return{result:out.join("\n"),count:out.length}},
+ clamp(v){const a=num(v.minpx),b=num(v.maxpx),c=num(v.minvw),d=num(v.maxvw),r=num(v.root);if([a,b,c,d,r].some(isNaN)||!(r>0)||!(d>c)||b<a)return E("Check the values: max viewport must exceed min, max size must not be below min, root above 0");const sl=(b-a)/(d-c),ic=a-sl*c;return{result:"clamp("+tr(a/r)+"rem, "+tr(ic/r)+"rem + "+tr(sl*100)+"vw, "+tr(b/r)+"rem)"}},
+ adddays(v){const t=pd(v.date),n=num(v.days);if(t===null||!Number.isInteger(n)||Math.abs(n)>100000)return E("Enter a date (YYYY-MM-DD, 1900 to 2100) and whole days");const r=t+n*DAY;const y=new Date(r).getUTCFullYear();if(y<1|y>9999)return E("Result is out of range");return{result:iso(r),weekday:DAYS[new Date(r).getUTCDay()]}},
+ datediff(v){const a=pd(v.a),b=pd(v.b);if(a===null||b===null)return E("Enter two dates as YYYY-MM-DD (1900 to 2100)");const days=Math.round((b-a)/DAY);const [lo,hi]=a<=b?[a,b]:[b,a];const r=ymd(lo,hi);const ad=Math.abs(days);return{days,weeks:Math.floor(ad/7),remdays:ad%7,years:r.years,months:r.months,ddays:r.days}},
+ weeknum(v){const t=pd(v.date);if(t===null)return E("Enter a date as YYYY-MM-DD (1900 to 2100)");const x=new Date(t);const wd=(x.getUTCDay()+6)%7;const th=new Date(t+(3-wd)*DAY);const iy=th.getUTCFullYear();const jan4=Date.UTC(iy,0,4);const j4wd=(new Date(jan4).getUTCDay()+6)%7;const w1=jan4-j4wd*DAY;const week=Math.floor((t-w1)/DAY/7)+1;const doy=Math.round((t-Date.UTC(x.getUTCFullYear(),0,1))/DAY)+1;return{week,isoyear:iy,doy,weekday:DAYS[x.getUTCDay()]}},
+ age(v){const a=pd(v.dob),b=pd(v.asof);if(a===null||b===null)return E("Enter both dates as YYYY-MM-DD (1900 to 2100)");if(a>b)return E("Date of birth is after the other date");const r=ymd(a,b);return{years:r.years,months:r.months,days:r.days,total:Math.round((b-a)/DAY)}},
+ workdays(v){let a=pd(v.a),b=pd(v.b);if(a===null||b===null)return E("Enter two dates as YYYY-MM-DD (1900 to 2100)");if(a>b)[a,b]=[b,a];let w=0,t=0;for(let x=a;x<=b;x+=DAY){t++;const d=new Date(x).getUTCDay();if(d!==0&&d!==6)w++}return{workdays:w,weekend:t-w,total:t}},
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
