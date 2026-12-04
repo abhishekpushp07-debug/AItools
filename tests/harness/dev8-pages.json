@@ -1,0 +1,1 @@
+[["ca", "util/sql-insert-generator", "sqlins", ["csv", "table", "dialect", "batch", "nulls"]], ["ca", "util/json-schema-generator", "jschema", ["json", "req"]], ["ca", "util/xml-validator", "xmlv", ["xml"]]]
