@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Frequency Counter - Most Common Words in Text | AItools</title>
+<meta name="description" content="Count how often each word appears in your text, with total and unique word counts, case folding, a minimum length and a top-N limit. Works with accented and non-Latin scripts. Runs locally.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/word-frequency.html"><meta property="og:title" content="Word Frequency Counter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/word-frequency.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Word Frequency Counter","description":"Count word frequencies in text.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/word-frequency.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Word Frequency Counter</h1>
+<p class="mu">Paste text to see the most common words. A word is a run of letters or digits; an apostrophe inside a word (don't) stays in the word.</p>
+<textarea id="in" aria-label="Text" spellcheck="false" placeholder="Paste text here"></textarea>
+<div class="row"><label><input type="checkbox" id="lc" checked> Ignore case</label>
+<label>Minimum length <input type="number" id="min" min="1" step="1" value="1" style="width:80px"></label>
+<label>Show top <input type="number" id="top" min="0" step="1" value="50" style="width:80px"> <span class="mu">(0 = all)</span></label></div>
+<div id="sum" role="status" aria-live="polite" class="card"></div>
+<div class="card"><table id="tb"></table></div>
+<footer class="mu"><p>Related: <a href="text-tools.html">Text Tools</a> &middot; <a href="text-diff.html">Text Diff</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const RE=/[\p{L}\p{N}\p{M}]+(?:['\u2019][\p{L}\p{N}\p{M}]+)*/gu;
+function count(text,lower,min){const m=new Map();let total=0;
+  for(const w0 of text.match(RE)||[]){const w=lower?w0.toLowerCase():w0;if([...w].length<min)continue;total++;m.set(w,(m.get(w)||0)+1)}
+  const rows=[...m.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  return {total,unique:rows.length,rows}}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+window.__wf={count};
+function run(){const min=Math.max(1,parseInt($("min").value,10)||1),top=Math.max(0,parseInt($("top").value,10)||0);
+  const r=count($("in").value,$("lc").checked,min);
+  $("sum").textContent=r.total+" word"+(r.total===1?"":"s")+", "+r.unique+" unique";
+  const rows=top>0?r.rows.slice(0,top):r.rows;
+  $("tb").innerHTML=rows.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+x[1]+"</td><td>"+(r.total?(x[1]*100/r.total).toFixed(1):"0.0")+"%</td></tr>").join("")}
+["in","min","top"].forEach(i=>$(i).addEventListener("input",run));$("lc").addEventListener("change",run);run();
+})();
+</script></body></html>
