@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTTP Status Codes | AItools</title>
+<meta name="description" content="Look up an HTTP status code by number or by a word from its name. Names follow the IANA registry.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/http-status.html"><meta property="og:title" content="HTTP Status Codes | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/http-status.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HTTP Status Codes","description":"Look up an HTTP status code by number or by a word from its name. Names follow the IANA registry.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/http-status.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>HTTP Status Codes</h1>
+<p class="mu">Look up an HTTP status code by number or by a word from its name. Names follow the IANA registry. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Code or name <input class="f" name="q" value="404" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="http";const OUT=[["code", "Code"], ["name", "Name"], ["cls", "Class"], ["meaning", "Meaning"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const HS=[[100,"Continue","The server got the request headers and the client can send the body."],[101,"Switching Protocols","The server agrees to switch protocols, for example to WebSocket."],[102,"Processing","The server has the request and is still working on it (WebDAV)."],[103,"Early Hints","Headers sent early so the browser can start loading resources."],
+[200,"OK","The request worked."],[201,"Created","The request worked and a new resource was created."],[202,"Accepted","The request was accepted but is not finished yet."],[203,"Non-Authoritative Information","The response was changed by a proxy."],[204,"No Content","The request worked and there is nothing to send back."],[205,"Reset Content","The request worked; the client should reset its form or view."],[206,"Partial Content","Only the requested byte range is sent."],[207,"Multi-Status","Several results in one response (WebDAV)."],[208,"Already Reported","Members were already listed earlier in the response (WebDAV)."],[226,"IM Used","The response is the result of one or more instance manipulations."],
+[300,"Multiple Choices","There is more than one possible response."],[301,"Moved Permanently","The resource has a new permanent URL."],[302,"Found","The resource is temporarily at another URL."],[303,"See Other","Get the result from another URL using GET."],[304,"Not Modified","The cached copy is still good."],[305,"Use Proxy","The resource must be reached through a proxy. Deprecated."],[307,"Temporary Redirect","Temporary redirect that keeps the request method."],[308,"Permanent Redirect","Permanent redirect that keeps the request method."],
+[400,"Bad Request","The server could not understand the request."],[401,"Unauthorized","The request needs valid authentication."],[402,"Payment Required","Reserved for payment systems."],[403,"Forbidden","The server understood the request but refuses it."],[404,"Not Found","The resource does not exist at this URL."],[405,"Method Not Allowed","The HTTP method is not allowed for this resource."],[406,"Not Acceptable","The server cannot produce a response the client accepts."],[407,"Proxy Authentication Required","The proxy needs authentication first."],[408,"Request Timeout","The server timed out waiting for the request."],[409,"Conflict","The request clashes with the current state of the resource."],[410,"Gone","The resource was removed and will not come back."],[411,"Length Required","The request needs a Content-Length header."],[412,"Precondition Failed","A condition in the request headers was not met."],[413,"Content Too Large","The request body is larger than the server accepts."],[414,"URI Too Long","The URL is longer than the server accepts."],[415,"Unsupported Media Type","The request body format is not supported."],[416,"Range Not Satisfiable","The requested byte range is outside the resource."],[417,"Expectation Failed","The Expect header could not be met."],[421,"Misdirected Request","The request was sent to a server that cannot answer it."],[422,"Unprocessable Content","The request is well formed but has invalid content."],[423,"Locked","The resource is locked (WebDAV)."],[424,"Failed Dependency","The request failed because an earlier one failed (WebDAV)."],[425,"Too Early","The server will not risk replaying the request."],[426,"Upgrade Required","The client must switch to another protocol."],[428,"Precondition Required","The request must be conditional."],[429,"Too Many Requests","Rate limit reached. Slow down and retry later."],[431,"Request Header Fields Too Large","The request headers are too large."],[451,"Unavailable For Legal Reasons","Blocked for legal reasons."],
+[500,"Internal Server Error","The server hit an unexpected error."],[501,"Not Implemented","The server does not support this request method."],[502,"Bad Gateway","A gateway got an invalid response from the upstream server."],[503,"Service Unavailable","The server is overloaded or down for maintenance."],[504,"Gateway Timeout","A gateway timed out waiting for the upstream server."],[505,"HTTP Version Not Supported","The HTTP version is not supported."],[506,"Variant Also Negotiates","A content negotiation setup error."],[507,"Insufficient Storage","The server cannot store what the request needs (WebDAV)."],[508,"Loop Detected","The server found an infinite loop (WebDAV)."],[511,"Network Authentication Required","The client must sign in to the network first."]];
+const CL={1:"Informational",2:"Success",3:"Redirection",4:"Client error",5:"Server error"};
+const CALC={
+ http(v){const q=String(v.q).trim();if(!q)return E("Enter a status code or a word from its name");let h;
+  if(/^\d{3}$/.test(q)){h=HS.find(x=>x[0]===Number(q));if(!h)return E("No status code "+q+" in the IANA registry")}
+  else{if(q.length<2)return E("Type at least two letters");const s=q.toLowerCase();h=HS.find(x=>x[1].toLowerCase().includes(s));if(!h)return E("No status name contains that text")}
+  return{code:h[0],name:h[1],cls:CL[Math.floor(h[0]/100)],meaning:h[2]}}
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
