@@ -1,0 +1,1 @@
+[["ca", "util/hash-generator", "hash", ["text", "key"]], ["ca", "util/jwt-generator", "jwtgen", ["alg", "payload", "secret"]], ["ca", "util/jwt-inspect", "jwtinsp", ["token", "secret", "now"]], ["ca", "util/totp-generator", "totp", ["secret", "algo", "digits", "period", "time"]]]

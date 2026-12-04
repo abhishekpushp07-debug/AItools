@@ -411,4 +411,8 @@
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/media/dtmf-generator.html</loc></url>
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/media/frequency-sweep.html</loc></url>
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/media/metronome.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/util/hash-generator.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/util/jwt-generator.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/util/jwt-inspect.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/util/totp-generator.html</loc></url>
 </urlset>
