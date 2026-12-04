@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regex Splitter | AItools</title>
+<meta name="description" content="Split text into parts wherever a regular expression matches. Capture groups are kept as their own parts.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/regex-splitter.html"><meta property="og:title" content="Regex Splitter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/regex-splitter.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Regex Splitter","description":"Split text into parts wherever a regular expression matches. Capture groups are kept as their own parts.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/regex-splitter.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Regex Splitter</h1>
+<p class="mu">Split text into parts wherever a regular expression matches. Capture groups are kept as their own parts. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Pattern <input class="f" name="pattern" value=",\s*" autocomplete="off"></label><label>Flags (g i m s) <input class="f" name="flags" value="" autocomplete="off"></label><label>Text<br><textarea class="f" name="text" rows="4" spellcheck="false">apples, oranges,grapes,  pears</textarea></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="rxsplit";const OUT=[["count", "Parts"], ["parts", "Parts"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const RX=[["Email address", "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"], ["URL (http/https)", "https?://[^\\s/$.?#].[^\\s]*"], ["IPv4 address", "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b"], ["ISO date (YYYY-MM-DD)", "\\d{4}-\\d{2}-\\d{2}"], ["24-hour time (HH:MM)", "\\b(?:[01]\\d|2[0-3]):[0-5]\\d\\b"], ["Hex color", "#(?:[0-9a-fA-F]{3}){1,2}\\b"], ["URL slug", "\\b[a-z0-9]+(?:-[a-z0-9]+)*\\b"], ["Username (3-16 chars)", "^[A-Za-z][A-Za-z0-9_]{2,15}$"], ["US phone (555) 123-4567", "\\(\\d{3}\\) \\d{3}-\\d{4}"], ["US ZIP code", "\\b\\d{5}(?:-\\d{4})?\\b"], ["UUID", "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"], ["Semantic version", "\\b\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?\\b"], ["Integer", "[+-]?\\b\\d+\\b"], ["Decimal number", "[+-]?\\d+\\.\\d+"], ["HTML tag", "</?[a-z][^>]*>"], ["Double-quoted string", "\"(?:[^\"\\\\]|\\\\.)*\""], ["MAC address", "\\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\\b"], ["Base64 run", "\\b(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?\\b"], ["Hashtag", "#[A-Za-z0-9_]+"], ["Mention", "@[A-Za-z0-9_]+"], ["CSS class selector", "\\.[A-Za-z][\\w-]*"], ["JavaScript identifier", "\\b[A-Za-z_$][\\w$]*\\b"], ["HTML comment", "<!--[\\s\\S]*?-->"], ["SQL SELECT ... FROM", "\\bSELECT\\b[\\s\\S]*?\\bFROM\\b"], ["Strong password (8+, aA1)", "(?=\\S*[a-z])(?=\\S*[A-Z])(?=\\S*\\d)\\S{8,}"], ["ISO datetime", "\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}(?::\\d{2})?"], ["Credit card groups", "\\b(?:\\d{4}[- ]?){3}\\d{4}\\b"], ["IPv6 (full form)", "\\b(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}\\b"], ["Latitude", "[+-]?(?:[0-8]?\\d(?:\\.\\d+)?|90(?:\\.0+)?)"], ["Longitude", "[+-]?(?:(?:1[0-7]\\d|[0-9]?\\d)(?:\\.\\d+)?|180(?:\\.0+)?)"], ["Unix absolute path", "(?:/[\\w.-]+)+/?"], ["Windows path", "\\b[A-Z]:\\\\(?:[^\\\\/:*?\"<>|\\r\\n]+\\\\?)*"], ["Version tag v1.2.3", "v\\d+\\.\\d+(?:\\.\\d+)?"], ["Pixel value (CSS)", "\\b\\d+(?:\\.\\d+)?px\\b"], ["YouTube video id", "\\b[\\w-]{11}\\b"], ["Git commit SHA", "\\b[0-9a-f]{7,40}\\b"], ["Domain name", "\\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}\\b"], ["Percent", "\\b\\d{1,3}%"], ["US dollar amount", "\\$\\d{1,3}(?:,\\d{3})*(?:\\.\\d{2})?"], ["snake_case word", "\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b"], ["camelCase word", "\\b[a-z]+(?:[A-Z][a-z0-9]*)+\\b"], ["Whitespace run", "\\s{2,}"], ["Blank line", "^\\s*$"], ["ASCII-only line", "^[\\x20-\\x7E]*$"], ["JWT token", "\\beyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+\\b"]];
+function rxFlags(fl,allowG){if(!/^[gims]*$/.test(fl)||new Set(fl).size!==fl.length)return null;
+ let s="";if(fl.includes("i"))s+="i";if(fl.includes("m"))s+="m";if(fl.includes("s"))s+="s";return s}
+const CALC={
+ rxlib(v){const q=String(v.q).trim().toLowerCase();
+  const hits=RX.filter(x=>!q||(x[0]+" "+x[1]).toLowerCase().includes(q));
+  if(!hits.length)return E("No library pattern matches that");
+  return{count:hits.length,list:hits.map(x=>x[0]+": "+x[1]).join("\n")}},
+ rxmatch(v){const p=String(v.pattern);if(!p.trim())return E("Enter a pattern");
+  const fl=String(v.flags).trim();const core=rxFlags(fl,true);if(core===null)return E("Flags: only g i m s, each at most once");
+  let re;try{re=new RegExp(p,core+"g")}catch(e){return E("Invalid regular expression")}
+  const t=String(v.text);const out=[];let m,g=0;
+  while((m=re.exec(t))!==null){out.push(m);if(!fl.includes("g"))break;if(m[0]==="")re.lastIndex++;if(++g>100000)break}
+  if(!out.length)return E("No matches");
+  return{count:out.length,matches:out.map(x=>{let s=x.index+": "+x[0];if(x.length>1)s+=" ["+x.slice(1).map(y=>y===undefined?"-":y).join(", ")+"]";return s}).join("\n")}},
+ rxsplit(v){const p=String(v.pattern);if(!p.trim())return E("Enter a pattern");
+  const fl=String(v.flags).trim();const core=rxFlags(fl,true);if(core===null)return E("Flags: only g i m s, each at most once");
+  let re;try{re=new RegExp(p,core)}catch(e){return E("Invalid regular expression")}
+  const parts=String(v.text).split(re).map(x=>x===undefined?"":x);
+  return{count:parts.length,parts:parts.join("\n")}},
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>

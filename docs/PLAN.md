@@ -122,3 +122,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev8: sql-insert-generator, json-schema-generator, xml-validator; index 422
 - timers: stopwatch, timer, pomodoro-timer, countdown-timer, world-clock; index 427
 - dev9: +3 dev/util tools (HTTP status codes lookup, XML formatter, CSS formatter) — index 427→430
+- dev10: regex-library, regex-match-extractor, regex-splitter, wifi-qr, vcard-qr; index 435

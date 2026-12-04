@@ -1,0 +1,1 @@
+[["ca", "dev/regex-library", "rxlib", ["q"]], ["ca", "dev/regex-match-extractor", "rxmatch", ["pattern", "flags", "text"]], ["ca", "dev/regex-splitter", "rxsplit", ["pattern", "flags", "text"]], ["ca", "util/wifi-qr", "wifiqr", ["ssid", "pass", "enc", "hidden", "ecl"]], ["ca", "util/vcard-qr", "vcardqr", ["first", "last", "phone", "email", "ecl"]]]
