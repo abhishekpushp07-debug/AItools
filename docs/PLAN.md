@@ -98,3 +98,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: 14 image filter tools (images/), index at 235 tools.
 - 2026-12-04: 10 image converters and 4 image geometry tools (images/), index at 249 tools.
 - 2026-12-04: 15 data tools (JSON/CSV) and 14 calculators (statistics, business), index at 278 tools.
+- 2026-12-04: 6 design calculators and 3 social text tools (design/, social/), index at 287 tools.
