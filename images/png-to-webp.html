@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PNG to WebP Converter | AItools</title>
+<meta name="description" content="Convert PNG images to WebP.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/png-to-webp.html"><meta property="og:title" content="PNG to WebP Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/png-to-webp.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PNG to WebP Converter","description":"Convert PNG images to WebP.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/png-to-webp.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>PNG to WebP Converter</h1>
+<p class="mu">Convert PNG images to WebP. Runs in your browser; your file is never uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><input id="f" type="file" accept=".png,image/png" aria-label="Choose an image"><label>Quality <input id="q" type="range" min="10" max="100" value="92"></label><a id="dl" href="#" style="display:none"><button type="button">Download</button></a><span id="st" class="mu" role="status" aria-live="polite">Choose a file or drop it on the page.</span></div>
+<img id="pv" alt="Converted preview" style="max-width:100%;margin-top:12px">
+<footer class="mu"><p>Related: <a href="image-convert.html">Image Convert</a> &middot; <a href="image-compress.html">Image Compress</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const FROM="png",TO="webp";const MIME={png:"image/png",jpg:"image/jpeg",webp:"image/webp"};const $=id=>document.getElementById(id);
+window.__cv={to:TO,last:null,from:FROM};
+function run(file){const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");if(TO==="jpg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0);URL.revokeObjectURL(u);
+  const q=$("q")?Number($("q").value)/100:undefined;
+  c.toBlob(b=>{if(!b){$("st").textContent="Could not convert this image";return}
+   const got=b.type,want=MIME[TO];let note="";if(got!==want)note=" This browser cannot save "+TO.toUpperCase()+", so it saved as "+got.replace("image/","").toUpperCase()+" instead.";
+   window.__cv.last=b;window.__cv.type=got;const ext=got==="image/jpeg"?"jpg":got.replace("image/","");
+   const old=$("dl").href;if(old&&old.startsWith("blob:"))URL.revokeObjectURL(old);
+   $("dl").href=URL.createObjectURL(b);$("dl").download=(file.name.replace(/\.[^.]+$/,"")||"image")+"."+ext;$("dl").style.display="";
+   $("pv").src=$("dl").href;$("st").textContent="Done: "+c.width+" x "+c.height+" px, "+(b.size/1024).toFixed(1)+" KB."+note},MIME[TO],q)};
+ im.onerror=()=>{URL.revokeObjectURL(u);$("st").textContent="Could not read that file as an image"};im.src=u}
+$("f").addEventListener("change",e=>{const f=e.target.files[0];if(f){$("st").textContent="Converting...";run(f)}});
+const dz=document.body;dz.addEventListener("dragover",e=>e.preventDefault());dz.addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){run(f)}});
+})();</script></body></html>

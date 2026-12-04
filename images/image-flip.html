@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flip Image | AItools</title>
+<meta name="description" content="Flip an image horizontally, vertically or both.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-flip.html"><meta property="og:title" content="Flip Image | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-flip.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Flip Image","description":"Flip an image horizontally, vertically or both.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/image-flip.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Flip Image</h1>
+<p class="mu">Flip an image horizontally, vertically or both. Runs in your browser; your image is never uploaded. A sample is shown until you choose a file.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><input id="f" type="file" accept="image/*" aria-label="Choose an image"><label>Direction <select class="opt" name="mode"><option value="h">Horizontal</option><option value="v">Vertical</option><option value="both">Both</option></select></label><button id="dl">Download PNG</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px"><figure style="margin:0"><figcaption class="mu">Original</figcaption><canvas id="src" style="max-width:100%;height:auto"></canvas></figure><figure style="margin:0"><figcaption class="mu">Result</figcaption><canvas id="out" style="max-width:100%;height:auto"></canvas></figure></div>
+<footer class="mu"><p>Related: <a href="image-rotate-flip.html">Rotate &amp; Flip</a> &middot; <a href="image-crop.html">Image Crop</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="flip";const $=id=>document.getElementById(id);
+const hx=s=>[1,3,5].map(i=>parseInt(String(s).slice(i,i+2),16));
+function process(kind,d,w,h,o){o=o||{};
+ if(kind==="flip"){const out=new Uint8ClampedArray(d.length);const fh=o.mode==="h"||o.mode==="both",fv=o.mode==="v"||o.mode==="both";for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sx=fh?w-1-x:x,sy=fv?h-1-y:y;for(let c=0;c<4;c++)out[(y*w+x)*4+c]=d[(sy*w+sx)*4+c]}return{w,h,data:out}}
+ if(kind==="border"){const b=Math.max(0,Math.floor(o.width||0)),W=w+2*b,H=h+2*b,col=hx(o.color||"#000000");const out=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;const inside=x>=b&&x<b+w&&y>=b&&y<b+h;if(inside){const s=((y-b)*w+(x-b))*4;for(let c=0;c<4;c++)out[i+c]=d[s+c]}else{out[i]=col[0];out[i+1]=col[1];out[i+2]=col[2];out[i+3]=255}}return{w:W,h:H,data:out}}
+ if(kind==="circle"){const s=Math.min(w,h),ox=Math.floor((w-s)/2),oy=Math.floor((h-s)/2),r=s/2;const out=new Uint8ClampedArray(s*s*4);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const i=(y*s+x)*4,j=((y+oy)*w+(x+ox))*4;const dx=x+0.5-r,dy=y+0.5-r;if(dx*dx+dy*dy<=r*r){for(let c=0;c<4;c++)out[i+c]=d[j+c]}}return{w:s,h:s,data:out}}
+ if(kind==="round"){const rad=Math.round(Math.min(w,h)*(o.pct===undefined?20:o.pct)/100);const out=new Uint8ClampedArray(d);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let cx=null,cy=null;if(x<rad)cx=rad;else if(x>=w-rad)cx=w-rad;if(y<rad)cy=rad;else if(y>=h-rad)cy=h-rad;if(cx!==null&&cy!==null){const dx=x+0.5-cx,dy=y+0.5-cy;if(dx*dx+dy*dy>rad*rad)out[(y*w+x)*4+3]=0}}return{w,h,data:out}}}
+function opts(){const o={};document.querySelectorAll(".opt").forEach(e=>{o[e.name]=e.type==="range"?Number(e.value):e.value;const l=document.getElementById("v_"+e.name);if(l)l.textContent=e.value});return o}
+let img=null;
+function sample(){const c=document.createElement("canvas");c.width=160;c.height=100;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,160,0);g.addColorStop(0,"#e63946");g.addColorStop(0.5,"#f1fa8c");g.addColorStop(1,"#1d3557");x.fillStyle=g;x.fillRect(0,0,160,100);x.fillStyle="#fff";x.fillRect(20,20,40,40);x.fillStyle="#111";x.beginPath();x.arc(110,55,28,0,7);x.fill();return c}
+function draw(){const s=$("src"),o=$("out");s.width=img.width;s.height=img.height;const sx=s.getContext("2d");sx.drawImage(img,0,0);const id=sx.getImageData(0,0,s.width,s.height);
+ const r=process(KIND,id.data,s.width,s.height,opts());o.width=r.w;o.height=r.h;o.getContext("2d").putImageData(new ImageData(r.data,r.w,r.h),0,0);$("st").textContent=r.w+" x "+r.h+" px"}
+window.__img={process,kind:KIND,opts,draw};
+$("f").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const i=new Image();i.onload=()=>{img=i;draw();URL.revokeObjectURL(u)};i.onerror=()=>{$("st").textContent="Could not read that image"};i.src=u});
+document.querySelectorAll(".opt").forEach(e=>e.addEventListener("input",()=>{if(img)draw()}));
+$("dl").addEventListener("click",()=>{$("out").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=KIND+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
+img=sample();draw()})();</script></body></html>
