@@ -47,7 +47,7 @@ function contrast(a,b){const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.m
  ck('stars on each card',await pg.locator('#grid .card').count(),await pg.locator('#grid .card .fav').count());
  await pg.fill('#q','');
  // inline tool still opens and back works
- await pg.evaluate(()=>open('uuid'));ck('inline tool opens',await pg.locator('#tool').isVisible(),true);await pg.click('#back');ck('back restores grid',await pg.locator('#grid').isVisible(),true);
+ await pg.evaluate(()=>open('clean'));ck('inline tool opens',await pg.locator('#tool').isVisible(),true);await pg.click('#back');ck('back restores grid',await pg.locator('#grid').isVisible(),true);
  ck('no errors',errs.length,0);ck('no hscroll',await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  console.log(name,'checks',c-c0,'fails',f-f0);await b.close()}
  console.log('TOTAL',c,'fails',f);process.exit(f?1:0)})();
