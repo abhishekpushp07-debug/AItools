@@ -135,3 +135,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev24-26 (Dec 4): 10 tools (base85, base58, punycode, uuencode, password entropy, download time, median/mode, resistor colors, bitrate, mpg); index 495; oracle suites 0 fail
 - dev27-28 (Dec 4): image-to-ascii, pixel-art-maker, text-favicon-generator, exif-viewer, exif-remover; index 500; oracle suites 0 fail
 - dev29-30: css-pattern-generator, css-blob-generator, css-mesh-gradient-generator, curl-generator, fetch-generator, axios-generator (506 tools); oracle-tested chromium/mobile/firefox.
+- dev31-33: httpie-generator, html-minifier, markdown-to-html (509 tools); oracle-tested chromium/mobile/firefox.
