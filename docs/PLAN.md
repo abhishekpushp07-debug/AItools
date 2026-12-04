@@ -109,3 +109,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - util/: 4 tools (scientific-calculator, timezone-converter, iso-8601-formatter, relative-time-calculator). Index 361. Oracle-tested 3 engines.
 - data/: 5 tools (json-path, json-to-typescript, json-to-sql, csv-cleaner, json-diff). Index 366. Oracle-tested 3 engines.
 - 2026-12-04: media3 increment: 9 audio tools (volume, fade, reverse, mono, normalize, speed, remove-silence, joiner, inspector), index 375. Oracle: 248 exact-byte WAV cases + 40 info cases x 3 engines.
+- 2026-12-04: util4 increment: 7 tools (unix-timestamp, amount-in-words, semver-calculator, git-branch-name, conventional-commit, utm-builder, url-cleaner), index 382. number-base-converter dropped as duplicate of util/base-converter. Oracle 2670 checks x3 engines.
