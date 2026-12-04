@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit Price Calculator | AItools</title>
+<meta name="description" content="Compare two products by price per unit.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/unit-price.html"><meta property="og:title" content="Unit Price Calculator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/unit-price.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Unit Price Calculator","description":"Compare two products by price per unit.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/unit-price.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Unit Price Calculator</h1>
+<p class="mu">Compare two products by price per unit. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Price A <input class="f" name="p1" value="120" inputmode="decimal" autocomplete="off"></label><label>Quantity A <input class="f" name="q1" value="500" inputmode="decimal" autocomplete="off"></label><label>Price B <input class="f" name="p2" value="210" inputmode="decimal" autocomplete="off"></label><label>Quantity B <input class="f" name="q2" value="1000" inputmode="decimal" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="unitprice";const OUT=[["u1", "Unit price A"], ["u2", "Unit price B"], ["cheaper", "Cheaper"], ["saving", "Saving (%)"]];const $=id=>document.getElementById(id);
+
+const num=s=>{s=String(s).trim();if(s==="")return NaN;const n=Number(s);return Number.isFinite(n)?n:NaN};
+const E=m=>({error:m});
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const INT=x=>Number.isInteger(x);
+const p2=x=>String(x).padStart(2,"0");
+const hmsf=t=>{const n=t<0,a=Math.abs(t),h=Math.floor(a/3600),m=Math.floor(a%3600/60),s=a%60;return (n?"-":"")+h+":"+p2(m)+":"+p2(s)};
+const fr=(n,d)=>{const g=gcd(Math.abs(n),d);n/=g;d/=g;return[n,d]};
+const CALC={
+ ratio(v){const a=num(v.a),b=num(v.b);if(!(INT(a)&&a>0&&INT(b)&&b>0))return E("Enter two whole numbers above 0");const g=gcd(a,b);return{ratio:(a/g)+":"+(b/g),dec:a/b}},
+ proportion(v){const a=num(v.a),b=num(v.b),c=num(v.c);if([a,b,c].some(isNaN))return E("Enter three numbers");if(v.mode==="inverse"){if(c===0)return E("The third number cannot be 0");return{x:a*b/c}}if(a===0)return E("The first number cannot be 0");return{x:b*c/a}},
+ time(v){const x=["h1","m1","s1","h2","m2","s2"].map(k=>num(v[k]));if(x.some(y=>!(INT(y)&&y>=0)))return E("Enter whole numbers of 0 or more");const t1=3600*x[0]+60*x[1]+x[2],t2=3600*x[3]+60*x[4]+x[5];const t=v.op==="sub"?t1-t2:t1+t2;return{total:t,hms:hmsf(t),hours:t/3600}},
+ duration(v){const f=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(s).trim());if(!m||+m[1]>23||+m[2]>59)return NaN;return +m[1]*60+ +m[2]};const a=f(v.start),b=f(v.end);if(isNaN(a)||isNaN(b))return E("Use times like 09:30 or 18:05");const m=((b-a)%1440+1440)%1440;return{minutes:m,hm:Math.floor(m/60)+"h "+(m%60)+"m",hours:m/60}},
+ resolution(v){const w=num(v.w),h=num(v.h),s=num(v.scale);if(!(INT(w)&&w>0&&INT(h)&&h>0&&s>0))return E("Enter width, height and a scale above 0");const g=gcd(w,h);return{w2:Math.floor(w*s/100+0.5),h2:Math.floor(h*s/100+0.5),mp:w*h/1e6,ratio:(w/g)+":"+(h/g)}},
+ sip(v){const P=num(v.p),r=num(v.rate),y=num(v.years);if(!(P>0)||!(r>=0)||!(y>0))return E("Enter a monthly amount, rate (0 or more) and years above 0");const m=Math.floor(y*12+0.5);if(m<1)return E("Enter at least one month");const i=r/1200;const fv=i===0?P*m:P*(Math.pow(1+i,m)-1)/i*(1+i);return{invested:P*m,fv:fv,gain:fv-P*m}},
+ inflation(v){const a=num(v.amount),r=num(v.rate),y=num(v.years);if(isNaN(a)||!(r>-100)||!(y>=0))return E("Enter an amount, a rate above -100 and years of 0 or more");const f=Math.pow(1+r/100,y);return{future:a*f,power:a/f}},
+ savings(v){const g=num(v.goal),c=num(v.current),d=num(v.dep),r=num(v.rate);if(!(g>0)||!(c>=0)||!(d>=0)||!(r>=0))return E("Enter a goal above 0 and amounts of 0 or more");let b=c,m=0;const i=r/1200;while(b<g&&m<1200){b=b*(1+i)+d;m++}if(b<g)return E("The goal is not reached within 100 years");return{months:m,final:b}},
+ unitprice(v){const a=num(v.p1),b=num(v.q1),c=num(v.p2),d=num(v.q2);if(!(a>0&&b>0&&c>0&&d>0))return E("Enter prices and quantities above 0");const u1=a/b,u2=c/d;const l=a*d,r=c*b;return{u1:u1,u2:u2,cheaper:l<r?"A":r<l?"B":"same",saving:Math.abs(u1-u2)/Math.max(u1,u2)*100}},
+ weighted(v){const x=String(v.values).split(/[\s,;]+/).filter(Boolean).map(num),w=String(v.weights).split(/[\s,;]+/).filter(Boolean).map(num);if(!x.length||x.length!==w.length||x.some(isNaN)||w.some(y=>isNaN(y)||y<0))return E("Enter the same number of values and weights (weights 0 or more)");let sw=0,sp=0;for(let i=0;i<x.length;i++){sw+=w[i];sp+=x[i]*w[i]}if(!(sw>0))return E("Weights must add up to more than 0");return{avg:sp/sw,wsum:sw}},
+ exponent(v){const b=num(v.base),e=num(v.exp);if(isNaN(b)||isNaN(e))return E("Enter a base and an exponent");const r=Math.pow(b,e);if(!Number.isFinite(r))return E("The result is not a finite real number");return{result:r}},
+ logarithm(v){const x=num(v.x),b=num(v.base);if(!(x>0)||!(b>0)||b===1)return E("Enter x above 0 and a base above 0 that is not 1");return{log:Math.log(x)/Math.log(b),ln:Math.log(x),log10:Math.log10(x),log2:Math.log2(x)}},
+ modulo(v){const a=num(v.a),n=num(v.n);if(!(INT(a)&&INT(n))||n===0||Math.abs(a)>1e12||Math.abs(n)>1e12)return E("Enter two whole numbers (the divisor cannot be 0)");return{trunc:a%n,mod:((a%n)+n)%n,quot:Math.floor(a/n)}},
+ quadratic(v){const a=num(v.a),b=num(v.b),c=num(v.c);if([a,b,c].some(isNaN)||a===0)return E("Enter a, b and c (a cannot be 0)");const d=b*b-4*a*c;if(d>0){const s=Math.sqrt(d);return{disc:d,type:"two real",x1:(-b-s)/(2*a),x2:(-b+s)/(2*a),re:null,im:null}}if(d===0)return{disc:d,type:"one real",x1:-b/(2*a),x2:-b/(2*a),re:null,im:null};return{disc:d,type:"complex",x1:null,x2:null,re:-b/(2*a),im:Math.sqrt(-d)/(2*Math.abs(a))}},
+ fraction(v){const x=["n1","d1","n2","d2"].map(k=>num(v[k]));if(x.some(y=>!INT(y)||Math.abs(y)>1e7)||x[1]===0||x[3]===0)return E("Enter whole numbers (denominators cannot be 0)");let [n1,d1,n2,d2]=x;let n,d;
+  if(v.op==="add"){n=n1*d2+n2*d1;d=d1*d2}else if(v.op==="sub"){n=n1*d2-n2*d1;d=d1*d2}else if(v.op==="mul"){n=n1*n2;d=d1*d2}else{if(n2===0)return E("Cannot divide by zero");n=n1*d2;d=d1*n2}
+  if(d<0){n=-n;d=-d}const [a,b]=fr(n,d);const frac=b===1?String(a):a+"/"+b;let mixed=frac;if(b!==1&&Math.abs(a)>=b){const w=Math.floor(Math.abs(a)/b),r=Math.abs(a)%b;mixed=(a<0?"-":"")+w+(r?" "+r+"/"+b:"")}return{frac:frac,mixed:mixed,dec:a/b}},
+ splitbill(v){const t=num(v.total),p=num(v.tip),n=num(v.people);if(!(t>=0)||!(p>=0)||!(INT(n)&&n>=1))return E("Enter a bill, a tip % and a whole number of people");const tip=t*p/100,g=t+tip;return{tip:tip,grand:g,per:g/n}},
+ mortgage(v){const P=num(v.p),r=num(v.rate),y=num(v.years);if(!(P>0)||!(r>=0)||!(y>0))return E("Enter a loan amount, a rate (0 or more) and years above 0");const n=Math.floor(y*12+0.5);if(n<1)return E("Enter at least one month");const i=r/1200;const e=i===0?P/n:P*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1);return{emi:e,total:e*n,interest:e*n-P}},
+ pace(v){const d=num(v.dist),h=num(v.h),m=num(v.m),s=num(v.s);if(!(d>0)||![h,m,s].every(y=>INT(y)&&y>=0))return E("Enter a distance and a time");const t=3600*h+60*m+s;if(!(t>0))return E("Time must be more than 0");const p=t/d,pr=Math.floor(p+0.5);return{pace:Math.floor(pr/60)+":"+p2(pr%60),secs:p,speed:d/(t/3600)}},
+ calorie(v){const age=num(v.age),w=num(v.weight),h=num(v.height),a=num(v.act);if(!(age>0&&w>0&&h>0&&a>0))return E("Enter age, weight and height above 0");const bmr=10*w+6.25*h-5*age+(v.sex==="m"?5:-161);return{bmr:bmr,tdee:bmr*a}},
+ fuel(v){const d=num(v.dist),e=num(v.eff),p=num(v.price);if(!(d>=0)||!(e>0)||!(p>=0))return E("Enter distance, efficiency above 0 and price");const l=d/e,c=l*p;return{liters:l,cost:c,perkm:d>0?c/d:null}},
+ electricity(v){const w=num(v.watts),h=num(v.hours),d=num(v.days),r=num(v.rate);if(!(w>=0)||!(h>=0&&h<=24)||!(d>=0)||!(r>=0))return E("Enter watts, hours per day (0 to 24), days and a rate");const k=w*h/1000*d;return{kwh:k,cost:k*r}},
+ salary(v){const a=num(v.annual),h=num(v.hpw),w=num(v.wpy),d=num(v.dpw);if(!(a>=0)||!(h>0)||!(w>0&&w<=52)||!(d>0&&d<=7))return E("Enter a salary, hours per week, weeks per year (up to 52) and days per week");const wk=a/w;return{monthly:a/12,weekly:wk,daily:wk/d,hourly:wk/h}},
+ roi(v){const i=num(v.inv),r=num(v.ret),y=String(v.years).trim()===""?null:num(v.years);if(!(i>0)||!(r>=0)||(y!==null&&!(y>0)))return E("Enter an amount invested above 0 and a return of 0 or more");return{gain:r-i,roi:(r-i)/i*100,annual:y===null?null:(Math.pow(r/i,1/y)-1)*100}},
+ freelance(v){const i=num(v.income),e=num(v.exp),h=num(v.hpw),w=num(v.weeks);if(!(i>=0)||!(e>=0)||!(h>0)||!(w>0&&w<=52))return E("Enter income, expenses, billable hours per week and weeks worked (up to 52)");return{hourly:(i+e)/(h*w),hours:h*w,daily8:(i+e)/(h*w)*8}}
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>

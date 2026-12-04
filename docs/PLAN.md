@@ -102,3 +102,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: 4 security generators (random hex, random base64, PIN, passphrase), index at 291 tools.
 - 2026-12-04: 8 CSS generators with live preview (design/), index at 299 tools.
 - 2026-12-04: 5 file tools (type detector, inspector, compare, duplicate finder, size analyzer) in files/, index at 304 tools.
+- 2026-12-04: 24 utility calculators (ratio, time, SIP, mortgage, fractions, quadratic and more) in util/, index at 328 tools.
