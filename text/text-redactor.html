@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Text Redactor | AItools</title>
+<meta name="description" content="Hide emails, phone numbers and digits.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/text-redactor.html"><meta property="og:title" content="Text Redactor | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/text-redactor.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Text Redactor","description":"Hide emails, phone numbers and digits.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/text-redactor.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Text Redactor</h1>
+<p class="mu">Hide emails, phone numbers and digits. Runs in your browser; nothing is uploaded.</p>
+<textarea id="in" aria-label="Input" spellcheck="false" placeholder="Paste here" style="min-height:140px">Mail me@example.com or call 555-123-4567.</textarea>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label><input type="checkbox" class="opt" name="emails"> Emails</label><label><input type="checkbox" class="opt" name="phones"> Phone numbers</label><label><input type="checkbox" class="opt" name="numbers"> All digits</label> <button id="cp">Copy result</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<textarea id="out" aria-label="Result" readonly spellcheck="false" style="min-height:140px"></textarea>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="redact";const $=id=>document.getElementById(id);
+
+const E=m=>{throw new Error(m)};
+const WRE=/[\p{L}\p{N}]+(?:['\u2019][\p{L}\p{N}]+)*/gu;
+const words=t=>t.match(WRE)||[];
+const PH=/\+?\d[\d ().-]{6,}\d/g;
+const phoneOk=m=>{const n=(m.match(/\d/g)||[]).length;return n>=8&&n<=15};
+const EM=/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+const ENT={nbsp:" ",lt:"<",gt:">",quot:'"',amp:"&","#39":"'"};
+function strip(t,o){t=t.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,"").replace(/<!--[\s\S]*?-->/g,"").replace(/<\/?[a-zA-Z][^>]*>/g,"");
+ t=t.replace(/&(nbsp|lt|gt|quot|amp|#39|#\d{1,7});/g,(m,e)=>{if(ENT[e]!==undefined)return ENT[e];const n=+e.slice(1);return n>=1&&n<=0x10FFFF?String.fromCodePoint(n):m});
+ if(o.collapse)t=t.replace(/\s+/g," ").trim();return t}
+const OPEN=/[\s(\[{<\u2014\u2013\-"'\u201C\u2018]/;
+function smart(t,o){if(o.mode==="straight")return t.replace(/[\u201C\u201D\u201E]/g,'"').replace(/[\u2018\u2019\u201A]/g,"'");
+ const a=Array.from(t);let r="";for(let i=0;i<a.length;i++){const c=a[i],p=i?a[i-1]:"";const op=i===0||OPEN.test(p);
+  if(c==='"')r+=op?"\u201C":"\u201D";else if(c==="'")r+=(/[\p{L}\p{N}]/u.test(p))?"\u2019":(op?"\u2018":"\u2019");else r+=c}return r}
+function dupes(t){const m=new Map();for(const w of words(t)){const k=w.toLowerCase();m.set(k,(m.get(k)||0)+1)}
+ const r=[...m].filter(x=>x[1]>1).map((x,i)=>[x[0],x[1],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);return r.length?r.map(x=>x[0]+": "+x[1]).join("\n"):"No duplicate words found."}
+function phrases(t,o){const n=+o.n||3,w=words(t).map(x=>x.toLowerCase()),m=new Map();for(let i=0;i+n<=w.length;i++){const k=w.slice(i,i+n).join(" ");m.set(k,(m.get(k)||0)+1)}
+ const r=[...m].filter(x=>x[1]>1).map((x,i)=>[x[0],x[1],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);return r.length?r.map(x=>x[0]+": "+x[1]).join("\n"):"No repeated phrases found."}
+function phones(t,o){let r=(t.match(PH)||[]).filter(phoneOk);if(o.unique)r=[...new Set(r)];return r.length?r.join("\n"):"No phone numbers found."}
+function clean(t,o){let L=t.split("\n");if(o.collapse)L=L.map(x=>x.replace(/[ \t]+/g," "));if(o.trim)L=L.map(x=>x.replace(/^[ \t]+|[ \t]+$/g,""));if(o.blank)L=L.filter(x=>!/^[ \t]*$/.test(x));return L.join("\n")}
+function fr(t,o){const f=o.find||"";if(f==="")return t;let src=o.regex?f:f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const re=new RegExp(src,o.matchcase?"g":"gi");const rep=o.replace||"";return t.replace(re,()=>rep)}
+function redact(t,o){if(o.emails)t=t.replace(EM,"[REDACTED]");if(o.phones)t=t.replace(PH,m=>phoneOk(m)?"[REDACTED]":m);if(o.numbers)t=t.replace(/\d+/g,"[REDACTED]");return t}
+const FN={strip,smart,dupes,phrases,phones,clean,fr,redact};
+function convert(t,o){return FN[KIND](t,o||{})}
+
+function opts(){const o={};document.querySelectorAll(".opt").forEach(e=>{o[e.name]=e.type==="checkbox"?e.checked:e.value});return o}
+window.__enc={convert,kind:KIND,opts};
+function run(){try{$("out").value=convert($("in").value,opts());$("st").textContent="";$("st").className="mu"}catch(e){$("out").value="";$("st").textContent="Error: "+e.message}}
+$("in").addEventListener("input",run);document.querySelectorAll(".opt").forEach(e=>e.addEventListener("input",run));
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Copied."}catch(e){$("out").select();$("st").textContent="Press Ctrl+C to copy."}});
+run()})();</script></body></html>

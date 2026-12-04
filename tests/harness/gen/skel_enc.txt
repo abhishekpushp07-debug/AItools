@@ -1,0 +1,8 @@
+JS=r'''(function(){"use strict";const KIND=%KIND%;const $=id=>document.getElementById(id);
+%LIB%
+function opts(){const o={};document.querySelectorAll(".opt").forEach(e=>{o[e.name]=e.type==="checkbox"?e.checked:e.value});return o}
+window.__enc={convert,kind:KIND,opts};
+function run(){try{$("out").value=convert($("in").value,opts());$("st").textContent="";$("st").className="mu"}catch(e){$("out").value="";$("st").textContent="Error: "+e.message}}
+$("in").addEventListener("input",run);document.querySelectorAll(".opt").forEach(e=>e.addEventListener("input",run));
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Copied."}catch(e){$("out").select();$("st").textContent="Press Ctrl+C to copy."}});
+run()})();'''

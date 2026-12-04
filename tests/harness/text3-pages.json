@@ -1,0 +1,1 @@
+[["tx", "text/strip-html-tags", "strip"], ["tx", "text/smart-quotes", "smart"], ["tx", "text/duplicate-word-finder", "dupes"], ["tx", "text/repeated-phrase-finder", "phrases"], ["tx", "text/extract-phone-numbers", "phones"], ["tx", "text/text-cleaner", "clean"], ["tx", "text/find-replace", "fr"], ["tx", "text/text-redactor", "redact"]]
