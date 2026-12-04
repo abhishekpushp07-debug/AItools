@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Random Color Generator | AItools</title>
+<meta name="description" content="Make random colors as hex or rgb values.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/random-color-generator.html"><meta property="og:title" content="Random Color Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/random-color-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Color Generator","description":"Make random colors as hex or rgb values.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/random-color-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Random Color Generator</h1>
+<p class="mu">Make random colors as hex or rgb values. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>How many <input class="f" name="count" value="5" inputmode="decimal" autocomplete="off"></label><label>Format <select class="f" name="fmt"><option value="hex" selected>Hex</option><option value="rgb">RGB</option></select></label><label>Seed (optional, repeats the same results) <input class="f" name="seed" value="" inputmode="decimal" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="color";const OUT=[["result", "Colors"], ["count", "Count"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+function fnv(s){let h=2166136261;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,16777619)>>>0}return h>>>0}
+function mk(seed){const s=String(seed).trim();if(s===""){const u=new Uint32Array(1);return()=>{crypto.getRandomValues(u);return u[0]/4294967296}}
+ let a=fnv(s);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function int(x,lo,hi,nm){const s=String(x).trim();if(!/^-?\d{1,10}$/.test(s))throw new Error(nm+" must be a whole number");const v=Number(s);if(v<lo||v>hi)throw new Error(nm+" must be from "+lo+" to "+hi);return v}
+const CS={alnum:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",letters:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",digits:"0123456789",hex:"0123456789abcdef",symbols:"!@#$%^&*()-_=+[]{};:,.<>?"};
+const CALC={
+ num(v){const lo=int(v.min,-1e9,1e9,"Minimum"),hi=int(v.max,-1e9,1e9,"Maximum"),n=int(v.count,1,1000,"Count"),d=int(v.dec,0,6,"Decimals");if(hi<lo)throw new Error("Maximum must not be below minimum");
+  const sc=Math.pow(10,d),L=lo*sc,span=hi*sc-L+1,r=mk(v.seed),out=[],seen=new Set();if(v.unique==="yes"&&n>span)throw new Error("Not enough different values in that range");
+  while(out.length<n){const k=L+Math.floor(r()*span);if(v.unique==="yes"){if(seen.has(k))continue;seen.add(k)}
+   const neg=k<0,a=Math.abs(k);let t=String(Math.floor(a/sc));if(d)t+="."+String(a%sc).padStart(d,"0");out.push((neg?"-":"")+t)}
+  return{result:out.join("\n"),count:out.length}},
+ str(v){const len=int(v.len,1,256,"Length"),n=int(v.count,1,100,"Count"),cs=CS[v.set];if(!cs)throw new Error("Unknown character set");const r=mk(v.seed),out=[];for(let i=0;i<n;i++){let s="";for(let j=0;j<len;j++)s+=cs[Math.floor(r()*cs.length)];out.push(s)}return{result:out.join("\n"),count:n}},
+ pick(v){const it=String(v.items).split("\n").map(x=>x.trim()).filter(x=>x!=="");if(!it.length)throw new Error("Add at least one item, one per line");if(it.length>1000)throw new Error("Up to 1000 items");const n=int(v.count,1,1000,"Count"),r=mk(v.seed),out=[];
+  if(v.unique==="yes"){if(n>it.length)throw new Error("Count is more than the number of items");for(let i=0;i<n;i++){const j=i+Math.floor(r()*(it.length-i));const t=it[i];it[i]=it[j];it[j]=t;out.push(it[i])}}
+  else for(let i=0;i<n;i++)out.push(it[Math.floor(r()*it.length)]);return{result:out.join("\n"),count:n}},
+ dice(v){const m=String(v.expr).trim().toLowerCase().match(/^(\d{1,3})d(\d{1,4})([+-]\d{1,6})?$/);if(!m)throw new Error("Use a roll like 2d6 or 1d20+5");const n=+m[1],s=+m[2],k=m[3]?+m[3]:0;if(n<1||n>100)throw new Error("Roll 1 to 100 dice");if(s<2||s>1000)throw new Error("Dice need 2 to 1000 sides");
+  const r=mk(v.seed),rolls=[];let sum=0;for(let i=0;i<n;i++){const x=Math.floor(r()*s)+1;rolls.push(x);sum+=x}return{rolls:rolls.join(", "),sum:sum+k,expr:n+"d"+s+(k>0?"+"+k:k<0?String(k):"")}},
+ color(v){const n=int(v.count,1,100,"Count"),r=mk(v.seed),out=[];for(let i=0;i<n;i++){const x=Math.floor(r()*16777216);const R=x>>16,G=(x>>8)&255,B=x&255;out.push(v.fmt==="rgb"?"rgb("+R+", "+G+", "+B+")":"#"+x.toString(16).padStart(6,"0"))}return{result:out.join("\n"),count:n}}
+};
+function compute(kind,v){try{return CALC[kind](v)}catch(e){return E(e.message)}}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>

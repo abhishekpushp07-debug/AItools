@@ -114,3 +114,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: util6 increment: 5 CSV tools (csv-validator, csv-sort-filter, csv-split-column, csv-merge-columns, csv-missing-values), index 392. Oracle: python csv strict, 1644 checks x3 engines.
 - 2026-12-04: media4 increment: 3 video tools (video-inspector, video-frames 'Video Frames at Chosen Times', video-thumbnails), index 395. Oracle: ffprobe/ffmpeg on VP8 webm fixtures (tests/harness/vfx), 876 checks x3 engines.
 - 2026-12-04: biz increment: 6 document generators (invoice, receipt, quote, purchase-order, proforma-invoice, bill), index 401. Oracle: exact integer-cent arithmetic in Python, 2409 checks x3 engines.
+- 2026-12-04: rnd increment: 5 random tools (random-number, random-string-generator, random-picker, dice-roller, random-color-generator), index 406. Optional seed (mulberry32 + FNV-1a) gives exact oracle match; unseeded uses crypto with property/chi-square tests.

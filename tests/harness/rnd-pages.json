@@ -1,0 +1,1 @@
+[["ca", "util/random-number", "num", ["min", "max", "count", "dec", "unique", "seed"]], ["ca", "util/random-string-generator", "str", ["len", "count", "set", "seed"]], ["ca", "util/random-picker", "pick", ["items", "count", "unique", "seed"]], ["ca", "util/dice-roller", "dice", ["expr", "seed"]], ["ca", "util/random-color-generator", "color", ["count", "fmt", "seed"]]]
