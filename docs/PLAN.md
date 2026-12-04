@@ -108,3 +108,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev/: 5 tools (hex-viewer, url-parser, contrast-checker, golden-ratio-calculator, cidr-splitter). Index 357. Oracle-tested 3 engines. Harness has mk.sh (PAT minting script, no secrets). Rebuild env after a reset: npm i playwright, npx playwright install chromium firefox (foreground, ~25s), cp tests/harness to /tmp/pw, run server and tests in the same call.
 - util/: 4 tools (scientific-calculator, timezone-converter, iso-8601-formatter, relative-time-calculator). Index 361. Oracle-tested 3 engines.
 - data/: 5 tools (json-path, json-to-typescript, json-to-sql, csv-cleaner, json-diff). Index 366. Oracle-tested 3 engines.
+- 2026-12-04: media3 increment: 9 audio tools (volume, fade, reverse, mono, normalize, speed, remove-silence, joiner, inspector), index 375. Oracle: 248 exact-byte WAV cases + 40 info cases x 3 engines.

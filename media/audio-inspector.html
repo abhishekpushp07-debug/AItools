@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audio Inspector | AItools</title>
+<meta name="description" content="See channels, sample rate, duration, peak and RMS of an audio file.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/media/audio-inspector.html"><meta property="og:title" content="Audio Inspector | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/media/audio-inspector.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Audio Inspector","description":"See channels, sample rate, duration, peak and RMS of an audio file.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/media/audio-inspector.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Audio Inspector</h1>
+<p class="mu">See channels, sample rate, duration, peak and RMS of an audio file. 16-bit WAV files are read and written exactly. MP3, OGG, FLAC and M4A are decoded by your browser, and results are saved as WAV. Nothing is uploaded.</p>
+<div class="row"><label>Audio file <input type="file" class="fi" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.opus"></label></div>
+<div class="row"></div>
+<div class="row"><button id="go">Inspect</button><a id="dl" hidden>Download</a><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>const KIND="info",OUTNAME="info";
+(function(){"use strict";
+const $=id=>document.getElementById(id);
+const E=m=>{throw new Error(m)};
+function parseWav(u){if(u.length<12)return null;const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);const tag=(o)=>String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]);
+ if(tag(0)!=="RIFF"||tag(8)!=="WAVE")return null;let p=12,fmt=null,data=null;
+ while(p+8<=u.length){const id=tag(p),sz=dv.getUint32(p+4,true);if(id==="fmt "&&p+24<=u.length)fmt={tag:dv.getUint16(p+8,true),ch:dv.getUint16(p+10,true),rate:dv.getUint32(p+12,true),bits:dv.getUint16(p+22,true)};
+  if(id==="data"){data={s:p+8,n:Math.min(sz,u.length-(p+8))};break}p+=8+sz+(sz&1)}
+ if(!fmt||!data||fmt.tag!==1||fmt.bits!==16||fmt.ch<1||fmt.ch>8||fmt.rate<1)return null;
+ const frames=Math.floor(data.n/(2*fmt.ch)),d=new Int16Array(frames*fmt.ch);for(let i=0;i<d.length;i++)d[i]=dv.getInt16(data.s+2*i,true);return{ch:fmt.ch,rate:fmt.rate,frames,data:d}}
+function encodeWav(a){const n=a.data.length,b=new Uint8Array(44+2*n),dv=new DataView(b.buffer);const w=(o,s)=>{for(let i=0;i<4;i++)b[o+i]=s.charCodeAt(i)};
+ w(0,"RIFF");dv.setUint32(4,36+2*n,true);w(8,"WAVE");w(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,a.ch,true);dv.setUint32(24,a.rate,true);dv.setUint32(28,a.rate*a.ch*2,true);dv.setUint16(32,a.ch*2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,2*n,true);
+ for(let i=0;i<n;i++)dv.setInt16(44+2*i,a.data[i],true);return b}
+async function load(file){const u=new Uint8Array(await file.arrayBuffer());return await loadBytes(u)}
+async function loadBytes(u){const w=parseWav(u);if(w)return w;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)E("This browser cannot decode that file");const c=new AC();let b;try{b=await c.decodeAudioData(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength))}catch(e){c.close();E("Could not decode this file as audio")}c.close();
+ const ch=Math.min(b.numberOfChannels,8),fr=b.length,d=new Int16Array(fr*ch);for(let k=0;k<ch;k++){const x=b.getChannelData(k);for(let i=0;i<fr;i++){const v=Math.floor(x[i]*32767+0.5);d[i*ch+k]=v>32767?32767:v<-32768?-32768:v}}return{ch,rate:b.sampleRate,frames:fr,data:d}}
+const cl=v=>v>32767?32767:v<-32768?-32768:v;
+const rd=x=>Math.floor(x+0.5);
+function mapAll(a,fn){const d=new Int16Array(a.data.length);for(let i=0;i<a.frames;i++){const g=fn(i);for(let k=0;k<a.ch;k++)d[i*a.ch+k]=cl(rd(a.data[i*a.ch+k]*g))}return{ch:a.ch,rate:a.rate,frames:a.frames,data:d}}
+function num(x,lo,hi,nm){const v=Number(x);if(!Number.isFinite(v)||v<lo||v>hi)E(nm+" must be a number from "+lo+" to "+hi);return v}
+const OPS={
+ volume(A,p){const g=num(p.pct,0,1000,"Volume")/100;return mapAll(A[0],()=>g)},
+ fade(A,p){const a=A[0],fi=num(p.fin,0,3600,"Fade in"),fo=num(p.fout,0,3600,"Fade out");const ni=Math.min(a.frames,Math.floor(fi*a.rate)),no=Math.min(a.frames,Math.floor(fo*a.rate));
+  return mapAll(a,i=>{let g=1;if(i<ni)g*=i/ni;if(i>=a.frames-no)g*=(a.frames-1-i)/no;return g})},
+ reverse(A){const a=A[0],d=new Int16Array(a.data.length);for(let i=0;i<a.frames;i++)for(let k=0;k<a.ch;k++)d[i*a.ch+k]=a.data[(a.frames-1-i)*a.ch+k];return{ch:a.ch,rate:a.rate,frames:a.frames,data:d}},
+ mono(A){const a=A[0];if(a.ch===1)return a;const d=new Int16Array(a.frames);for(let i=0;i<a.frames;i++){let s=0;for(let k=0;k<a.ch;k++)s+=a.data[i*a.ch+k];d[i]=Math.floor(s/a.ch)}return{ch:1,rate:a.rate,frames:a.frames,data:d}},
+ normalize(A,p){const a=A[0],t=num(p.pct,1,100,"Target peak");let pk=0;for(const v of a.data)pk=Math.max(pk,Math.abs(v));if(pk===0)E("The audio is silent, nothing to normalize");const g=(t/100*32767)/pk;return mapAll(a,()=>g)},
+ speed(A,p){const a=A[0],f=num(p.factor,0.25,4,"Speed factor");const m=Math.floor(a.frames/f);if(m<1)E("The result would be empty");const d=new Int16Array(m*a.ch);
+  for(let j=0;j<m;j++){const pos=j*f,i0=Math.floor(pos),fr=pos-i0,i1=Math.min(i0+1,a.frames-1);for(let k=0;k<a.ch;k++){const x=a.data[i0*a.ch+k],y=a.data[i1*a.ch+k];d[j*a.ch+k]=cl(rd(x+(y-x)*fr))}}return{ch:a.ch,rate:a.rate,frames:m,data:d}},
+ silence(A,p){const a=A[0],thr=num(p.thr,0,50,"Threshold")/100*32768,mn=num(p.min,1,60000,"Minimum silence");const minF=Math.max(1,Math.ceil(mn*a.rate/1000));
+  const sil=new Uint8Array(a.frames);for(let i=0;i<a.frames;i++){let m=0;for(let k=0;k<a.ch;k++)m=Math.max(m,Math.abs(a.data[i*a.ch+k]));sil[i]=m<=thr?1:0}
+  const keep=new Uint8Array(a.frames).fill(1);let i=0;while(i<a.frames){if(!sil[i]){i++;continue}let j=i;while(j<a.frames&&sil[j])j++;if(j-i>=minF)for(let q=i;q<j;q++)keep[q]=0;i=j}
+  let n=0;for(const k of keep)n+=k;if(!n)E("Everything is silent at this threshold");const d=new Int16Array(n*a.ch);let o=0;for(let q=0;q<a.frames;q++)if(keep[q]){for(let k=0;k<a.ch;k++)d[o++]=a.data[q*a.ch+k]}return{ch:a.ch,rate:a.rate,frames:n,data:d}},
+ join(A){if(A.length<2)E("Choose two files");const a=A[0],b=A[1];if(a.ch!==b.ch||a.rate!==b.rate)E("Both files need the same channels and sample rate ("+a.ch+" ch, "+a.rate+" Hz vs "+b.ch+" ch, "+b.rate+" Hz)");const d=new Int16Array(a.data.length+b.data.length);d.set(a.data);d.set(b.data,a.data.length);return{ch:a.ch,rate:a.rate,frames:a.frames+b.frames,data:d}}
+};
+function info(a){let pk=0,ss=0;for(const v of a.data){pk=Math.max(pk,Math.abs(v));ss+=v*v}return{channels:a.ch,rate:a.rate,frames:a.frames,duration:a.frames/a.rate,peak:pk,peakpct:pk/32768*100,rms:a.data.length?Math.sqrt(ss/a.data.length):0}}
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+window.__audio={kind:KIND,async run(kind,list,p){const A=[];for(const s of list)A.push(await loadBytes(unb64(s)));if(kind==="info")return info(A[0]);return b64(encodeWav(OPS[kind](A,p)))},last:0};
+function params(){const p={};document.querySelectorAll(".p").forEach(e=>p[e.name]=e.value);return p}
+let url=null;
+$("go").addEventListener("click",async()=>{const st=$("st");st.textContent="Working...";$("dl").hidden=true;
+ try{const files=[...document.querySelectorAll(".fi")].map(e=>e.files[0]);if(files.some(x=>!x))E(files.length>1?"Choose both files":"Choose a file first");const A=[];for(const f of files)A.push(await load(f));
+  if(KIND==="info"){const r=info(A[0]);$("res").innerHTML=[["Channels",r.channels],["Sample rate",r.rate+" Hz"],["Frames",r.frames],["Duration",r.duration.toFixed(3)+" s"],["Peak",r.peak+" ("+r.peakpct.toFixed(2)+"% of full scale)"],["RMS",r.rms.toFixed(2)]].map(x=>"<dt>"+x[0]+"</dt><dd>"+x[1]+"</dd>").join("");st.textContent="";window.__audio.last=Date.now();return}
+  const out=OPS[KIND](A,params());const bytes=encodeWav(out);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));
+  const dl=$("dl");dl.href=url;dl.download=OUTNAME;dl.hidden=false;dl.textContent="Download "+OUTNAME;st.textContent=out.frames+" frames, "+out.ch+" ch, "+out.rate+" Hz, "+(out.frames/out.rate).toFixed(2)+" s";window.__audio.last=Date.now()}
+ catch(e){st.textContent="Error: "+e.message}});
+})();
+</script></body></html>
