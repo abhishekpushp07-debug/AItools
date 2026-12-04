@@ -132,3 +132,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev17 (Dec 4): image-to-ico, placeholder-image; index 459; 150 oracle checks + ix suites 0 fail
 - dev18-20 (Dec 4): twos-complement, ieee754, gitignore, luhn, isbn, iban, crc32/adler32, bitwise, leap-year, collatz, ordinal; index 470; oracle suites 0 fail
 - dev21-23 (Dec 4): 15 tools (fibonacci, gray, bcd, nCr/nPr, palindrome, robots.txt, flexbox, css triangle, htaccess, caesar, vigenere, atbash, nato, anagram, line numberer); index 485; oracle suites 0 fail
+- dev24-26 (Dec 4): 10 tools (base85, base58, punycode, uuencode, password entropy, download time, median/mode, resistor colors, bitrate, mpg); index 495; oracle suites 0 fail
