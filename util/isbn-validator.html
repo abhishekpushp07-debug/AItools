@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISBN Validator and Converter | AItools</title>
+<meta name="description" content="Check an ISBN-10 or ISBN-13 and convert between them.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/isbn-validator.html"><meta property="og:title" content="ISBN Validator and Converter | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/isbn-validator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ISBN Validator and Converter","description":"Check an ISBN-10 or ISBN-13 and convert between them.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/isbn-validator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>ISBN Validator and Converter</h1>
+<p class="mu">Check an ISBN-10 or ISBN-13 and convert between them. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>ISBN <input class="f" name="value" value="978-0-306-40615-7" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res" style="white-space:pre-wrap"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="isbn";const OUT=[["valid", "Valid"], ["type", "Format"], ["isbn10", "ISBN-10"], ["isbn13", "ISBN-13"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const wrap=fn=>v=>{try{return fn(v)}catch(e){return E(e.message)}};
+const IB={"GB":22,"DE":22,"FR":27,"ES":24,"IT":27,"NL":18,"BE":16,"CH":21,"AT":20,"IE":22,"PT":25};
+function luhn(v){const s=String(v.value).replace(/[ -]/g,"");if(!/^\d{2,30}$/.test(s))throw new Error("Enter 2 to 30 digits (spaces and hyphens are fine)");
+ const sum=(str,start)=>{let t=0,dbl=start;for(let i=str.length-1;i>=0;i--){let d=+str[i];if(dbl){d*=2;if(d>9)d-=9}t+=d;dbl=!dbl}return t};
+ return{valid:sum(s,false)%10===0?"yes":"no",expected:String((10-sum(s.slice(0,-1),true)%10)%10),digits:s.length}}
+function isbn(v){const s=String(v.value).replace(/[ -]/g,"").toUpperCase();
+ if(/^\d{9}[\dX]$/.test(s)){let t=0;for(let i=0;i<10;i++)t+=(10-i)*(s[i]==="X"?10:+s[i]);const ok=t%11===0;
+  let i13="n/a";if(ok){const b="978"+s.slice(0,9);let u=0;for(let i=0;i<12;i++)u+=(+b[i])*(i%2?3:1);i13=b+String((10-u%10)%10)}
+  return{valid:ok?"yes":"no",type:"ISBN-10",isbn10:ok?s:"n/a",isbn13:i13}}
+ if(/^\d{13}$/.test(s)){let t=0;for(let i=0;i<13;i++)t+=(+s[i])*(i%2?3:1);const ok=t%10===0;let i10="n/a";
+  if(ok&&s.startsWith("978")){const b=s.slice(3,12);let u=0;for(let i=0;i<9;i++)u+=(10-i)*(+b[i]);const c=(11-u%11)%11;i10=b+(c===10?"X":String(c))}
+  return{valid:ok?"yes":"no",type:"ISBN-13",isbn10:i10,isbn13:ok?s:"n/a"}}
+ throw new Error("An ISBN has 10 or 13 characters")}
+function iban(v){const s=String(v.value).replace(/ /g,"").toUpperCase();if(!/^[A-Z]{2}\d\d[A-Z0-9]{11,30}$/.test(s))throw new Error("Use letters for the country, 2 check digits, then the account part");
+ const r=s.slice(4)+s.slice(0,4);let m=0;for(const ch of r){const d=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55);for(const x of d)m=(m*10+(+x))%97}
+ const cc=s.slice(0,2),exp=IB[cc];const lenok=exp===undefined||exp===s.length;
+ return{valid:(m===1&&lenok)?"yes":"no",country:cc,length:s.length,expected:exp===undefined?"n/a":exp,formatted:s.replace(/(.{4})/g,"$1 ").trim()}}
+let T=null;function tab(){if(T)return T;T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):c>>>1;T.push(c>>>0)}return T}
+function crc(v){const b=new TextEncoder().encode(String(v.text));const t=tab();let c=0xFFFFFFFF;for(const x of b)c=t[(c^x)&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
+ let a=1,s=0;for(const x of b){a=(a+x)%65521;s=(s+a)%65521}const ad=((s*65536)+a)>>>0;
+ return{crc32:c.toString(16).padStart(8,"0"),adler32:ad.toString(16).padStart(8,"0"),bytes:b.length}}
+const CALC={luhn:wrap(luhn),isbn:wrap(isbn),iban:wrap(iban),crc:wrap(crc)};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
