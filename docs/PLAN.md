@@ -91,3 +91,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: index dedupe: removed 23 inline tools that duplicated dedicated pages (kept Text Cleaner, which has no dedicated equivalent); saved favorites and recents migrate to the dedicated page ids; old ids still open the dedicated page. Index now 139 tools. ix4 test 249 checks.
 - 2026-12-04: media/video-frame (canvas frame capture to PNG/JPEG/WebP, step buttons; 294 checks vs ffmpeg raw decode).
 - 2026-12-04: 11 case-converter pages (text/), index at 151 tools; docs/GAP.md added (gap vs jellykit, 546 tools).
+- 2026-12-04: 13 line/extract tools (text/), index at 164 tools.

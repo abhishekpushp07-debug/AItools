@@ -151,4 +151,17 @@
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/text/uppercase.html</loc></url>
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/text/title-case.html</loc></url>
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/text/sentence-case.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/remove-duplicate-lines.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/sort-lines.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/reverse-lines.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/remove-empty-lines.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/shuffle-lines.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/line-numbers.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/trim-whitespace.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/remove-extra-spaces.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/extract-urls.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/extract-emails.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/extract-hashtags.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/extract-mentions.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/text/extract-numbers.html</loc></url>
 </urlset>

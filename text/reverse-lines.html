@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reverse Lines | AItools</title>
+<meta name="description" content="Reverse the order of lines.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/text/reverse-lines.html"><meta property="og:title" content="Reverse Lines | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/text/reverse-lines.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Reverse Lines","description":"Reverse the order of lines.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/text/reverse-lines.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Reverse Lines</h1>
+<p class="mu">Reverse the order of lines. Runs in your browser; nothing is uploaded.</p>
+<textarea id="in" aria-label="Input text" spellcheck="false" placeholder="Type or paste text">first
+second
+third</textarea>
+<div class="row"> <button id="cp">Copy result</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<textarea id="out" aria-label="Result" readonly spellcheck="false"></textarea>
+<footer class="mu"><p>Related: <a href="text-tools.html">Text Tools</a> &middot; <a href="word-frequency.html">Word Frequency</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="reverse";const $=id=>document.getElementById(id);
+
+const split=t=>t.split(/\r?\n/);
+const FN={
+ dedupe(t,o){const s=new Set(),r=[];for(const l of split(t)){const k=o.ic?l.toLowerCase():l;if(!s.has(k)){s.add(k);r.push(l)}}return r.join("\n")},
+ sort(t,o){const L=split(t).map((l,i)=>[l,i]);const num=l=>{const m=/^\s*[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/.exec(l);return m?Number(m[0]):null};
+  let c;switch(o.mode){case"za":c=(a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0;break;
+   case"aic":c=(a,b)=>{const x=a[0].toLowerCase(),y=b[0].toLowerCase();return x<y?-1:x>y?1:0};break;
+   case"len":c=(a,b)=>a[0].length-b[0].length;break;
+   case"num":c=(a,b)=>{const x=num(a[0]),y=num(b[0]);if(x===null&&y===null)return 0;if(x===null)return 1;if(y===null)return -1;return x<y?-1:x>y?1:0};break;
+   default:c=(a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0}
+  return L.sort((a,b)=>c(a,b)||a[1]-b[1]).map(x=>x[0]).join("\n")},
+ reverse(t){return split(t).reverse().join("\n")},
+ empty(t){return split(t).filter(l=>!/^[ \t]*$/.test(l)).join("\n")},
+ shuffle(t){const a=split(t);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.join("\n")},
+ number(t){return split(t).map((l,i)=>(i+1)+". "+l).join("\n")},
+ trim(t){return split(t).map(l=>l.replace(/^[ \t]+|[ \t]+$/g,"")).join("\n")},
+ spaces(t){return split(t).map(l=>l.replace(/[ \t]+/g," ").replace(/^ | $/g,"")).join("\n")},
+};
+const EX={
+ urls:[/https?:\/\/[^\s<>"')\]]+/gi,m=>m.replace(/[.,;:!?]+$/,"")],
+ emails:[/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g,m=>m],
+ hashtags:[/(?<![A-Za-z0-9_#])#[A-Za-z0-9_]+/g,m=>m],
+ mentions:[/(?<![A-Za-z0-9_@.])@[A-Za-z0-9_]{1,30}/g,m=>m],
+ numbers:[/-?\d+(?:\.\d+)?/g,m=>m]};
+function convert(t,o){o=o||{};if(FN[KIND])return FN[KIND](t,o);
+ const [re,fix]=EX[KIND];let r=(t.match(re)||[]).map(fix);if(o.u)r=[...new Set(r)];return r.join("\n")}
+
+function opts(){const e=$("o");return !e?{}:e.type==="checkbox"?{[e.name]:e.checked}:{[e.name]:e.value}}
+window.__tx={convert,kind:KIND,opts};
+function run(){const t=$("in").value;const r=convert(t,opts());$("out").value=r;$("st").textContent=(r===""?0:r.split("\n").length)+" lines in result"}
+$("in").addEventListener("input",run);if($("o"))$("o").addEventListener("change",run);
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Copied."}catch(e){$("out").select();$("st").textContent="Press Ctrl+C to copy."}});
+run()})();</script></body></html>
