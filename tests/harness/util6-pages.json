@@ -1,0 +1,1 @@
+[["ca", "util/csv-validator", "valid", ["csv", "delim"]], ["ca", "util/csv-sort-filter", "sortf", ["csv", "delim", "col", "filter", "order", "mode"]], ["ca", "util/csv-split-column", "split", ["csv", "delim", "col", "sep"]], ["ca", "util/csv-merge-columns", "merge", ["csv", "delim", "cols", "join", "name", "keep"]], ["ca", "util/csv-missing-values", "missing", ["csv", "delim"]]]

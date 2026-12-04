@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSV Merge Columns | AItools</title>
+<meta name="description" content="Join two or more columns into one new column with a joiner.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/csv-merge-columns.html"><meta property="og:title" content="CSV Merge Columns | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/csv-merge-columns.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CSV Merge Columns","description":"Join two or more columns into one new column with a joiner.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/csv-merge-columns.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>CSV Merge Columns</h1>
+<p class="mu">Join two or more columns into one new column with a joiner. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>CSV<br><textarea class="f" name="csv" rows="4" spellcheck="false">first,last,city
+Ann,Lee,Paris
+Bob,Ray,Rome</textarea></label><label>Delimiter <select class="f" name="delim"><option value="comma" selected>Comma</option><option value="semicolon">Semicolon</option><option value="tab">Tab</option><option value="pipe">Pipe</option></select></label><label>Columns (names or numbers, comma separated) <input class="f" name="cols" value="first,last" inputmode="decimal" autocomplete="off"></label><label>Joiner <input class="f" name="join" value=" " inputmode="decimal" autocomplete="off"></label><label>New column name <input class="f" name="name" value="full name" inputmode="decimal" autocomplete="off"></label><label>Keep the originals <select class="f" name="keep"><option value="yes">Yes</option><option value="no" selected>No</option></select></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="merge";const OUT=[["csv", "Result"], ["columns", "Columns"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const DL={comma:",",semicolon:";",tab:"\t",pipe:"|"};
+function parse(t,d){const rows=[];let i=0;const n=t.length;
+ while(i<n){if(t[i]==="\n"){i++;continue}if(t[i]==="\r"){i++;if(t[i]==="\n")i++;continue}
+  const row=[];
+  for(;;){let f="";
+   if(t[i]==="\""){i++;for(;;){if(i>=n)throw new Error("A quoted field is never closed");if(t[i]==="\""){if(t[i+1]==="\""){f+="\"";i+=2;continue}i++;break}f+=t[i++]}
+    if(i<n&&t[i]!==d&&t[i]!=="\n"&&t[i]!=="\r")throw new Error("Unexpected text after a closing quote")}
+   else{while(i<n&&t[i]!==d&&t[i]!=="\n"&&t[i]!=="\r")f+=t[i++]}
+   row.push(f);
+   if(i>=n)break;
+   if(t[i]===d){i++;continue}
+   if(t[i]==="\r"){i++;if(t[i]==="\n")i++}else i++;break}
+  rows.push(row)}
+ return rows}
+const q=(f,d)=>(f.includes(d)||f.includes("\"")||f.includes("\n")||f.includes("\r"))?"\""+f.replace(/"/g,"\"\"")+"\"":f;
+const ser=(rows,d)=>rows.map(r=>r.map(x=>q(x,d)).join(d)).join("\n");
+function load(v){const t=String(v.csv);if(!t.trim())throw new Error("Paste some CSV");const d=DL[v.delim];if(!d)throw new Error("Unknown delimiter");const rows=parse(t,d);if(!rows.length)throw new Error("Paste some CSV");return{rows,d}}
+function col(h,x){const s=String(x).trim();if(/^\d+$/.test(s)){const k=+s;if(k<1||k>h.length)throw new Error("Column "+k+" does not exist");return k-1}const k=h.indexOf(s);if(k<0)throw new Error("No column named \""+s+"\"");return k}
+const pad=(rows,w)=>rows.map(r=>r.length<w?r.concat(Array(w-r.length).fill("")):r);
+const NUM=/^-?\d+(\.\d+)?$/;
+const wrap=fn=>v=>{try{return fn(v)}catch(e){return E(e.message)}};
+const CALC={
+ valid:wrap(v=>{const {rows}=load(v);const w=rows[0].length;let bad=0;for(let i=1;i<rows.length;i++)if(rows[i].length!==w){bad=i+1;break}return{rows:rows.length-1,columns:w,consistent:bad?"no":"yes",badrow:bad}}),
+ sortf:wrap(v=>{const {rows,d}=load(v);const h=rows[0];const c=col(h,v.col);let body=rows.slice(1);const fl=String(v.filter).toLowerCase();if(fl)body=body.filter(r=>(r[c]||"").toLowerCase().includes(fl));
+  const key=r=>r[c]||"";const o=v.order;if(o==="asc"||o==="desc"){const sg=o==="asc"?1:-1;
+   if(v.mode==="number"){const A=body.filter(r=>NUM.test(key(r).trim())),B=body.filter(r=>!NUM.test(key(r).trim()));A.sort((x,y)=>sg*(parseFloat(key(x))-parseFloat(key(y))));body=A.concat(B)}
+   else body=body.slice().sort((x,y)=>key(x)<key(y)?-sg:key(x)>key(y)?sg:0)}
+  return{csv:ser([h].concat(body),d),rows:body.length}}),
+ split:wrap(v=>{const {rows,d}=load(v);const h=rows[0];const c=col(h,v.col);const sep=String(v.sep);if(!sep)throw new Error("Enter a separator");const P=pad(rows,h.length);
+  const parts=P.slice(1).map(r=>r[c].split(sep));const N=Math.max(1,...parts.map(p=>p.length));const names=[];for(let k=1;k<=N;k++)names.push(h[c]+" "+k);
+  const out=[P[0].slice(0,c).concat(names,P[0].slice(c+1))];P.slice(1).forEach((r,i)=>{const p=parts[i].concat(Array(N-parts[i].length).fill(""));out.push(r.slice(0,c).concat(p,r.slice(c+1)))});return{csv:ser(out,d),parts:N}}),
+ merge:wrap(v=>{const {rows,d}=load(v);const h=rows[0];const P=pad(rows,h.length);const ix=String(v.cols).split(",").map(x=>col(h,x));if(ix.length<2)throw new Error("Choose at least two columns, like 1,3");
+  const nm=String(v.name)||"Merged";const drop=v.keep==="no"?new Set(ix):new Set();const out=P.map((r,i)=>r.filter((_,k)=>!drop.has(k)).concat(i===0?nm:ix.map(k=>r[k]).join(String(v.join))));return{csv:ser(out,d),columns:out[0].length}}),
+ missing:wrap(v=>{const {rows}=load(v);const h=rows[0];if(rows.length<2)throw new Error("There are no data rows");const P=pad(rows,h.length).slice(1);const cnt=h.map((_,k)=>P.filter(r=>r[k].trim()==="").length);
+  return{report:h.map((x,k)=>x+": "+cnt[k]+" empty ("+Math.floor(100*cnt[k]/P.length)+"%)").join("\n"),empty:cnt.reduce((a,b)=>a+b,0),rows:P.length}})
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
