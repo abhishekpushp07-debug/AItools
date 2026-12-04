@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video Frame Extractor - Save Any Frame as PNG, JPEG or WebP | AItools</title>
+<meta name="description" content="Pick a moment in a video and save that frame as PNG, JPEG or WebP at full resolution. Step frame by frame. Uses your browser video decoder; nothing is uploaded.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/media/video-frame.html"><meta property="og:title" content="Video Frame Extractor | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/media/video-frame.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Video Frame Extractor","description":"Save a video frame as an image.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/media/video-frame.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Video Frame Extractor</h1>
+<p class="mu">Open a video your browser can play, move to a moment and save that frame as an image at the video's full size. Nothing is uploaded.</p>
+<div class="row"><input type="file" id="f" accept="video/*" aria-label="Video file"></div>
+<div id="info" class="mu" role="status" aria-live="polite">No video loaded.</div>
+<video id="v" controls playsinline muted preload="auto" style="max-width:100%;max-height:50vh;display:none" aria-label="Video preview"></video>
+<div class="row"><label>Time (s) <input type="number" id="t" min="0" step="0.001" value="0" style="width:120px"></label>
+<button id="prev" aria-label="Back one step">&minus; step</button><button id="next" aria-label="Forward one step">+ step</button>
+<label>Step (s) <input type="number" id="st" min="0.001" step="0.001" value="0.04" style="width:90px"></label></div>
+<div class="row"><label>Format <select id="fmt"><option value="image/png" selected>PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label>
+<label>Quality <input type="number" id="q" min="0.1" max="1" step="0.05" value="0.92" style="width:80px"></label>
+<button id="go" disabled>Capture frame</button><a id="dl" hidden>Download</a><span id="msg" class="mu" role="status" aria-live="polite"></span></div>
+<img id="pv" alt="Captured frame" style="max-width:100%;display:none">
+<footer class="mu"><p>Related: <a href="audio-trim-wav.html">Audio Trim and WAV Converter</a> &middot; <a href="../images/image-convert.html">Image Convert</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const v=$("v");let url=null,dl=null;
+const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"};
+function seek(t){return new Promise((res,rej)=>{
+  t=Math.max(0,Math.min(isFinite(v.duration)?v.duration:t,t));
+  const done=()=>{v.removeEventListener("seeked",done);v.removeEventListener("error",err);
+    const fin=()=>res(t);if(v.requestVideoFrameCallback){let called=false;v.requestVideoFrameCallback(()=>{called=true;fin()});setTimeout(()=>{if(!called)fin()},400)}else fin()};
+  const err=()=>{v.removeEventListener("seeked",done);v.removeEventListener("error",err);rej(new Error("seek failed"))};
+  v.addEventListener("seeked",done);v.addEventListener("error",err);
+  if(Math.abs(v.currentTime-t)<1e-6){done();return}
+  v.currentTime=t})}
+async function capture(t,type,q){
+  if(!v.videoWidth)throw new Error("No video loaded.");
+  if(t!==undefined)await seek(t);
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,type||"image/png",q));
+  if(!blob)throw new Error("This browser cannot save that format.");
+  return {blob,width:c.width,height:c.height,time:v.currentTime}}
+window.__vf={seek,capture,video:v};
+$("f").addEventListener("change",()=>{
+  const f=$("f").files[0];if(!f)return;$("go").disabled=true;$("dl").hidden=true;$("pv").style.display="none";$("msg").textContent="";
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.style.display="";v.src=url;$("info").textContent="Loading "+f.name+"...";window.__vf.name=f.name});
+v.addEventListener("loadeddata",()=>{$("info").textContent=(window.__vf.name||"video")+": "+v.videoWidth+" x "+v.videoHeight+", "+v.duration.toFixed(3)+" s";$("t").max=v.duration;$("t").value=0;$("go").disabled=false});
+v.addEventListener("error",()=>{$("info").textContent="This browser could not play that video file.";$("go").disabled=true});
+v.addEventListener("timeupdate",()=>{if(document.activeElement!==$("t"))$("t").value=v.currentTime.toFixed(3)});
+$("t").addEventListener("change",()=>{const t=parseFloat($("t").value);if(t>=0)seek(t)});
+function step(d){const s=parseFloat($("st").value)||0.04;v.pause();seek(Math.max(0,v.currentTime+d*s)).then(t=>{$("t").value=t.toFixed(3)})}
+$("prev").addEventListener("click",()=>step(-1));$("next").addEventListener("click",()=>step(1));
+$("go").addEventListener("click",async()=>{
+  try{v.pause();const type=$("fmt").value;const r=await capture(parseFloat($("t").value)||0,type,parseFloat($("q").value)||0.92);
+    if(dl)URL.revokeObjectURL(dl);dl=URL.createObjectURL(r.blob);
+    const base=(window.__vf.name||"video").replace(/\.[^.]+$/,"");const name=base+"-"+r.time.toFixed(3)+"s."+EXT[r.blob.type||type];
+    $("dl").href=dl;$("dl").download=name;$("dl").textContent="Download "+name+" ("+(r.blob.size/1024).toFixed(1)+" KB)";$("dl").hidden=false;
+    $("pv").src=dl;$("pv").style.display="";$("msg").textContent=r.width+" x "+r.height+" at "+r.time.toFixed(3)+" s";window.__vf.last=r}
+  catch(e){$("msg").textContent=e.message}});
+})();
+</script></body></html>

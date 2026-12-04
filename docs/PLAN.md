@@ -89,3 +89,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: text/slug-generator (NFKD accent removal, ligature map, separator/case/max length; 1977 checks vs Python unicodedata oracle).
 - 2026-12-04: text/word-frequency (Unicode word counts, case folding, min length, top N; 2889 checks vs Python unicodedata oracle).
 - 2026-12-04: index dedupe: removed 23 inline tools that duplicated dedicated pages (kept Text Cleaner, which has no dedicated equivalent); saved favorites and recents migrate to the dedicated page ids; old ids still open the dedicated page. Index now 139 tools. ix4 test 249 checks.
+- 2026-12-04: media/video-frame (canvas frame capture to PNG/JPEG/WebP, step buttons; 294 checks vs ffmpeg raw decode).
