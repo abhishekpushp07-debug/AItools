@@ -5,7 +5,7 @@ def head(title,desc,path,h1):
     h=open(ROOT+'/text/lorem-ipsum.html').read().split('<main>')[0]
     h=h.replace('Lorem Ipsum Generator - Words, Sentences, Paragraphs',html.escape(title)+' | AItools',1)
     h=h.replace('text/lorem-ipsum.html',path).replace('Lorem Ipsum Generator',html.escape(h1))
-    h=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="%s">'%html.escape(desc,quote=True),h)
+    _d='<meta name="description" content="%s">'%html.escape(desc,quote=True);h=re.sub(r'<meta name="description" content="[^"]*">',lambda m:_d,h)
     h=h.replace('Generate lorem ipsum placeholder text.',html.escape(desc,quote=True))
     h=h.replace(html.escape(title)+' | AItools | AItools',html.escape(title)+' | AItools')
     return h

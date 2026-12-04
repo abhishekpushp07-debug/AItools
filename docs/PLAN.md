@@ -92,3 +92,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - 2026-12-04: media/video-frame (canvas frame capture to PNG/JPEG/WebP, step buttons; 294 checks vs ffmpeg raw decode).
 - 2026-12-04: 11 case-converter pages (text/), index at 151 tools; docs/GAP.md added (gap vs jellykit, 546 tools).
 - 2026-12-04: 13 line/extract tools (text/), index at 164 tools.
+- 2026-12-04: 16 encoder/converter tools (dev/), index at 180 tools.
