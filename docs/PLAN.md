@@ -120,3 +120,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev7: ascii-table, markdown-toc, markdown-link-extractor, cron-helper; index 419
 - inputmode fix: removed inputmode=decimal from 92 non-numeric text inputs on 49 pages
 - dev8: sql-insert-generator, json-schema-generator, xml-validator; index 422
+- timers: stopwatch, timer, pomodoro-timer, countdown-timer, world-clock; index 427

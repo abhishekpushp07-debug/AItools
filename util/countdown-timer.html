@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Countdown Timer | AItools</title>
+<meta name="description" content="See how many days, hours, minutes and seconds are left until a date and time (UTC).">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/countdown-timer.html"><meta property="og:title" content="Countdown Timer | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/countdown-timer.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Countdown Timer","description":"See how many days, hours, minutes and seconds are left until a date and time (UTC).","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/countdown-timer.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Countdown Timer</h1>
+<p class="mu">See how many days, hours, minutes and seconds are left until a date and time (UTC). Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Target (UTC, YYYY-MM-DD HH:MM) <input class="f" name="target" value="2027-01-01 00:00" autocomplete="off"></label><label>Current time (UTC, blank = live) <input class="f" name="now" value="" autocomplete="off"></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="countdown";const OUT=[["status", "Status"], ["days", "Days"], ["hours", "Hours"], ["minutes", "Minutes"], ["seconds", "Seconds"], ["total", "Total seconds"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const p2=n=>String(n).padStart(2,"0");
+const wint=(s,lo,hi)=>{s=String(s).trim();if(!/^\d{1,12}$/.test(s))return null;const n=Number(s);return n>=lo&&n<=hi?n:null};
+function parseAt(s){const m=String(s).trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);if(!m)return null;const [y,mo,d,h,mi]=m.slice(1,6).map(Number),se=m[6]===undefined?0:Number(m[6]);if(y<1970||y>2200)return null;const t=Date.UTC(y,mo-1,d,h,mi,se);const q=new Date(t);if(q.getUTCFullYear()!==y||q.getUTCMonth()!==mo-1||q.getUTCDate()!==d||q.getUTCHours()!==h||q.getUTCMinutes()!==mi||q.getUTCSeconds()!==se)return null;return t}
+function zoneInfo(tz,t){const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});const o={};for(const p of f.formatToParts(new Date(t)))o[p.type]=p.value;
+ const loc=Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute,+o.second);const off=Math.round((loc-Math.floor(t/1000)*1000)/60000);const a=Math.abs(off);
+ return o.year+"-"+o.month+"-"+o.day+" "+o.hour+":"+o.minute+":"+o.second+" UTC"+(off<0?"-":"+")+p2(Math.floor(a/60))+":"+p2(a%60)}
+const CALC={
+ countdown(v){const tg=parseAt(v.target);if(tg===null)return E("Target must look like 2027-01-01 00:00 (UTC)");const ns=String(v.now).trim();let now;if(ns==="")now=Math.floor(Date.now()/1000)*1000;else{now=parseAt(ns);if(now===null)return E("Current time must look like 2026-12-04 09:30 (UTC)")}
+  const diff=Math.floor((tg-now)/1000);const past=diff<0;const a=Math.abs(diff);return{status:diff===0?"reached":past?"passed":"counting down",days:Math.floor(a/86400),hours:Math.floor(a%86400/3600),minutes:Math.floor(a%3600/60),seconds:a%60,total:a}},
+ world(v){const at=String(v.at).trim();let t;if(at==="")t=Math.floor(Date.now()/60000)*60000;else{t=parseAt(at);if(t===null)return E("Time must look like 2026-12-04 09:30 (UTC)")}
+  const zs=String(v.zones).split("\n").map(x=>x.trim()).filter(x=>x!=="");if(!zs.length)return E("Add at least one time zone, one per line");if(zs.length>12)return E("Up to 12 time zones");const out=[];
+  for(const z of zs){try{out.push(z+"  "+zoneInfo(z,t))}catch(e){return E("Unknown time zone: "+z)}}return{list:out.join("\n"),count:zs.length}}
+};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
