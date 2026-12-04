@@ -1,0 +1,1 @@
+[["security", "encrypt-text", "enct"], ["security", "decrypt-text", "dect"], ["security", "encrypt-file", "encf"], ["security", "decrypt-file", "decf"], ["files", "file-hash", "hash"]]
