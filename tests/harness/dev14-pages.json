@@ -1,0 +1,1 @@
+[["rsa-key-generator", "rsa", ["rsa-2048", "rsa-3072", "rsa-4096"]], ["key-pair-generator", "pair", ["rsa-2048", "rsa-3072", "ec-p256", "ec-p384", "ec-p521"]], ["ssh-key-generator", "ssh", ["rsa-2048", "rsa-3072", "ec-p256", "ec-p384"]]]

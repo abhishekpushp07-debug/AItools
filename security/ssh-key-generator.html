@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SSH Key Generator | AItools</title>
+<meta name="description" content="Generate an SSH key pair (RSA or ECDSA) with the public key line and SHA256 fingerprint.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/security/ssh-key-generator.html"><meta property="og:title" content="SSH Key Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/security/ssh-key-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SSH Key Generator","description":"Generate an SSH key pair (RSA or ECDSA) with the public key line and SHA256 fingerprint.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/security/ssh-key-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>SSH Key Generator</h1>
+<p class="mu">Generate an SSH key pair (RSA or ECDSA) with the public key line and SHA256 fingerprint. Keys are made in your browser with WebCrypto and never leave this page. Generate keys only on a device you trust.</p>
+<div class="row"><label>Key type <select id="type" name="type"><option value="rsa-2048">RSA 2048</option><option value="rsa-3072">RSA 3072</option><option value="ec-p256">ECDSA P-256</option><option value="ec-p384">ECDSA P-384</option></select></label><label>Comment <input id="cmt" value="me@aitools" style="width:12em"></label><button id="go">Generate</button><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<label>Public key (add to authorized_keys)<br><textarea id="pub" readonly spellcheck="false" aria-label="Public key" style="min-height:70px"></textarea></label><button id="cp">Copy public key</button><br><label>Fingerprint (SHA256)<br><input id="fp" readonly type="text" aria-label="Fingerprint"></label><br><label>Private key (PKCS#8 PEM)<br><textarea id="priv" readonly spellcheck="false" aria-label="Private key"></textarea></label><button id="cpp">Copy private key</button><p class="mu">The private key is standard PKCS#8 PEM. Current OpenSSH reads it directly (save it as a file and run chmod 600 on it).</p>
+<footer class="mu"><p>Related: <a href="random-hex.html">Random Hex Generator</a> &middot; <a href="../util/password-generator.html">Password Generator</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="ssh";const $=id=>document.getElementById(id);
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+const pem=(label,buf)=>{const b=b64(new Uint8Array(buf));return "-----BEGIN "+label+"-----\n"+b.match(/.{1,64}/g).join("\n")+"\n-----END "+label+"-----\n"};
+const T={"rsa-2048":{n:"RSA",a:{name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},u:["sign","verify"]},
+"rsa-3072":{n:"RSA",a:{name:"RSASSA-PKCS1-v1_5",modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},u:["sign","verify"]},
+"rsa-4096":{n:"RSA",a:{name:"RSASSA-PKCS1-v1_5",modulusLength:4096,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},u:["sign","verify"]},
+"ec-p256":{n:"EC",a:{name:"ECDSA",namedCurve:"P-256"},u:["sign","verify"],c:"nistp256"},
+"ec-p384":{n:"EC",a:{name:"ECDSA",namedCurve:"P-384"},u:["sign","verify"],c:"nistp384"},
+"ec-p521":{n:"EC",a:{name:"ECDSA",namedCurve:"P-521"},u:["sign","verify"],c:"nistp521"}};
+const str=u=>{const o=new Uint8Array(4+u.length);new DataView(o.buffer).setUint32(0,u.length);o.set(u,4);return o};
+const enc=s=>new TextEncoder().encode(s);
+const mp=u=>{let i=0;while(i<u.length-1&&u[i]===0)i++;u=u.subarray(i);if(u[0]&128){const o=new Uint8Array(u.length+1);o.set(u,1);u=o}return str(u)};
+const cat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+async function make(type,comment){const t=T[type];if(!t)throw new Error("Choose a key type");
+ if(!(window.crypto&&crypto.subtle))throw new Error("This browser has no WebCrypto (needs HTTPS or localhost)");
+ const kp=await crypto.subtle.generateKey(t.a,true,t.u);
+ const priv=pem("PRIVATE KEY",await crypto.subtle.exportKey("pkcs8",kp.privateKey));
+ const spki=await crypto.subtle.exportKey("spki",kp.publicKey);const pub=pem("PUBLIC KEY",spki);
+ const r={type,priv,pub};
+ if(KIND==="ssh"){const j=await crypto.subtle.exportKey("jwk",kp.publicKey);let blob;
+  if(t.n==="RSA")blob=cat([str(enc("ssh-rsa")),mp(unb64u(j.e)),mp(unb64u(j.n))]);
+  else{const len={nistp256:32,nistp384:48,nistp521:66}[t.c];const pad=(u)=>{const o=new Uint8Array(len);o.set(u,len-u.length);return o};
+   blob=cat([str(enc("ecdsa-sha2-"+t.c)),str(enc(t.c)),str(cat([new Uint8Array([4]),pad(unb64u(j.x)),pad(unb64u(j.y))]))])}
+  const algo=t.n==="RSA"?"ssh-rsa":"ecdsa-sha2-"+t.c;const c=String(comment||"").replace(/[\r\n]/g," ").trim();
+  r.line=algo+" "+b64(blob)+(c?" "+c:"");
+  const h=new Uint8Array(await crypto.subtle.digest("SHA-256",blob));r.fp="SHA256:"+b64(h).replace(/=+$/,"")}
+ return r}
+window.__keys={make,kind:KIND};
+let busy=false;
+async function run(){if(busy)return;busy=true;$("go").disabled=true;$("st").textContent="Generating...";
+ try{const r=await make($("type").value,$("cmt")?$("cmt").value:"");$("priv").value=r.priv;if(KIND==="ssh"){$("pub").value=r.line;$("fp").value=r.fp}else $("pub").value=r.pub;$("st").textContent="Done."}
+ catch(e){$("priv").value="";$("pub").value="";if($("fp"))$("fp").value="";$("st").textContent="Error: "+e.message}
+ busy=false;$("go").disabled=false}
+$("go").addEventListener("click",run);
+for(const id of["cp","cpp"]){}
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("pub").value);$("st").textContent="Public key copied."}catch(e){$("pub").select();$("st").textContent="Press Ctrl+C to copy."}});
+$("cpp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("priv").value);$("st").textContent="Private key copied. Keep it secret."}catch(e){$("priv").select();$("st").textContent="Press Ctrl+C to copy."}});
+run()})();</script></body></html>

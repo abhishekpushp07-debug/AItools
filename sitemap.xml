@@ -444,4 +444,7 @@
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/data/mock-csv.html</loc></url>
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/data/mock-json.html</loc></url>
 <url><loc>https://abhishekpushp07-debug.github.io/AItools/data/mock-data-generator.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/security/rsa-key-generator.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/security/key-pair-generator.html</loc></url>
+<url><loc>https://abhishekpushp07-debug.github.io/AItools/security/ssh-key-generator.html</loc></url>
 </urlset>
