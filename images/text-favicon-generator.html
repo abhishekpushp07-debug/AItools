@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Text Favicon Generator | AItools</title>
+<meta name="description" content="Make a favicon from one to three letters or an emoji on a colored square.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/text-favicon-generator.html"><meta property="og:title" content="Text Favicon Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/text-favicon-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Text Favicon Generator","description":"Make a favicon from one to three letters or an emoji on a colored square.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/text-favicon-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Text Favicon Generator</h1>
+<p class="mu">Make a favicon from one to three letters or an emoji on a colored square. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><label>Text (1 to 3 characters) <input class="f" name="text" value="A" type="text" autocomplete="off"></label><label>Background <input class="f" name="bg" value="#336699" type="color" autocomplete="off"></label><label>Text color <input class="f" name="fg" value="#ffffff" type="color" autocomplete="off"></label><label>Size (px) <input class="f" name="size" value="64" type="text" autocomplete="off"></label><label>Roundness (0 to 50) <input class="f" name="radius" value="20" type="text" autocomplete="off"></label><button id="dl" type="button">Download PNG</button><span id="st" class="mu" role="status" aria-live="polite"></span></div><canvas id="out" style="margin-top:12px"></canvas>
+<footer class="mu"><p>Related: <a href="image-to-ico.html">Image to ICO</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+function render(o){const s=Math.floor(Number(o.size));if(!(s>=16&&s<=512))throw new Error("Size must be 16 to 512");const r=Number(o.radius);if(!(r>=0&&r<=50))throw new Error("Roundness must be 0 to 50");
+ if(!/^#[0-9a-fA-F]{6}$/.test(o.bg)||!/^#[0-9a-fA-F]{6}$/.test(o.fg))throw new Error("Colors must look like #aabbcc");const t=Array.from(String(o.text)).slice(0,3).join("");
+ const c=document.createElement("canvas");c.width=c.height=s;const x=c.getContext("2d");const rr=Math.floor(s*r/100);x.fillStyle=o.bg;x.beginPath();x.moveTo(rr,0);x.arcTo(s,0,s,s,rr);x.arcTo(s,s,0,s,rr);x.arcTo(0,s,0,0,rr);x.arcTo(0,0,s,0,rr);x.closePath();x.fill();
+ if(t){x.fillStyle=o.fg;x.textAlign="center";x.textBaseline="middle";const fs=Math.floor(s*(t.length===1?0.7:t.length===2?0.5:0.38));x.font="bold "+fs+"px system-ui,sans-serif";x.fillText(t,s/2,s/2+fs*0.04)}return c}
+window.__fav={render};
+function run(){const o={};document.querySelectorAll(".f").forEach(e=>o[e.name]=e.value);try{const c=render(o);const out=$("out");out.width=c.width;out.height=c.height;out.getContext("2d").drawImage(c,0,0);$("st").textContent=c.width+" x "+c.height+" px"}catch(e){$("st").textContent="Error: "+e.message}}
+document.querySelectorAll(".f").forEach(e=>e.addEventListener("input",run));
+$("dl").addEventListener("click",()=>{$("out").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="favicon-"+$("out").width+".png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
+run()})();</script></body></html>

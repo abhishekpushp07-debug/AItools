@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to ASCII Art | AItools</title>
+<meta name="description" content="Turn a picture into text art made of characters.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-to-ascii.html"><meta property="og:title" content="Image to ASCII Art | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-to-ascii.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Image to ASCII Art","description":"Turn a picture into text art made of characters.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/image-to-ascii.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Image to ASCII Art</h1>
+<p class="mu">Turn a picture into text art made of characters. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><input id="f" type="file" accept="image/*" aria-label="Choose an image"><label>Columns <input id="cols" type="number" min="10" max="300" value="80"></label><label>Characters <select id="set"><option value="standard" selected>Standard</option><option value="blocks">Blocks</option><option value="simple">Simple</option><option value="binary">Binary</option></select></label><label><input id="inv" type="checkbox"> Invert</label><button id="cp" type="button">Copy</button><span id="st" class="mu" role="status" aria-live="polite"></span></div><pre id="out" style="overflow:auto;font-size:6px;line-height:6px;font-family:monospace;margin-top:12px"></pre>
+<footer class="mu"><p>Related: <a href="image-convert.html">Image Convert</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+const SETS={standard:"@%#*+=-:. ",blocks:"\u2588\u2593\u2592\u2591 ",simple:"#. ",binary:"10"};
+function map(d,w,h,set,inv){const cs=Array.from(SETS[set]||"");if(!cs.length)throw new Error("Unknown character set");const n=cs.length;const lines=[];
+ for(let y=0;y<h;y++){let l="";for(let x=0;x<w;x++){const i=(y*w+x)*4,a=d[i+3];const c=k=>Math.floor((d[i+k]*a+255*(255-a))/255);
+  const g=Math.floor((299*c(0)+587*c(1)+114*c(2))/1000);let k=Math.floor(g*n/256);if(inv)k=n-1-k;l+=cs[k]}lines.push(l)}return lines.join("\n")}
+async function conv(img,cols,set,inv){const w=Math.max(10,Math.min(300,Math.floor(cols)));const h=Math.max(1,Math.round(w*img.height/img.width*0.5));const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(img,0,0,w,h);return map(x.getImageData(0,0,w,h).data,w,h,set,inv)}
+window.__ascii={map,SETS};
+function load(f){const u=URL.createObjectURL(f),im=new Image();im.onload=async()=>{try{$("out").textContent=await conv(im,Number($("cols").value),$("set").value,$("inv").checked);$("st").textContent="Done."}catch(e){$("st").textContent="Error: "+e.message}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);$("st").textContent="Error: That file is not an image the browser can open"};im.src=u}
+let last=null;$("f").addEventListener("change",e=>{last=e.target.files[0];if(last)load(last)});["cols","set","inv"].forEach(i=>$(i).addEventListener("input",()=>{if(last)load(last)}));
+$("cp").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText($("out").textContent)});
+})();</script></body></html>
