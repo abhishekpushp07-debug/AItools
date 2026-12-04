@@ -1,0 +1,1 @@
+[["ca", "util/ipv6-calculator", "ipv6", ["addr"]], ["ca", "util/unicode-inspector", "unicode", ["text"]], ["ca", "util/whitespace-visualizer", "ws", ["text"]], ["ca", "util/sql-minifier", "sqlmin", ["sql"]], ["ca", "util/github-url-parser", "gh", ["url"]]]
