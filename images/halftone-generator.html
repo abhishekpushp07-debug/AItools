@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Halftone Generator | AItools</title>
+<meta name="description" content="Turn a picture into a black and white dot pattern like a newspaper print.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/halftone-generator.html"><meta property="og:title" content="Halftone Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/halftone-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Halftone Generator","description":"Turn a picture into a black and white dot pattern like a newspaper print.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/halftone-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Halftone Generator</h1>
+<p class="mu">Turn a picture into a black and white dot pattern like a newspaper print. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><input id="f" type="file" accept="image/*" aria-label="Choose an image"><label>Cell size <input id="b" type="number" min="2" max="64" value="8"></label><label><input id="inv" type="checkbox"> White dots on black</label><button id="dl" type="button">Download PNG</button><span id="st" class="mu" role="status" aria-live="polite"></span></div><canvas id="out" style="max-width:100%;height:auto;margin-top:12px"></canvas>
+<footer class="mu"><p>Related: <a href="pixel-art-maker.html">Pixel Art Maker</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+function halftone(d,w,h,cell,inv){cell=Math.floor(cell);if(!(cell>=2&&cell<=64))throw new Error("Cell size must be 2 to 64");const o=new Uint8ClampedArray(d.length);const bg=inv?0:255,fg=inv?255:0;
+ for(let by=0;by<h;by+=cell)for(let bx=0;bx<w;bx+=cell){const x1=Math.min(w,bx+cell),y1=Math.min(h,by+cell),cnt=(x1-bx)*(y1-by);let s=0;
+  for(let y=by;y<y1;y++)for(let x=bx;x<x1;x++){const i=(y*w+x)*4,a=d[i+3];const c=k=>Math.floor((d[i+k]*a+255*(255-a))/255);s+=Math.floor((299*c(0)+587*c(1)+114*c(2))/1000)}
+  const L=Math.floor((s+Math.floor(cnt/2))/cnt);const cov=inv?L:255-L;
+  for(let y=by;y<y1;y++)for(let x=bx;x<x1;x++){const dx=2*(x-bx)+1-cell,dy=2*(y-by)+1-cell;const on=(dx*dx+dy*dy)*255*355<=4*cov*cell*cell*113;const v=on?fg:bg,i=(y*w+x)*4;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}}return o}
+window.__ht={halftone};
+let img=null;function draw(){if(!img)return;try{const c=$("out");c.width=img.width;c.height=img.height;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0);const id=x.getImageData(0,0,c.width,c.height);x.putImageData(new ImageData(halftone(id.data,c.width,c.height,Number($("b").value),$("inv").checked),c.width,c.height),0,0);$("st").textContent=c.width+" x "+c.height+" px"}catch(e){$("st").textContent="Error: "+e.message}}
+$("f").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{img=im;draw();URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);$("st").textContent="Error: That file is not an image the browser can open"};im.src=u});
+$("b").addEventListener("input",draw);$("inv").addEventListener("input",draw);
+$("dl").addEventListener("click",()=>{$("out").toBlob(b=>{if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="halftone.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
+})();</script></body></html>

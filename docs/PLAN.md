@@ -140,3 +140,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev36-37: html-to-markdown, html-formatter (513 tools); oracle-tested chromium/mobile/firefox.
 - dev38: http-headers-reference, git-commands (515 tools); oracle-tested chromium/mobile/firefox.
 - dev39: alias pass, 79 jellykit slugs redirect from a/<slug>.html to the existing tools (not counted in the 515 index).
+- dev40-41: halftone-generator, sprite-sheet-generator (517 tools); oracle-tested chromium/mobile/firefox.
