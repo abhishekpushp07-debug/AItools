@@ -107,3 +107,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - text/: 8 tools (strip-html-tags, smart-quotes, duplicate-word-finder, repeated-phrase-finder, extract-phone-numbers, line-and-space cleaner, find-replace, text-redactor). Index 352. Oracle-tested 3 engines. Harness now includes dump.js and gen/skel_enc.txt.
 - dev/: 5 tools (hex-viewer, url-parser, contrast-checker, golden-ratio-calculator, cidr-splitter). Index 357. Oracle-tested 3 engines. Harness has mk.sh (PAT minting script, no secrets). Rebuild env after a reset: npm i playwright, npx playwright install chromium firefox (foreground, ~25s), cp tests/harness to /tmp/pw, run server and tests in the same call.
 - util/: 4 tools (scientific-calculator, timezone-converter, iso-8601-formatter, relative-time-calculator). Index 361. Oracle-tested 3 engines.
+- data/: 5 tools (json-path, json-to-typescript, json-to-sql, csv-cleaner, json-diff). Index 366. Oracle-tested 3 engines.

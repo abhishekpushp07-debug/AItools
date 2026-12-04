@@ -1,0 +1,1 @@
+[["tx", "data/json-path", "jpath"], ["tx", "data/json-to-typescript", "ts"], ["tx", "data/json-to-sql", "tosql"], ["tx", "data/csv-cleaner", "csvclean"], ["ca", "data/json-diff", "jdiff", ["a", "b"]]]
