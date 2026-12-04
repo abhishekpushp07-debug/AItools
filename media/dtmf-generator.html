@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DTMF Tone Generator | AItools</title>
+<meta name="description" content="Phone keypad tones for the keys you type (0-9, *, #, A-D).">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/media/dtmf-generator.html"><meta property="og:title" content="DTMF Tone Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/media/dtmf-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DTMF Tone Generator","description":"Phone keypad tones for the keys you type (0-9, *, #, A-D).","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/media/dtmf-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>DTMF Tone Generator</h1>
+<p class="mu">Phone keypad tones for the keys you type (0-9, *, #, A-D). The sound is made in your browser and saved as a 16-bit WAV file. Nothing is uploaded.</p>
+
+<div class="row"><label>Keys <input class="p" type="text" name="keys" value="123#"></label><label>Tone length (ms) <input class="p" type="number" name="tone" value="200" step="any" min="0"></label><label>Gap length (ms) <input class="p" type="number" name="gap" value="100" step="1" min="0"></label><label>Sample rate <select class="p" name="rate"><option>44100</option><option>48000</option><option>22050</option><option>8000</option></select></label><label>Volume % <input class="p" type="number" name="vol" value="50" step="any" min="0"></label></div>
+<div class="row"><button id="go">Make WAV</button><a id="dl" hidden>Download</a><audio id="pv" controls hidden></audio><span id="st" class="mu" role="status" aria-live="polite"></span></div>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>const KIND="dtmf",OUTNAME="dtmf.wav";
+(function(){"use strict";
+const $=id=>document.getElementById(id);const E=m=>{throw new Error(m)};
+function encodeWav(ch,rate,data){const n=data.length,b=new Uint8Array(44+2*n),dv=new DataView(b.buffer);const w=(o,s)=>{for(let i=0;i<4;i++)b[o+i]=s.charCodeAt(i)};
+ w(0,"RIFF");dv.setUint32(4,36+2*n,true);w(8,"WAVE");w(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,rate,true);dv.setUint32(28,rate*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,2*n,true);
+ for(let i=0;i<n;i++)dv.setInt16(44+2*i,data[i],true);return b}
+const cl=v=>v>32767?32767:v<-32768?-32768:v;const rd=x=>Math.floor(x+0.5);
+function num(x,lo,hi,nm){const s=String(x).trim();const v=Number(s);if(s===""||!Number.isFinite(v)||v<lo||v>hi)E(nm+" must be a number from "+lo+" to "+hi);return v}
+function rate(x){const v=num(x,8000,48000,"Sample rate");if(![8000,22050,44100,48000].includes(v))E("Sample rate must be 8000, 22050, 44100 or 48000");return v}
+const TP=2*Math.PI;
+const frac=p=>p-Math.floor(p);
+function wave(kind,p){const f=frac(p);switch(kind){case"sine":return Math.sin(TP*f);case"square":return f<0.5?1:-1;case"triangle":return 1-4*Math.abs(f-0.5);case"saw":return 2*f-1}E("Unknown wave")}
+const DT={"1":[697,1209],"2":[697,1336],"3":[697,1477],"A":[697,1633],"4":[770,1209],"5":[770,1336],"6":[770,1477],"B":[770,1633],"7":[852,1209],"8":[852,1336],"9":[852,1477],"C":[852,1633],"*":[941,1209],"0":[941,1336],"#":[941,1477],"D":[941,1633]};
+const OPS={
+ tone(p){const fr=num(p.freq,20,20000,"Frequency"),du=num(p.dur,0.1,30,"Duration"),r=rate(p.rate),vol=num(p.vol,1,100,"Volume");const n=Math.floor(du*r),d=new Int16Array(n);const g=vol/100*32767;for(let i=0;i<n;i++)d[i]=cl(rd(wave(p.wave,fr*i/r)*g));return{ch:1,rate:r,data:d}},
+ binaural(p){const f=num(p.base,20,1000,"Base frequency"),bt=num(p.beat,0.5,40,"Beat frequency"),du=num(p.dur,0.1,30,"Duration"),r=rate(p.rate),vol=num(p.vol,1,100,"Volume");const n=Math.floor(du*r),d=new Int16Array(2*n);const g=vol/100*32767;for(let i=0;i<n;i++){d[2*i]=cl(rd(Math.sin(TP*frac(f*i/r))*g));d[2*i+1]=cl(rd(Math.sin(TP*frac((f+bt)*i/r))*g))}return{ch:2,rate:r,data:d}},
+ dtmf(p){const keys=String(p.keys).trim().toUpperCase();if(!keys||keys.length>64)E("Keys must be 1 to 64 characters");for(const c of keys)if(!DT[c])E("Keys can use 0-9, *, #, A-D");const ms=num(p.tone,50,1000,"Tone length"),gp=num(p.gap,0,1000,"Gap length"),r=rate(p.rate),vol=num(p.vol,1,100,"Volume");
+  const tf=Math.floor(ms*r/1000),gf=Math.floor(gp*r/1000);const n=keys.length*tf+(keys.length-1)*gf,d=new Int16Array(n);const g=vol/100*32767;let o=0;[...keys].forEach((c,k)=>{const [a,b]=DT[c];for(let i=0;i<tf;i++)d[o+i]=cl(rd((Math.sin(TP*frac(a*i/r))+Math.sin(TP*frac(b*i/r)))/2*g));o+=tf+(k<keys.length-1?gf:0)});return{ch:1,rate:r,data:d}},
+ sweep(p){const f0=num(p.f0,20,20000,"Start frequency"),f1=num(p.f1,20,20000,"End frequency"),du=num(p.dur,0.5,30,"Duration"),r=rate(p.rate),vol=num(p.vol,1,100,"Volume");if(p.mode!=="linear"&&p.mode!=="log")E("Mode must be linear or log");
+  const n=Math.floor(du*r),d=new Int16Array(n);const g=vol/100*32767;const k=f1/f0;for(let i=0;i<n;i++){const t=i/r;let ph;if(p.mode==="linear")ph=f0*t+(f1-f0)*t*t/(2*du);else ph=k===1?f0*t:f0*du/Math.log(k)*(Math.pow(k,t/du)-1);d[i]=cl(rd(Math.sin(TP*frac(ph))*g))}return{ch:1,rate:r,data:d}},
+ metro(p){const bpm=num(p.bpm,20,300,"Tempo"),bpb=num(p.bpb,1,12,"Beats per bar"),bars=num(p.bars,1,16,"Bars"),r=rate(p.rate),vol=num(p.vol,1,100,"Volume");if(bpb!==Math.floor(bpb)||bars!==Math.floor(bars))E("Beats per bar and bars must be whole numbers");
+  const sp=rd(60*r/bpm),len=Math.floor(0.03*r),tot=bpb*bars,d=new Int16Array(tot*sp);const g=vol/100*32767;for(let b=0;b<tot;b++){const f=(b%bpb===0)?1500:1000;for(let j=0;j<len&&j<sp;j++)d[b*sp+j]=cl(rd(Math.sin(TP*frac(f*j/r))*(1-j/len)*g))}return{ch:1,rate:r,data:d}}
+};
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+window.__synth={kind:KIND,run(kind,p){const o=OPS[kind](p);return b64(encodeWav(o.ch,o.rate,o.data))},last:0};
+function params(){const p={};document.querySelectorAll(".p").forEach(e=>p[e.name]=e.value);return p}
+let url=null;
+$("go").addEventListener("click",()=>{const st=$("st");$("dl").hidden=true;
+ try{const o=OPS[KIND](params());const bytes=encodeWav(o.ch,o.rate,o.data);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));
+  const dl=$("dl");dl.href=url;dl.download=OUTNAME;dl.hidden=false;dl.textContent="Download "+OUTNAME;const au=$("pv");au.src=url;au.hidden=false;st.textContent=(o.data.length/o.ch)+" frames, "+o.ch+" ch, "+o.rate+" Hz, "+(o.data.length/o.ch/o.rate).toFixed(2)+" s";window.__synth.last=Date.now()}
+ catch(e){st.textContent="Error: "+e.message;$("pv").hidden=true}});
+})();
+</script></body></html>
