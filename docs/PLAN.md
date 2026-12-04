@@ -131,3 +131,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - images/: color-blindness-simulator (Machado matrices, linear RGB), vignette-effect, film-grain (seeded), noise-texture-generator (seeded), image-to-base64 (URI/base64/CSS/HTML). Index 457. Oracle: independent Python pixel maths (exact), node Buffer base64. 660+117 checks x3 engines.
 - dev17 (Dec 4): image-to-ico, placeholder-image; index 459; 150 oracle checks + ix suites 0 fail
 - dev18-20 (Dec 4): twos-complement, ieee754, gitignore, luhn, isbn, iban, crc32/adler32, bitwise, leap-year, collatz, ordinal; index 470; oracle suites 0 fail
+- dev21-23 (Dec 4): 15 tools (fibonacci, gray, bcd, nCr/nPr, palindrome, robots.txt, flexbox, css triangle, htaccess, caesar, vigenere, atbash, nato, anagram, line numberer); index 485; oracle suites 0 fail

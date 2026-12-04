@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caesar Cipher | AItools</title>
+<meta name="description" content="Shift letters by a fixed number to encode or decode a message.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/caesar-cipher.html"><meta property="og:title" content="Caesar Cipher | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/caesar-cipher.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Caesar Cipher","description":"Shift letters by a fixed number to encode or decode a message.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/caesar-cipher.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Caesar Cipher</h1>
+<p class="mu">Shift letters by a fixed number to encode or decode a message. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Text<br><textarea class="f" name="text" rows="4" spellcheck="false">Hello, World!</textarea></label><label>Shift <input class="f" name="shift" value="3" inputmode="decimal" autocomplete="off"></label><label>Mode <select class="f" name="mode"><option value="enc" selected>Encode</option><option value="dec">Decode</option></select></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res" style="white-space:pre-wrap"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="caesar";const OUT=[["result", "Result"], ["letters", "Letters shifted"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const wrap=fn=>v=>{try{return fn(v)}catch(e){return E(e.message)}};
+const A=c=>c>=65&&c<=90?65:c>=97&&c<=122?97:0;
+function shiftText(t,f){let o="",n=0;for(const ch of String(t)){const c=ch.codePointAt(0),b=A(c);if(b){o+=String.fromCharCode(b+((c-b+f(n))%26+26)%26);n++}else o+=ch}return{o,n}}
+function caesar(v){const s=String(v.shift).trim();if(!/^-?\d{1,3}$/.test(s))throw new Error("Shift must be a whole number like 3");let k=Number(s);if(v.mode==="dec")k=-k;else if(v.mode!=="enc")throw new Error("Unknown mode");const r=shiftText(v.text,()=>k);return{result:r.o,letters:r.n}}
+function vig(v){const key=String(v.key).trim().toLowerCase();if(!/^[a-z]+$/.test(key))throw new Error("The key must be letters only");const sg=v.mode==="dec"?-1:v.mode==="enc"?1:0;if(!sg)throw new Error("Unknown mode");const r=shiftText(v.text,n=>sg*(key.charCodeAt(n%key.length)-97));return{result:r.o,letters:r.n}}
+function atbash(v){let o="",n=0;for(const ch of String(v.text)){const c=ch.codePointAt(0),b=A(c);if(b){o+=String.fromCharCode(b+25-(c-b));n++}else o+=ch}return{result:o,letters:n}}
+const NA="Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey Xray Yankee Zulu".split(" ");
+const ND="Zero One Two Tree Fower Fife Six Seven Eight Niner".split(" ");
+function nato(v){const w=[];for(const ch of String(v.text)){const c=ch.toLowerCase();if(c>="a"&&c<="z"&&c.length===1)w.push(NA[c.charCodeAt(0)-97]);else if(c>="0"&&c<="9"&&c.length===1)w.push(ND[+c]);else if(c===" ")w.push("(space)")}
+ if(!w.length)throw new Error("Type some letters or digits");return{result:w.join(" "),words:w.length}}
+function anag(v){const cl=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,"");const a=cl(v.a),b=cl(v.b);if(!a||!b)throw new Error("Both texts need at least one letter or digit");
+ const srt=s=>s.split("").sort().join("");return{anagram:srt(a)===srt(b)?"yes":"no",lena:a.length,lenb:b.length}}
+function nl(v){const s=String(v.start).trim();if(!/^\d{1,6}$/.test(s))throw new Error("Start must be a whole number, 0 to 999999");const st=Number(s);const L=String(v.text).split("\n");const last=st+L.length-1;const w=v.pad==="zero"?String(last).length:0;
+ if(v.pad!=="zero"&&v.pad!=="none")throw new Error("Unknown padding");const sep=String(v.sep);return{result:L.map((l,i)=>String(st+i).padStart(w,"0")+sep+l).join("\n"),lines:L.length}}
+const CALC={caesar:wrap(caesar),vig:wrap(vig),atbash:wrap(atbash),nato:wrap(nato),anag:wrap(anag),nl:wrap(nl)};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>

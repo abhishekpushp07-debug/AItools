@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Palindrome Checker | AItools</title>
+<meta name="description" content="Check if text reads the same backwards, strictly or ignoring case, spaces and punctuation.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/util/palindrome-checker.html"><meta property="og:title" content="Palindrome Checker | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/util/palindrome-checker.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Palindrome Checker","description":"Check if text reads the same backwards, strictly or ignoring case, spaces and punctuation.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/util/palindrome-checker.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Palindrome Checker</h1>
+<p class="mu">Check if text reads the same backwards, strictly or ignoring case, spaces and punctuation. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>Text<br><textarea class="f" name="text" rows="4" spellcheck="false">A man, a plan, a canal: Panama</textarea></label><label>Check <select class="f" name="mode"><option value="loose" selected>Ignore case and punctuation</option><option value="strict">Exact characters</option></select></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res" style="white-space:pre-wrap"></dl>
+<footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="pal";const OUT=[["palindrome", "Palindrome"], ["checked", "Text checked"], ["length", "Characters"]];const $=id=>document.getElementById(id);
+
+const E=m=>({error:m});
+const wrap=fn=>v=>{try{return fn(v)}catch(e){return E(e.message)}};
+const int=(t,l,lo,hi)=>{const s=String(t).trim();if(!/^\d+$/.test(s))throw new Error("Enter a whole number for "+l);const n=Number(s);if(n<lo||n>hi)throw new Error(l+" must be "+lo+" to "+hi);return n};
+function fib(v){const n=int(v.n,"n",0,5000);let a=0n,b=1n;for(let i=0;i<n;i++){[a,b]=[b,a+b]}const s=a.toString();return{value:s,digits:s.length,even:a%2n===0n?"yes":"no"}}
+function gray(v){const s=String(v.bits).trim();if(!/^[01]{1,64}$/.test(s))throw new Error("Enter 1 to 64 binary digits (0 and 1)");const b=BigInt("0b"+s),w=s.length;let r;
+ if(v.mode==="b2g")r=b^(b>>1n);else if(v.mode==="g2b"){r=0n;let x=b;while(x>0n){r^=x;x>>=1n}}else throw new Error("Unknown mode");
+ return{result:r.toString(2).padStart(w,"0"),decimal:r.toString()}}
+function bcd(v){const t=String(v.text);
+ if(v.mode==="d2b"){const s=t.trim();if(!/^\d{1,30}$/.test(s))throw new Error("Enter 1 to 30 decimal digits");return{result:[...s].map(c=>(+c).toString(2).padStart(4,"0")).join(" ")}}
+ if(v.mode==="b2d"){const s=t.replace(/\s/g,"");if(!/^[01]+$/.test(s)||s.length%4)throw new Error("Enter binary digits in groups of 4");let o="";for(let i=0;i<s.length;i+=4){const d=parseInt(s.slice(i,i+4),2);if(d>9)throw new Error("Group "+(i/4+1)+" is above 9, so it is not BCD");o+=d}return{result:o}}
+ throw new Error("Unknown mode")}
+function ncr(v){const n=int(v.n,"n",0,1000),r=int(v.r,"r",0,1000);if(r>n)throw new Error("r cannot be bigger than n");let p=1n;for(let i=0;i<r;i++)p*=BigInt(n-i);let f=1n;for(let i=2;i<=r;i++)f*=BigInt(i);const c=p/f;return{npr:p.toString(),ncr:c.toString(),digits:c.toString().length}}
+function pal(v){const t=String(v.text);let s=[...t];if(v.mode==="loose")s=[...t.toLowerCase()].filter(c=>/[\p{L}\p{N}]/u.test(c));else if(v.mode!=="strict")throw new Error("Unknown mode");
+ if(!s.length)throw new Error("Type some text");const r=s.slice().reverse();return{palindrome:s.join("")===r.join("")?"yes":"no",checked:s.join(""),length:s.length}}
+const CALC={fib:wrap(fib),gray:wrap(gray),bcd:wrap(bcd),ncr:wrap(ncr),pal:wrap(pal)};
+function compute(kind,v){return CALC[kind](v)}
+
+const fmt=x=>x===null?"n/a":typeof x==="number"?String(Number(x.toPrecision(12))):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function run(){const r=compute(KIND,vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+fmt(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",run);e.addEventListener("change",run)});run()})();</script></body></html>
