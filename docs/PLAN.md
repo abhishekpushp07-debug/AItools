@@ -138,3 +138,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev31-33: httpie-generator, html-minifier, markdown-to-html (509 tools); oracle-tested chromium/mobile/firefox.
 - dev34-35: user-agent-parser, sql-formatter (511 tools); oracle-tested chromium/mobile/firefox.
 - dev36-37: html-to-markdown, html-formatter (513 tools); oracle-tested chromium/mobile/firefox.
+- dev38: http-headers-reference, git-commands (515 tools); oracle-tested chromium/mobile/firefox.
