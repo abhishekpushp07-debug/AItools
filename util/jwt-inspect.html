@@ -13,7 +13,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px s
 <p><a href="../index.html">&larr; All tools</a></p>
 <h1>JWT Inspector</h1>
 <p class="mu">Decode a JWT, check an HMAC signature with your secret, and see whether it is expired. Runs in your browser; nothing is uploaded.</p>
-<div class="row" style="flex-wrap:wrap;gap:12px"><label>JWT<br><textarea class="f" name="token" rows="4" spellcheck="false">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiZXhwIjo0MTAyNDQ0ODAwfQ.signature</textarea></label><label>Secret (optional, HS256/384/512) <input class="f" name="secret" value="" inputmode="decimal" autocomplete="off"></label><label>Check at Unix time (blank = now) <input class="f" name="now" value="" inputmode="decimal" autocomplete="off"></label></div>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label>JWT<br><textarea class="f" name="token" rows="4" spellcheck="false">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiZXhwIjo0MTAyNDQ0ODAwfQ.signature</textarea></label><label>Secret (optional, HS256/384/512) <input class="f" name="secret" value="" autocomplete="off"></label><label>Check at Unix time (blank = now) <input class="f" name="now" value="" inputmode="decimal" autocomplete="off"></label></div>
 <p id="st" class="mu" role="status" aria-live="polite"></p>
 <dl id="res"></dl>
 <footer class="mu"><p>Related: <a href="../index.html">All tools</a></p></footer>

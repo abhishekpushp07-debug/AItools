@@ -118,3 +118,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - media5: 5 synthesis tools (tone, binaural, dtmf, sweep, metronome); index 411
 - sec6: hash-generator, jwt-generator, jwt-inspect, totp-generator; index 415
 - dev7: ascii-table, markdown-toc, markdown-link-extractor, cron-helper; index 419
+- inputmode fix: removed inputmode=decimal from 92 non-numeric text inputs on 49 pages
