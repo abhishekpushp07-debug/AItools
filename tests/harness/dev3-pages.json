@@ -1,0 +1,1 @@
+[["tx", "dev/hex-viewer", "hexview"], ["ca", "dev/url-parser", "url", ["url"]], ["ca", "dev/contrast-checker", "contrast", ["fg", "bg"]], ["ca", "dev/golden-ratio-calculator", "golden", ["value", "part"]], ["ca", "dev/cidr-splitter", "cidr", ["cidr", "newprefix"]]]
