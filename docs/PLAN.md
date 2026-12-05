@@ -142,3 +142,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev39: alias pass, 79 jellykit slugs redirect from a/<slug>.html to the existing tools (not counted in the 515 index).
 - dev40-41: halftone-generator, sprite-sheet-generator (517 tools); oracle-tested chromium/mobile/firefox.
 - dev42-43: meme-generator, macos-window-frame, windows-window-frame (520 tools); oracle-tested chromium/mobile/firefox.
+- dev44-45 (batch): phone-mockup, laptop-mockup, browser-mockup (canvas frames, pure layout fn + probe-pixel UI tests, 1404 checks) + yaml-formatter (block YAML parse/format/to-JSON, PyYAML oracle 113 valid + 26 error cases, 789 checks x3 engines) + a/yaml-json.html alias. Index 520 -> 524.

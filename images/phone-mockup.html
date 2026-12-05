@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phone Mockup | AItools</title>
+<meta name="description" content="Place a screenshot inside a simple phone frame.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/phone-mockup.html"><meta property="og:title" content="Phone Mockup | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/phone-mockup.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Phone Mockup","description":"Place a screenshot inside a simple phone frame.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/phone-mockup.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Phone Mockup</h1>
+<p class="mu">Place a screenshot inside a simple phone frame. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><input id="f" type="file" accept="image/*" aria-label="Choose a screenshot"><label>Margin (px) <input id="pad" type="number" min="0" max="128" value="16"></label><button id="dl" type="button">Download PNG</button><span id="st" class="mu" role="status" aria-live="polite"></span></div><canvas id="out" style="max-width:100%;height:auto;margin-top:12px"></canvas>
+<footer class="mu"><p>Related: <a href="macos-window-frame.html">macOS Window Frame</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);const P=location.pathname;const STYLE=/phone-mockup/.test(P)?"phone":/laptop-mockup/.test(P)?"laptop":"browser";
+function layout(style,iw,ih,pad){iw=Math.floor(iw);ih=Math.floor(ih);pad=Math.floor(pad);if(!["phone","laptop","browser"].includes(style))throw new Error("Unknown style");if(!(iw>=1&&ih>=1&&iw<=8192&&ih<=8192))throw new Error("Image must be 1 to 8192 px on each side");if(!(pad>=0&&pad<=128))throw new Error("Margin must be 0 to 128");
+ if(style==="phone")return{w:iw+28+2*pad,h:ih+28+2*pad,img:{x:pad+14,y:pad+14},rects:[{x:pad,y:pad,w:iw+28,h:ih+28,c:"#111111"}],dots:[]};
+ if(style==="laptop")return{w:iw+64+2*pad,h:ih+38+2*pad,img:{x:pad+32,y:pad+12},rects:[{x:pad+20,y:pad,w:iw+24,h:ih+24,c:"#1b1b1b"},{x:pad,y:pad+ih+24,w:iw+64,h:14,c:"#c9c9c9"}],dots:[]};
+ const rects=[{x:pad,y:pad,w:iw,h:40,c:"#f1f3f4"}];if(iw>=120)rects.push({x:pad+72,y:pad+10,w:iw-88,h:20,c:"#ffffff"});
+ return{w:iw+2*pad,h:ih+40+2*pad,img:{x:pad,y:pad+40},rects:rects,dots:[0,1,2].map(i=>({x:pad+14+i*16,y:pad+20,r:5,c:"#c7c7c7"}))}}
+window.__mk={layout};
+let img=null;function draw(){if(!img)return;try{const L=layout(STYLE,img.width,img.height,Number($("pad").value));const c=$("out");c.width=L.w;c.height=L.h;const x=c.getContext("2d");x.clearRect(0,0,L.w,L.h);
+ for(const r of L.rects){x.fillStyle=r.c;x.fillRect(r.x,r.y,r.w,r.h)}for(const d of L.dots){x.fillStyle=d.c;x.beginPath();x.arc(d.x,d.y,d.r,0,Math.PI*2);x.fill()}
+ x.drawImage(img,L.img.x,L.img.y);$("st").textContent=L.w+" x "+L.h+" px"}catch(e){$("st").textContent="Error: "+e.message}}
+$("f").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{img=im;draw();URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);$("st").textContent="Error: That file is not an image the browser can open"};im.src=u});
+$("pad").addEventListener("input",draw);
+$("dl").addEventListener("click",()=>{$("out").toBlob(b=>{if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="mockup.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
+})();</script></body></html>
