@@ -1,0 +1,95 @@
+380 | Word variety, average lengths, longest and most common word.
+381 | Trim lines, collapse spaces and remove blank lines.
+382 | Compare two texts or files line by line. Added, removed and unchanged lines, highlighted changes inside a line, ignore case or whitespace, copy a unified diff.
+383 | Hide emails, phone numbers and digits.
+384 | Count words, characters, sentences and reading time, convert text to UPPER, lower, Title, camelCase, snake_case, kebab-case and more, and sort, dedupe or clean lines.
+385 | Capitalize the first letter of every word and lowercase the rest.
+386 | Remove spaces and tabs from the start and end of every line.
+387 | Convert all text to UPPERCASE.
+388 | Flip text upside down.
+389 | Count words, unique words and characters.
+390 | Count how often each word appears in your text, with total and unique word counts, case folding, a minimum length and a top-N limit. Works with accented and non-Latin scripts. Runs locally.
+391 | Add or subtract days from a date.
+392 | Exact age in years, months and days, plus total days lived.
+393 | Write a number as English words, like a cheque: 1234.50 becomes one thousand two hundred thirty-four and 50/100.
+394 | Check if two texts use the same letters and digits, ignoring case, spaces and punctuation.
+395 | Convert between area units.
+396 | Look up ASCII codes in decimal, hex, octal and binary, with names for control characters.
+397 | Swap each letter with its mirror in the alphabet (A and Z, B and Y).
+398 | Mean, median, min, max, sum and count of a list of numbers.
+399 | Build a JavaScript axios call from a method, URL, headers and body.
+400 | Make EAN-13, UPC-A or Code 39 barcodes with a live preview. Everything is drawn in your browser.
+401 | Convert integers between binary, octal, decimal, hexadecimal and any base from 2 to 36, with arbitrary size (BigInt) and negative numbers. Runs locally; nothing is uploaded.
+402 | Encode text to Base58 (Bitcoin alphabet) and decode it back.
+403 | Encode text to Base85 (RFC 1924 or Ascii85) and decode it back.
+404 | Convert decimal digits to binary coded decimal (4 bits per digit) and back.
+405 | Work out the average bitrate in kbps from a file size in MB and a duration in seconds.
+406 | AND, OR, XOR, NOT and shifts on whole numbers of any size, shown in decimal, hex and binary.
+407 | Body mass index from weight and height.
+408 | Convert between bits, bytes and decimal or binary multiples.
+409 | Shift letters by a fixed number to encode or decode a message.
+410 | Compound annual growth rate between two values.
+411 | Daily calories from the Mifflin-St Jeor equation.
+412 | Follow the 3n+1 sequence of a number down to 1.
+413 | Work out nCr and nPr exactly for n up to 1000.
+414 | Final amount with compounding n times per year.
+415 | Build a Conventional Commits message with a scope, body and breaking change note.
+416 | See how many days, hours, minutes and seconds are left until a date and time (UTC).
+417 | Get the CRC32 and Adler-32 checksums of some text (UTF-8).
+418 | Check a 5-field cron expression and list its next run times (UTC).
+419 | Shape an organic blob with the 8-value border-radius trick.
+420 | Pick flexbox options and copy the CSS.
+421 | Beautify or minify CSS. Comments are removed. Strings and url() contents stay as written.
+422 | Blend 2 to 6 colors into a soft mesh style background.
+423 | Make stripes, checkerboard, dots or grid backgrounds with pure CSS.
+424 | Make a triangle with pure CSS borders.
+425 | Join two or more columns into one new column with a joiner.
+426 | Count empty cells in every column of a CSV.
+427 | Keep rows where a column contains some text, then sort by that column.
+428 | Split one column into several at a separator, like a full name at the space.
+429 | Check that a CSV parses and that every row has the same number of columns.
+430 | Build a cURL command from a method, URL, headers and body.
+431 | Find the difference between two dates in years, months and days, total days and weekdays, or add and subtract days, weeks, months and years from a date. Runs locally.
+432 | Days, weeks, and years-months-days between two dates.
+433 | Roll dice written like 2d6 or 1d20+5.
+434 | Price after a percentage discount.
+435 | Estimate how long a download takes from the file size and your speed.
+436 | Time between two clock times, across midnight if needed.
+437 | Make an EAN-13 barcode from 12 digits (the check digit is added) or check a full 13-digit code.
+438 | Energy use and cost of an appliance.
+439 | Monthly instalment, total payment and interest for a loan.
+440 | Raise a number to any power.
+441 | Exact n! for n up to 1000.
+442 | Build a JavaScript fetch call from a method, URL, headers and body.
+443 | Get the nth Fibonacci number exactly, up to n = 5000.
+444 | Add, subtract, multiply or divide two fractions.
+445 | Hourly rate needed to hit an income target.
+446 | Fuel needed and trip cost.
+447 | Greatest common divisor and least common multiple of two whole numbers.
+448 | Make a clean git branch name from a type, a ticket and a title.
+449 | Pick a common Git task and get the command for it.
+450 | Split a GitHub link into owner, repo, branch or number, path, clone URL and raw URL.
+451 | Build a .gitignore from templates: node, python, java, macos, windows, jetbrains, vscode, env.
+452 | Convert a binary number to Gray code and back.
+453 | Work out column width and column spans for a layout grid.
+454 | Get MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text, plus optional HMAC with a key.
+455 | Turn old and new paths into Apache Redirect lines.
+456 | Indent simple HTML so each tag sits on its own line.
+457 | Strip comments and extra whitespace from simple HTML.
+458 | Convert simple HTML (headings, paragraphs, lists, links, bold, italic, code) to Markdown.
+459 | Look up what a common HTTP header does, who sends it and an example.
+460 | Look up an HTTP status code by number or by a word from its name. Names follow the IANA registry.
+461 | Build an HTTPie command from a method, URL, headers and body.
+462 | Check an IBAN with the mod 97 rule and the country length.
+463 | See the 32-bit and 64-bit floating point bits of a decimal number, in hex, and the value that is really stored.
+464 | What a price becomes after years of inflation, and what money is worth.
+465 | Expand and compress an IPv6 address, find its network range, address count and type.
+466 | Check an ISBN-10 or ISBN-13 and convert between them.
+467 | Write a date and time as ISO 8601 with an offset, plus UTC, Unix time and ISO week.
+468 | Make a draft-07 JSON Schema from sample JSON. Array items with different shapes are merged.
+469 | Create a signed HS256, HS384 or HS512 JSON Web Token from a JSON payload and a secret.
+470 | Decode a JWT, check an HMAC signature with your secret, and see whether it is expired.
+471 | Check if a year is a leap year, find the next one and count leap years in a range.
+472 | Convert between length units.
+473 | Put a number in front of every line of your text.
+474 | Monthly payment, total cost and interest for a fixed-rate loan.

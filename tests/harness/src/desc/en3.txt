@@ -1,0 +1,95 @@
+190 | Make any picture look like pixel art by averaging it into big square blocks.
+191 | Make a placeholder image of any size with your own colors and text.
+192 | Convert PNG images to JPG. Transparent areas become white.
+193 | Convert PNG images to WebP.
+194 | Reduce a photo to a few color levels.
+195 | Make white and near-white pixels transparent and download a PNG.
+196 | Round the corners of an image with a transparent background.
+197 | Add padding, a background and a border around a screenshot.
+198 | Give a photo a warm sepia tone.
+199 | Sharpen edges with a 3x3 kernel.
+200 | Cut a signature out of a photo of paper and save it as a transparent PNG.
+201 | Invert only the bright tones.
+202 | Pack several images into one sprite sheet with a JSON list of every frame position.
+203 | Inspect SVG markup: size, view box, element counts and colors.
+204 | Minify SVG code: strip comments, metadata and editor data, round numbers.
+205 | Make a favicon from one to three letters or an emoji on a colored square.
+206 | Black and white by brightness cutoff.
+207 | Darken the edges of a photo for a soft vignette look.
+208 | Take a photo with your webcam and download it as a PNG.
+209 | Convert WebP images to JPG. Transparent areas become white.
+210 | Convert WebP images to PNG.
+211 | Put a screenshot inside a Windows style window frame with title bar buttons.
+212 | Convert any audio file to WAV: pick the bit depth, sample rate and mono or stereo.
+213 | Add a linear fade in and fade out, in seconds.
+214 | See channels, sample rate, duration, peak and RMS of an audio file.
+215 | Join two audio files with the same sample rate and channels into one WAV.
+216 | Raise or lower the pitch by semitones. Speed changes with pitch, like a tape.
+217 | Plot the frequencies of an audio file over time as a spectrogram image.
+218 | Speed audio up or slow it down by resampling. Pitch changes with speed.
+219 | Trim an audio file and save it as 16-bit WAV, optionally mixed down to mono. Uses your browser audio decoder (16-bit WAV is read exactly); nothing is uploaded.
+220 | Make audio louder or quieter. Samples that go past full scale are clipped.
+221 | Visualize an audio file as a waveform image and download it as a PNG.
+222 | A stereo tone with a slightly different pitch in each ear. Use headphones.
+223 | Phone keypad tones for the keys you type (0-9, *, #, A-D).
+224 | Save the sound from a video as an audio file, in your browser.
+225 | A sine tone that glides from one pitch to another, linear or logarithmic.
+226 | Extract every frame from an animated GIF as PNG images, with per-frame delays.
+227 | Turn a set of same-size images into an animated GIF, with frame delay and looping.
+228 | Download a metronome click track with an accented first beat.
+229 | Remove the sound from a video, in your browser.
+230 | Scale the audio so its loudest sample reaches a target level.
+231 | Cut out quiet gaps longer than a minimum length.
+232 | Play a sound backwards.
+233 | Record your screen and download it.
+234 | Mix every channel down to one mono channel.
+235 | Make a tone: sine, square, triangle or sawtooth at any pitch from 20 Hz to 20 kHz.
+236 | Make a video file smaller by lowering its size and bitrate, in your browser.
+237 | Convert a video to WebM (VP8 or VP9) or MP4 when your browser supports it.
+238 | Crop a video to a rectangle, in your browser.
+239 | Pick a moment in a video and save that frame as PNG, JPEG or WebP at full resolution. Step frame by frame. Uses your browser video decoder; nothing is uploaded.
+240 | Save still frames from a video as PNG files at the times you choose.
+241 | See the duration, size in pixels, aspect ratio and file size of a video.
+242 | Change the width and height of a video, in your browser.
+243 | Rotate a video by 90, 180 or 270 degrees, in your browser.
+244 | Make a video faster or slower, in your browser.
+245 | Make one PNG contact sheet of evenly spaced frames from a video.
+246 | Turn a section of a video into an animated GIF, in your browser.
+247 | Cut a clip out of a video between a start and end time, in your browser.
+248 | Record audio from your microphone and download it.
+249 | Record video from your webcam and download it.
+250 | Drop a whole stack: PDFs and images together.
+251 | Prepare a scanned page or photo for OCR.
+252 | Pull values out of a form image into a schema you write.
+253 | Transcribe printed text from an image (PNG, JPG, WebP or BMP) with your choice of language: English, Hindi, or English + Hindi mixed.
+254 | Not sure which language to read a scan in?
+255 | Export where every piece of text sits on the page.
+256 | Extract all text from a PDF, page by page, in order.
+257 | Transcribe only the parts of a page you select.
+258 | Read a scan, then check every line against the picture and export a version you have explicitly reviewed.
+259 | Add a searchable, copyable text layer to a scanned PDF.
+260 | Read a page image and export the words with their positions as an ALTO 4 XML file, an hOCR file or a TSV table.
+261 | Turn a picture of a table into a spreadsheet.
+262 | Add blank space around every page (for binding, notes or printing).
+263 | Reorder pages for printing a folded booklet: print double-sided (flip on short edge), fold the stack in half.
+264 | Make a PDF smaller.
+265 | Trim margins off PDF pages (visual margins, in points; 72 pt = 1 inch).
+266 | Find pages with no visible content and remove them.
+267 | Remove chosen pages from a PDF.
+268 | Convert a Word document to PDF: headings, bold and italic, lists, quotes, links and simple tables, typeset with real font metrics.
+269 | Repeat chosen pages. Copies are placed right after each original.
+270 | Pull chosen pages out of a PDF into a new one.
+271 | Turn form fields into plain page content so they can no longer be edited.
+272 | Convert a web page's HTML to a clean PDF: headings, styled text, links, lists, quotes, code blocks, rules and tables, typeset with real font metrics.
+273 | Turn JPG, PNG or WebP images into one PDF, one image per page.
+274 | Weave two PDFs into one: page 1 of A, page 1 of B, page 2 of A, and so on.
+275 | Turn Markdown into a typeset PDF: headings, bold, italic, code, lists, quotes, rules and links, all laid out with real font metrics.
+276 | Combine PDFs in any order. Your files never leave this device.
+277 | Put 2, 4, 6 or 9 pages on each sheet.
+278 | Keep only the odd pages or only the even pages (useful for double-sided scans).
+279 | Stamp page numbers on a PDF.
+280 | Stamp a date, with an optional label and time, on the pages of a PDF.
+281 | Add review comments and highlights as real PDF annotations: they show up in the annotation panel of any PDF reader, and stay editable there.
+282 | See the files embedded inside a PDF and download any of them. Your PDF and its attachments never leave your device.
+283 | Stamp sequential Bates identifiers on every page of a PDF, with a prefix, zero-padded numbers and an optional suffix.
+284 | Which color spaces a PDF draws in - RGB (screen), grayscale, CMYK (print) or spot colors - page by page.

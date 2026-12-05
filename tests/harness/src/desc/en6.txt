@@ -1,0 +1,92 @@
+475 | Log of x in any base, plus ln, log10 and log2.
+476 | Check a card or ID number with the Luhn formula and see which last digit would make it valid.
+477 | Pull every link and image out of Markdown, with a de-duplicated URL list.
+478 | Turn basic Markdown (headings, lists, bold, italic, code, links) into HTML.
+479 | Build a linked table of contents from the headings in your Markdown. Code blocks are skipped.
+480 | Find the median, mode, range, smallest and largest of a list of numbers.
+481 | Find the MIME type for a file extension or file name.
+482 | Remainder and floor quotient of two whole numbers.
+483 | Monthly payment, total paid and interest for a loan.
+484 | Convert US miles per gallon to litres per 100 km. The same formula converts back.
+485 | Spell text with the NATO alphabet, like Alfa Bravo Charlie.
+486 | Write a whole number in English words.
+487 | Turn a number into its ordinal form, like 1st, 22nd or 113th.
+488 | Running pace and speed from distance and time.
+489 | Check if text reads the same backwards, strictly or ignoring case, spaces and punctuation.
+490 | Estimate the strength of a password in bits from its length and the kinds of characters it uses. Runs here; nothing is sent.
+491 | Generate strong random passwords in your browser: length 4 to 128, lower, upper, digits and symbols, exclude ambiguous characters, require every set, entropy shown in bits. Cryptographic randomness; nothing is uploaded.
+492 | Find X% of Y and what percent X is of Y.
+493 | Percent increase or decrease from one value to another.
+494 | Work and break cycles with a long break after your chosen number of rounds.
+495 | Check if a number is prime and see its prime factors.
+496 | Solve a : b = c : x (direct) or the inverse proportion.
+497 | Convert international domain names to xn-- form and back.
+498 | Make a QR code from any text or link: error correction level, size, colors, quiet zone, download as PNG or SVG. Built-in encoder, versions 1 to 40. Runs in your browser; your content is never uploaded.
+499 | Solve ax² + bx + c = 0, including complex roots.
+500 | Make random colors as hex or rgb values.
+501 | Generate random names for characters, test data or placeholders, with optional surnames and a repeatable seed.
+502 | Pick random whole numbers or decimals in a range, with or without repeats.
+503 | Pick one or more items at random from your list.
+504 | Make random strings from letters, digits or symbols.
+505 | Simplify a ratio of two whole numbers.
+506 | Say how long ago or how far ahead one time is from another, like "3 days ago".
+507 | Read the value of a 4-band resistor from its colors.
+508 | Scale a screen or image size and see the megapixels.
+509 | Build a robots.txt with allow and disallow rules, a crawl delay and a sitemap line.
+510 | Return on investment and optional annualized return.
+511 | Convert numbers 1 to 3999 to Roman numerals and back.
+512 | Years to double your money at a given rate.
+513 | Convert an annual salary to monthly, weekly, daily and hourly.
+514 | Months needed to reach a savings goal with monthly deposits.
+515 | Type an expression with + - * / ^, brackets, pi, e and functions like sin, ln, sqrt.
+516 | Find the next version after a major, minor, patch or pre-release bump.
+517 | Simple interest: principal x rate x years.
+518 | Future value of a monthly investment with compound returns.
+519 | Convert between speed units.
+520 | Add a tip and split the bill between people.
+521 | Put clauses on their own lines and uppercase common SQL keywords.
+522 | Turn CSV rows into SQL INSERT statements. Numbers stay unquoted, text is quoted and escaped.
+523 | Remove comments and extra whitespace from SQL. Quoted strings stay untouched.
+524 | A stopwatch with lap times, accurate to a hundredth of a second.
+525 | Convert between temperature units.
+526 | Add or subtract two durations in hours, minutes and seconds.
+527 | Set hours, minutes and seconds, then count down with a sound at zero.
+528 | Convert Unix timestamps (seconds, milliseconds, microseconds, nanoseconds) to readable dates and back, in any time zone. ISO 8601, RFC 2822, day of year, ISO week and relative time. Runs locally; nothing is uploaded.
+529 | Convert a date and time between world time zones, with daylight saving.
+530 | Tip, total and per-person split.
+531 | Generate one-time codes (RFC 6238) from a Base32 secret. Works offline in your browser.
+532 | Write a signed whole number as two's complement binary and hex for 8, 16, 32 or 64 bits.
+533 | See the code points, UTF-8 bytes and UTF-16 units of any text.
+534 | Convert length, mass, temperature, volume, area, speed, time and digital storage units. Exact definitions, runs locally.
+535 | Compare two products by price per unit.
+536 | Turn a Unix timestamp (seconds or milliseconds) into a UTC date and weekday.
+537 | Make a UPC-A barcode from 11 digits (the check digit is added) or check a full 12-digit code.
+538 | Strip utm_*, fbclid, gclid and other tracking parameters from a link.
+539 | Percent-encode and decode URLs and URL components (UTF-8), choose plus-as-space for form data, and split any URL into scheme, host, path, query parameters and fragment. Runs locally; nothing is uploaded.
+540 | Read the browser, version, system and device type from a user agent string.
+541 | Add utm_source, utm_medium, utm_campaign, utm_term and utm_content to a URL.
+542 | Encode text as a UUencoded block.
+543 | Generate UUIDs in your browser: random v4, time-ordered v7 (RFC 9562) and nil, one or five hundred at a time. Uppercase, no-hyphen and brace formats, copy or download as text. Runs locally; nothing is uploaded.
+544 | Make a QR code that adds a contact when scanned. Everything is generated locally.
+545 | Convert between px, vw, vh, vmin and vmax for a given viewport size.
+546 | Encode or decode text with a repeating letter key.
+547 | Convert between volume units.
+548 | ISO week number, day of year and weekday for a date.
+549 | Convert between weight units.
+550 | Weighted average from values and weights.
+551 | Show spaces, tabs, line breaks and hidden spaces as visible symbols.
+552 | Make a QR code that joins a WiFi network when scanned. Stays in your browser; the password is never uploaded.
+553 | Count Monday to Friday days between two dates, inclusive.
+554 | See the time in several cities at once. Type IANA zone names, one per line.
+555 | Pretty-print XML with the indent you choose. Comments are removed and whitespace-only text is dropped.
+556 | Check that XML is well-formed and see the root element, element count and nesting depth.
+557 | Diff two ZIP archives: which entries are only in one, which are identical, and which changed.
+558 | Build a standard, interoperable ZIP from your files.
+559 | Build a password-protected ZIP using the WinZip AE-2 profile: AES-256 in CTR mode, PBKDF2-HMAC-SHA1 key derivation (1000 iterations, per the format's own rule), a 16-byte random salt per entry, and an HMAC-SHA1-80 authentication code over every entry's ciphertext - tampering is detected on open, and header CRCs are zeroed per AE-2 so nothing about the content leaks.
+560 | Browse a ZIP archive, preview entries, and extract only what you pick.
+561 | Inspect a ZIP archive's headers and metadata without extracting a single payload byte - this tool reads only the central directory (you can verify: an archive with damaged payload data still lists cleanly).
+562 | Open a split ZIP set (the name.zip.001, .002, ... convention).
+563 | Bounded recovery for damaged ZIP archives.
+564 | Rebuild an archive with the compression and naming you declare, and get an exact report of everything that changed.
+565 | Split a ZIP into an ordered set of interoperable parts.
+566 | Verify every checkable entry in a ZIP archive: each one is fully decompressed in memory and its CRC-32 and exact byte count are compared against its own header.

@@ -1,0 +1,95 @@
+95 | Write HTML and see it render live in a sandbox.
+96 | Send an HTTP request from your browser and read the status, headers and body.
+97 | Convert an IPv4 address to integer, hex and binary, or an integer back to dotted form.
+98 | Turn an IPv4 range into the smallest list of CIDR blocks.
+99 | Run JavaScript in a sandbox and see the console output.
+100 | Format, validate, minify and query JSON in your browser. Exact error line and column, duplicate-key warnings, big numbers kept exactly, sort keys, path queries. Nothing is uploaded.
+101 | Decode a JSON Web Token header and payload, see expiry times, and verify HS256, HS384 or HS512 signatures with your secret. Runs locally; the token never leaves your browser.
+102 | Press keys to see their key, code, keyCode, location and modifiers, with a short history.
+103 | Translate text to Morse code and back.
+104 | Convert text to octal byte values and back.
+105 | Convert pixels to rem and rem to pixels.
+106 | Build an encoded query string from key=value lines.
+107 | Break a URL or query string into decoded key and value pairs.
+108 | Escape special characters so text can be used literally in a regular expression.
+109 | Search a curated library of forty common regular expressions, from email and URLs to JWTs and semantic versions.
+110 | Run a regular expression over text and list every match with its position and capture groups.
+111 | Split text into parts wherever a regular expression matches. Capture groups are kept as their own parts.
+112 | Test JavaScript regular expressions live: highlighted matches, capture groups and named groups, flags, replace preview. Catastrophic patterns are stopped by a timeout.
+113 | Apply the ROT13 letter rotation. Running it twice restores the text.
+114 | Split a semantic version into major, minor, patch, pre-release and build.
+115 | Turn a list of values into a SQL IN (...) clause. Numbers stay bare, text is quoted.
+116 | Network, broadcast, mask, wildcard and host range for an IPv4 CIDR block.
+117 | Convert text to \uXXXX escapes and back.
+118 | Decode percent-encoded URL text.
+119 | Percent-encode text for use in a URL.
+120 | Split a URL into protocol, host, port, path, query and hash.
+121 | Remove utm_ parameters and click IDs like fbclid and gclid from a URL.
+122 | Validate, format and convert block-style YAML to JSON, with the exact line of each error.
+123 | Rename many files at once with find-and-replace, prefix, suffix and numbering, then download the renamed files.
+124 | Find files with identical content among the ones you pick.
+125 | Check if two files are identical and where they first differ.
+126 | Get SHA-1, SHA-256, SHA-384, SHA-512 and CRC-32 checksums of any file.
+127 | Name, size, real type, MIME type, SHA-256, SHA-1 and the first bytes of a file.
+128 | Total size, largest and smallest file, and size by extension for a set of files.
+129 | Find out what a file really is by reading its first bytes, not its name.
+130 | Pick a folder to see file count, total size, the breakdown by extension and the largest files.
+131 | Add a caption strip below your image, with your text, colors and size.
+132 | Overlay text on your image at any corner or the center, with size and color.
+133 | Convert AVIF images to JPG. Needs a browser that can open AVIF.
+134 | Convert AVIF images to PNG. Needs a browser that can open AVIF.
+135 | Soften a photo with a 3x3 box blur.
+136 | Convert BMP images to PNG.
+137 | Place a screenshot inside a simple browser window with an address bar.
+138 | Crop an image to a circle with a transparent background.
+139 | See how an image looks with protanopia, deuteranopia, tritanopia or no color vision.
+140 | Map a photo to two colors, dark and light.
+141 | Highlight edges with a Laplacian filter.
+142 | Raised relief effect.
+143 | Strip the EXIF data, like camera model and date, from a JPEG without re-encoding the picture.
+144 | Read the camera, date, exposure and other EXIF details inside a JPEG photo.
+145 | Add repeatable film grain noise to a photo.
+146 | Lighten or darken midtones with a gamma curve.
+147 | Convert a GIF (first frame) to PNG.
+148 | Turn a photo into black and white.
+149 | Turn a picture into a black and white dot pattern like a newspaper print.
+150 | Rotate every color around the color wheel.
+151 | Inspect an animated GIF or APNG frame by frame (composited, with disposal and blend rules applied), trim a frame range, override timing and loop count, and export a fresh APNG.
+152 | Remove a solid background color (chroma key) with threshold, soft edges, choke and spill correction.
+153 | One recipe, many images: resize, convert or compress a whole folder's worth in one go.
+154 | Add a solid color border around an image.
+155 | Brightness, contrast, saturation and temperature with a live preview and histogram.
+156 | Two images in, truth out: draggable wipe, difference heat map, and measured difference metrics.
+157 | Shrink a JPG or WebP by quality or to a target file size, with a before/after preview. Your image never leaves your device.
+158 | A captioned grid of many images in the order you picked them: fixed tiles, orientation-correct thumbnails, your colors.
+159 | Convert images between PNG, JPG and WebP.
+160 | Drag a rectangle (or type exact pixels), keep an aspect ratio if you like, and export the crop.
+161 | Flip an image horizontally, vertically or both.
+162 | One source image in, a full icon pack out: favicons (16/32/48 PNG + favicon.ico), Android/web 192 and 512, a maskable 512 with the source drawn inside the 80% safe zone, and an Apple touch icon (180, flattened - iOS does not allow alpha).
+163 | See everything your photo carries: camera EXIF, GPS location, ICC color profile, XMP and IPTC blocks, PNG text.
+164 | Drag rectangles over what must disappear.
+165 | Dominant colors by deterministic median cut.
+166 | Average the image in square blocks.
+167 | Set the physical print size and resolution (DPI) with explicit resampling, add bleed with a visible trim box, and export a PNG or JPEG with the DPI written into the file metadata.
+168 | Resize a photo to exact pixels or a percentage, with aspect-ratio lock.
+169 | Rotate 90° or 180°, flip horizontally or vertically.
+170 | Stack images in a row or a column, in the order you picked them.
+171 | Remove EXIF, GPS location, XMP, IPTC, color profile or PNG text.
+172 | Lossless-leaning SVG minification with SVGO 4.1.0, vendored and run entirely in your browser: strips comments, metadata, editor junk and redundant attributes, rounds path data to your precision.
+173 | Render an SVG to exact pixels.
+174 | Cut one image into tiles with exact pixel crops and a JSON manifest of every tile's origin and size.
+175 | Turn a picture into text art made of characters.
+176 | Turn an image into a Base64 data URI, plain Base64, a CSS background or an HTML img tag.
+177 | Turn a PNG, JPG or WebP into a Windows .ico file with several icon sizes.
+178 | Open an image to view it at different zoom levels and see its size, dimensions and format.
+179 | Stamp text or a logo on your image: 9 placement points or tiled, size as a share of the image, opacity, rotation.
+180 | Make a negative of a photo.
+181 | Convert JPG images to lossless PNG.
+182 | Convert JPG images to smaller WebP files.
+183 | Place a screenshot on a simple laptop screen with a base.
+184 | Put a screenshot inside a macOS style window frame with traffic light buttons.
+185 | Put top and bottom captions on any picture in the classic white outlined meme style.
+186 | Make a random noise image in grey or color. The same seed gives the same image. Your own picture is not used.
+187 | Place a screenshot inside a simple phone frame.
+188 | Adjust brightness, contrast and saturation, then rotate or flip a photo.
+189 | Turn a photo into a pencil sketch with an adjustable softness control.

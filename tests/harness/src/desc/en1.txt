@@ -1,0 +1,95 @@
+0 | Make a simple bill with line totals, discount and tax.
+1 | Units and revenue needed to cover fixed costs.
+2 | Commission and net amount from sales and rate.
+3 | Conversion rate from conversions and visitors.
+4 | Cost per click.
+5 | Cost per thousand impressions.
+6 | Click-through rate from clicks and impressions.
+7 | Add expenses by category and get a plain-text expense report with category subtotals.
+8 | Add up items, discount and tax, and get a plain-text invoice you can copy.
+9 | Selling price and margin from cost and markup %.
+10 | List shipped items and quantities, and get a plain-text packing slip.
+11 | Profit, margin % and markup % from cost and revenue.
+12 | Make a proforma invoice before the sale is final.
+13 | Make a purchase order with line totals, discount and tax.
+14 | Write a price quote with line totals, discount and tax.
+15 | Make a plain-text receipt with line totals, discount and tax.
+16 | Revenue from units, price and discount.
+17 | Return on ad spend and ROI.
+18 | Add VAT to a net price or remove it from a gross price.
+19 | Compare two DXF drawings and get a classified diff: added, removed, property-only changes (layer), and unchanged geometry.
+20 | Open a DXF CAD drawing and see it rendered in your browser, with its drawing version, declared units, true extents, entity counts and layer table.
+21 | Open an ASCII IFC file (ISO-10303-21, IFC2X3 or IFC4) to inspect its building model: project, site, building and storey hierarchy with elevations, element properties from property sets, stable GlobalIds, and declared units.
+22 | Open an ASCII IGES file (5.x fixed-format) to see its declared units, entity inventory, import and healing statistics, and a derived isometric wireframe.
+23 | Read a DXF drawing's metadata without drawing it: file version, code page, declared units (including ambiguous drawings that declare none and unknown unit codes), every header variable, modelspace entity counts by type, and the full dependency inventory - layers with colors and state flags, linetypes, text styles, dimension styles, application IDs, and block definitions with their own entity counts and base points.
+24 | Filter a DXF down to the layers you keep, with the dependency mapping made explicit.
+25 | Measure a DXF drawing in its own declared units.
+26 | Measure solids in an ASCII STEP file (AP203/AP214): volume, surface area, face count and bounding box per body, plus totals for assemblies.
+27 | Turn a STEP (AP203/AP214) solid or assembly into a triangle mesh: binary STL, OBJ or GLB, with full mesh diagnostics.
+28 | Convert 2D wireframe geometry between DXF and STEP (AP214 geometric curve sets), in either direction, with a full receipt.
+29 | Plot a DXF drawing's modelspace to a vector PDF at a true physical scale.
+30 | Open an ASCII STEP file (Part 21, AP203/AP214 families) and see its product and assembly structure, declared units, entity inventory, and a derived isometric wireframe view.
+31 | Trim cells, drop empty rows and remove duplicate rows from CSV.
+32 | Change the delimiter of a CSV file.
+33 | Remove repeated rows from CSV and keep the first of each.
+34 | Convert CSV to JSON, TSV or a Markdown table, and JSON back to CSV. Auto-detects the delimiter, handles quoted fields and line breaks, trim, remove duplicates, sort.
+35 | Convert CSV with a header row into a JSON array of objects.
+36 | Turn CSV rows into SQL INSERT statements.
+37 | Convert comma-separated values into tab-separated values.
+38 | Compare two JSON documents and list added, removed and changed values.
+39 | Escape text so it can sit inside a JSON string.
+40 | Flatten nested JSON into dotted paths like a.b.0.
+41 | Pretty-print JSON with 2 spaces, 4 spaces or tabs. Key order and number text are kept exactly.
+42 | Remove all extra whitespace from JSON.
+43 | Run a JSONPath-style query like $.store.books[0].title or $.items[*].id on your JSON.
+44 | Sort the keys of every object in a JSON document.
+45 | Convert a JSON array of objects into CSV.
+46 | Turn a JSON array of objects into CREATE TABLE and INSERT statements.
+47 | Generate TypeScript interfaces from a JSON sample.
+48 | Turn an escaped JSON string back into plain text.
+49 | Turn dotted-path JSON back into nested JSON.
+50 | Check if text is valid JSON and see where it breaks.
+51 | Generate repeatable fake CSV data with names, emails, dates and more.
+52 | Generate repeatable fake data as CSV, JSON or NDJSON. The same seed always gives the same rows.
+53 | Generate repeatable fake JSON data with names, emails, dates and more.
+54 | Find any percentile of a list (linear interpolation).
+55 | Population and sample standard deviation and variance.
+56 | Mean, median, mode, range, variance and standard deviation of a list.
+57 | Convert tab-separated values into comma-separated values.
+58 | Simplify a size to its ratio and scale it to a new width.
+59 | Set each corner and get the shortest CSS border-radius.
+60 | Convert colors between HEX, RGB, HSL, HSV and CMYK with a picker, CSS names and WCAG contrast ratios against white and black. Runs locally; nothing is uploaded.
+61 | Style a button and copy the CSS.
+62 | Build a box-shadow with a live preview and copy the CSS.
+63 | Screen pixel density and print size at a chosen DPI.
+64 | Read the names, metrics and tables of a TTF, OTF or WOFF font file.
+65 | Find heading and body font pairs with ready-to-copy Google Fonts CSS.
+66 | Frosted-glass card CSS with backdrop blur.
+67 | Two-color linear or radial gradient with stops.
+68 | Thick border and hard offset shadow CSS.
+69 | Soft-UI shadows computed from your background color.
+70 | Fluid font size: a CSS clamp() that scales between two viewport widths.
+71 | Spacing in px and rem from a base unit and multiplier.
+72 | Build a text-shadow and copy the CSS.
+73 | A modular type scale from a base size and ratio.
+74 | Convert text to decimal byte values and back.
+75 | Encode text to Base32 (RFC 4648) or decode it.
+76 | Decode Base64 or URL-safe Base64 back to text.
+77 | Encode text to Base64 (UTF-8).
+78 | Convert text to binary and back.
+79 | See the details your browser reports: user agent, platform, screen, viewport, timezone and more.
+80 | Convert chmod permissions between octal and symbolic notation, including setuid, setgid and sticky.
+81 | Split an IPv4 CIDR block into smaller subnets.
+82 | Fluid typography: build a CSS clamp() between two sizes and two viewport widths.
+83 | Convert text to Unicode code points (U+XXXX) and back.
+84 | Turn a code snippet into a PNG image with a dark or light theme, for slides, docs or social posts.
+85 | Check the WCAG contrast ratio between two colors.
+86 | Minify CSS in your browser: strips comments and whitespace while keeping strings, url() values and calc() spacing intact. Shows bytes saved and downloads the result. Nothing is uploaded.
+87 | Write HTML and CSS and see the result live in a sandbox.
+88 | Base64 encode and decode (UTF-8, URL-safe), URL encoding, MD5 / SHA-1 / SHA-256 / SHA-384 / SHA-512 hashes of text or files, HMAC, and a JWT decoder with HS256 signature check.
+89 | Find the other parts of a golden-ratio split from one length.
+90 | Convert hexadecimal bytes back to text.
+91 | Convert text to hexadecimal bytes.
+92 | See the UTF-8 bytes of any text as a hex dump with offsets and ASCII.
+93 | Decode named and numeric HTML entities.
+94 | Escape &, <, >, quotes and optionally all non-ASCII characters as HTML entities.

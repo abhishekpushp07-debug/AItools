@@ -1,0 +1,95 @@
+285 | Compare two PDFs: pages are aligned automatically (inserted and deleted pages detected), then each pair gets a text diff and a visual pixel diff.
+286 | Add text anywhere on a page: click the page to place text, drag to move it, restyle it in the panel, then save a new PDF.
+287 | Every font a PDF uses: its name, type, encoding, whether the font file is embedded (needed for reliable printing), and which pages use it.
+288 | Add running headers and footers to a PDF: left, center and right slots in both areas, with tokens for page numbers, the date and the file name.
+289 | Pull every embedded image out of a PDF at its original resolution, as PNG files.
+290 | See page count, page sizes, rotation, metadata and form fields.
+291 | All your pages in one grid: drag to reorder, rotate, duplicate or delete pages, then save one new PDF.
+292 | Count pages, words, characters, images and annotations in a PDF, and spot blank pages.
+293 | The exact size of every page in a PDF, in points, millimetres and inches, plus rotation and the nearest standard paper size (A4, Letter and friends).
+294 | Show a PDF full-screen like slides: arrows, swipe or keyboard to flip pages, Esc to exit. Your file never leaves your device.
+295 | Draw boxes over sensitive content, then apply: the text and images underneath are removed from the PDF's internals (not just hidden), and an opaque bar is drawn on top.
+296 | Snap one page exactly as it looks on screen, annotations and all.
+297 | Draw, type or upload your signature, then stamp it anywhere on any page and save a new PDF.
+298 | See exactly where a PDF's bytes go: images, fonts, metadata and everything else, plus the largest individual objects.
+299 | A read-only look inside a PDF: format details, object census, and every page's boxes, rotation, fonts, images and annotations.
+300 | A small editing workspace: place text, stamp images, draw rectangles and highlights on any page, then save one new PDF.
+301 | Turn a PDF into a standalone HTML page: real selectable text, headings detected by font size, page images optional.
+302 | Render every page of a PDF to an image and download them all as one ZIP.
+303 | Turn PDF pages into JPG images.
+304 | Turn PDF pages into PNG images with transparent-friendly lossless output.
+305 | Pull the text out of a PDF into a .txt file. Runs in your browser.
+306 | Turn PDF pages into WebP images: small files with optional transparency.
+307 | Which PDF format version a file uses, whether it is linearized (web-optimized), how its cross-reference table is stored, and whether it was updated incrementally.
+308 | Read a PDF right here: zoom, rotate, thumbnails and keyboard navigation. Your file never leaves your device.
+309 | Word counts, reading time and the most frequent words in a PDF.
+310 | Convert a PowerPoint deck to PDF, one slide per page at the slide's real size: positioned text with styling and colors, bullets, images, simple tables and slide backgrounds.
+311 | Strip title, author, dates, producer and XMP data from a PDF.
+312 | Drag pages, or use the arrows, to put them in a new order.
+313 | Fit every page onto a standard paper size (A4, Letter and more).
+314 | Flip the page order (last page first).
+315 | Turn all pages or chosen pages.
+316 | Cut one PDF into several.
+317 | Turn plain text into a clean, paginated PDF: pick the page size, font, spacing, margins and alignment.
+318 | Stamp text across every page (or chosen pages).
+319 | Unpack RAR3 and RAR5 archives entirely on your device: stored and compressed entries (methods m0-m5), solid archives, and password-protected files (AES) all decode locally through a vendored unrar WASM build.
+320 | Inspect a RAR archive without extracting it: every entry's name, sizes, method, CRC-32, timestamps and flags, plus archive properties (format generation, volume set and numbering style, solid, locked, recovery record, comment).
+321 | Open a multi-volume RAR set (part1.rar + part2.rar + ... or name.rar + name.r00 + name.r01): drop ALL volumes together and they are checked for completeness, merged into a single archive in memory, and unpacked entirely on your device through a vendored unrar WASM build - every entry's checksum verified by the decoder, results delivered as one clean zip.
+322 | Check a RAR3 or RAR5 archive's integrity entirely on your device: every file entry is fully decoded through a vendored unrar WASM build and its checksum verified, exactly like "unrar t", but nothing is written to disk and nothing is uploaded.
+323 | Decrypt a .enc file made by the AItools Encrypt File tool, using its password.
+324 | Decrypt a message made by the AItools Encrypt Text tool, using its password.
+325 | Encrypt any file with a password (AES-256-GCM). The result downloads as a .enc file.
+326 | Encrypt text with a password (AES-256-GCM) and get a base64 message you can share.
+327 | Generate an RSA or ECDSA (P-256, P-384, P-521) key pair as PEM files.
+328 | Memorable passphrases from a list of 256 short words (8 bits per word).
+329 | Random numeric PINs. Every digit is drawn with no bias.
+330 | Random bytes, shown as Base64 or Base64URL.
+331 | Random hexadecimal strings from your browser's secure random source.
+332 | Generate an RSA key pair (2048, 3072 or 4096 bit) as PEM files.
+333 | Generate an SSH key pair (RSA or ECDSA) with the public key line and SHA256 fingerprint.
+334 | Turn words and phrases (one per comma or line) into clean hashtags.
+335 | Fix line breaks in captions and posts: join, space out, collapse or trim.
+336 | Count characters, words, hashtags and mentions, with room left on X, Instagram and LinkedIn.
+337 | Split a long post into numbered parts that fit a character limit.
+338 | Make bold text with Unicode characters that work in bios and posts.
+339 | Put letters and digits inside circles.
+340 | Convert text or identifiers to camelCase: words are split on spaces, punctuation and case changes.
+341 | Characters, letters, digits, spaces, punctuation and bytes.
+342 | Convert text or identifiers to CONSTANT_CASE.
+343 | Make cursive script text with Unicode characters.
+344 | Convert text or identifiers to dot.case.
+345 | List the words that appear more than once and how often.
+346 | Find every email address in any text.
+347 | List every #hashtag in a text.
+348 | List every @mention in a text.
+349 | List every number found in a text.
+350 | Pull phone numbers out of any text.
+351 | Pull every http and https link out of any text.
+352 | Turn plain text into 13 Unicode font styles you can paste anywhere.
+353 | Turn styled Unicode text back into plain letters and digits.
+354 | Find and replace text, with optional case matching and regular expressions.
+355 | Make italic text with Unicode characters.
+356 | Convert text or identifiers to kebab-case.
+357 | Count lines, blank lines and the longest line.
+358 | Add a number in front of every line.
+359 | Generate lorem ipsum placeholder text by words, sentences or paragraphs, optionally starting with the classic Lorem ipsum dolor sit amet. Repeatable with a seed. Runs locally; nothing is uploaded.
+360 | Convert all text to lowercase.
+361 | Count paragraphs separated by blank lines.
+362 | Convert text or identifiers to PascalCase.
+363 | Convert text or identifiers to path/case.
+364 | Reading time at 238 words per minute and speaking time at 150.
+365 | Remove repeated lines and keep the first occurrence of each.
+366 | Delete blank lines and lines that only contain spaces or tabs.
+367 | Collapse runs of spaces and tabs into one space and trim each line.
+368 | Find phrases of 2 to 4 words that repeat.
+369 | Reverse the order of lines.
+370 | Capitalize the first letter of each sentence and lowercase the rest.
+371 | Count sentences and average sentence length.
+372 | Put the lines in random order.
+373 | Turn titles into clean URL slugs: removes accents, handles ligatures and full-width letters, choose the separator, case and maximum length. One slug per line. Runs locally.
+374 | Turn lowercase letters into small capitals.
+375 | Convert straight quotes to curly quotes or the other way round.
+376 | Convert text or identifiers to snake_case.
+377 | Sort lines A to Z, Z to A, by length or by leading number.
+378 | Add a strikethrough, underline or other line to every character.
+379 | Remove HTML tags, scripts, styles and comments and decode common entities.

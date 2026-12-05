@@ -181,4 +181,29 @@ window.__i18n={lang:()=>lang};
 draw();
 })();
 </script>
+<script id="i18n-desc">
+(function(){
+"use strict";
+if(typeof tools==="undefined"||typeof draw!=="function"||!window.__i18n)return;
+tools.forEach(t=>{t.den=t.desc});
+let busy=false;
+function curLang(){return window.__i18n.lang()}
+function apply(){
+  const l=curLang(),D=window.I18N_DESC;
+  tools.forEach(t=>{const e=D&&t.href&&D[t.href];t.dtr=(l!=="en"&&e&&e[l])||"";t.desc=t.den});
+}
+function paint(){
+  document.querySelectorAll("#grid .card").forEach(c=>{const t=tools.find(x=>x.id===c.dataset.id);if(!t||!t.dtr)return;const sm=c.querySelectorAll("small");if(sm[1])sm[1].textContent=t.dtr});
+}
+const prev=draw;
+draw=function(){apply();prev();paint()};
+function need(){
+  if(curLang()==="en"||window.I18N_DESC||busy)return;
+  busy=true;const s=document.createElement("script");s.src="lib/i18n-desc.js";
+  s.onload=s.onerror=function(){busy=false;draw()};document.head.appendChild(s)}
+document.getElementById("q").oninput=draw;
+document.getElementById("langsel").addEventListener("change",need);
+need();
+})();
+</script>
 </body></html>
