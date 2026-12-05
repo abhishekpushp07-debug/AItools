@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript Playground | AItools</title>
+<meta name="description" content="Run JavaScript in a sandbox and see the console output.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/javascript-playground.html"><meta property="og:title" content="JavaScript Playground | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/javascript-playground.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"JavaScript Playground","description":"Run JavaScript in a sandbox and see the console output.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/javascript-playground.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>JavaScript Playground</h1>
+<p class="mu">Run JavaScript in an isolated background worker (no page or DOM access) and read the console output. Code stops after 3 seconds. Nothing is uploaded.</p>
+<div class="row"><textarea id="code" class="f" rows="10" style="width:100%;font-family:monospace" aria-label="JavaScript code">console.log("Hello", 1 + 2);</textarea></div>
+<div class="row"><button id="run" type="button">Run</button></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<pre id="out" style="white-space:pre-wrap;min-height:4em" aria-live="polite"></pre>
+<footer class="mu"><p>Related: <a href="html-playground.html">HTML Playground</a> &middot; <a href="css-playground.html">CSS Playground</a> &middot; <a href="../index.html">All tools</a></p></footer></main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+const WSRC=`(function(){var L=[];
+function f(a){if(typeof a==="string")return a;if(a===undefined)return "undefined";if(typeof a==="function")return String(a);
+ if(a!==null&&typeof a==="object"){try{var j=JSON.stringify(a);if(j!==undefined)return j}catch(e){}}return String(a)}
+function mk(lv){return function(){var p=[];for(var i=0;i<arguments.length;i++)p.push(f(arguments[i]));L.push([lv,p.join(" ")])}}
+console.log=mk("log");console.info=mk("log");console.warn=mk("warn");console.error=mk("error");
+self.addEventListener("unhandledrejection",function(e){var er=e.reason;L.push(["error","Unhandled rejection: "+(er&&er.message?er.message:f(er))]);e.preventDefault()});
+self.addEventListener("error",function(e){L.push(["error",String(e.message)]);e.preventDefault()});
+self.onmessage=function(m){try{(0,eval)(m.data)}catch(er){L.push(["error",er&&er.name?er.name+": "+er.message:String(er)])}
+ setTimeout(function(){self.postMessage(L)},100)}})();`;
+function run(code){return new Promise(res=>{
+ if(typeof code!=="string"||!code.trim()){res({error:"Write some code first"});return}
+ if(code.length>200000){res({error:"Code must be at most 200,000 characters"});return}
+ let w,u;try{u=URL.createObjectURL(new Blob([WSRC],{type:"text/javascript"}));w=new Worker(u)}catch(e){res({error:"This browser cannot run the sandbox"});return}
+ let done=false;const fin=r=>{if(done)return;done=true;clearTimeout(tm);w.terminate();URL.revokeObjectURL(u);res(r)};
+ const tm=setTimeout(()=>fin({error:"Timed out after 3 seconds"}),3000);
+ w.onmessage=e=>fin({lines:e.data});w.onerror=()=>fin({error:"The sandbox failed to start"});
+ w.postMessage(code)})}
+window.__jsp={run};
+$("run").addEventListener("click",async()=>{$("st").textContent="Running...";$("out").textContent="";const r=await run($("code").value);
+ if(r.error){$("st").textContent=r.error;return}$("st").textContent=r.lines.length?"":"No output";
+ $("out").textContent=r.lines.map(l=>(l[0]==="log"?"":l[0]+": ")+l[1]).join("\n")});
+})();</script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Playground | AItools</title>
+<meta name="description" content="Write HTML and CSS and see the result live in a sandbox.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/css-playground.html"><meta property="og:title" content="CSS Playground | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/css-playground.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CSS Playground","description":"Write HTML and CSS and see the result live in a sandbox.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/css-playground.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>CSS Playground</h1>
+<p class="mu">Write HTML and CSS and see the result live. The preview is sandboxed: scripts do not run.</p>
+<div class="row"><label>HTML<textarea id="h" class="f" rows="7" style="width:100%;font-family:monospace"><div class="box">Box</div></textarea></label></div>
+<div class="row"><label>CSS<textarea id="c" class="f" rows="7" style="width:100%;font-family:monospace">.box { color: tomato; padding: 8px; }</textarea></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<iframe id="pv" title="Preview" sandbox="allow-same-origin" style="width:100%;height:280px;border:1px solid #888;background:#fff"></iframe>
+<footer class="mu"><p>Related: <a href="html-playground.html">HTML Playground</a> &middot; <a href="javascript-playground.html">JavaScript Playground</a> &middot; <a href="../index.html">All tools</a></p></footer></main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+function build(h,c){if(typeof h!=="string"||typeof c!=="string")throw new Error("HTML and CSS must be text");
+ if(h.length+c.length>500000)throw new Error("Input must be at most 500,000 characters");
+ if(/<\/style/i.test(c))throw new Error("CSS cannot contain a closing style tag");
+ return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src \'none\'; connect-src \'none\'; form-action \'none\'"><style>'+c+'</style>'+h}
+window.__cssp={build:(h,c)=>{try{return{doc:build(h,c)}}catch(e){return{error:e.message}}}};
+function render(){const r=window.__cssp.build($("h").value,$("c").value);if(r.error){$("st").textContent=r.error;return}$("st").textContent="";$("pv").srcdoc=r.doc}
+$("h").addEventListener("input",render);$("c").addEventListener("input",render);render();
+})();</script></body></html>

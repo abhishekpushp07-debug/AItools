@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTML Playground | AItools</title>
+<meta name="description" content="Write HTML and see it render live in a sandbox.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/html-playground.html"><meta property="og:title" content="HTML Playground | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/html-playground.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HTML Playground","description":"Write HTML and see it render live in a sandbox.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/html-playground.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>HTML Playground</h1>
+<p class="mu">Write HTML and see it render live. The preview is sandboxed: scripts do not run and nothing is sent anywhere.</p>
+<div class="row"><textarea id="code" class="f" rows="10" style="width:100%;font-family:monospace" aria-label="HTML code"><h1>Hello</h1>
+<p>Edit me.</p></textarea></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<iframe id="pv" title="Preview" sandbox="allow-same-origin" style="width:100%;height:320px;border:1px solid #888;background:#fff"></iframe>
+<footer class="mu"><p>Related: <a href="css-playground.html">CSS Playground</a> &middot; <a href="javascript-playground.html">JavaScript Playground</a> &middot; <a href="../index.html">All tools</a></p></footer></main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+function build(h){if(typeof h!=="string")throw new Error("HTML must be text");if(h.length>500000)throw new Error("HTML must be at most 500,000 characters");
+ return '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src \'none\'; connect-src \'none\'; form-action \'none\'">'+h}
+window.__htmlp={build:h=>{try{return{doc:build(h)}}catch(e){return{error:e.message}}}};
+function render(){const r=window.__htmlp.build($("code").value);if(r.error){$("st").textContent=r.error;return}$("st").textContent="";$("pv").srcdoc=r.doc}
+$("code").addEventListener("input",render);render();
+})();</script></body></html>
