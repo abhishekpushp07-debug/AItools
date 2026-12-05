@@ -1,0 +1,4 @@
+import json
+CAM={"NotAllowedError":"Camera or microphone access was denied","SecurityError":"Camera or microphone access was denied","NotFoundError":"No camera was found","OverconstrainedError":"No camera was found","NotReadableError":"The camera is in use by another app","AbortError":"The camera is in use by another app","TypeError":"Could not start the camera","":"Could not start the camera"}
+SCR={"NotAllowedError":"Screen sharing was cancelled or denied","SecurityError":"Screen sharing was cancelled or denied","NotFoundError":"No screen source was found","NotReadableError":"The screen could not be captured","AbortError":"The screen could not be captured","TypeError":"Could not start screen recording","":"Could not start screen recording"}
+json.dump({'cam':CAM,'scr':SCR,'ext':[['video/webm;codecs=vp9,opus','webm'],['video/mp4','mp4'],['video/webm','webm'],['video/mp4;codecs=avc1','mp4']]},open('/tmp/pw/dev67-cases.json','w'))
