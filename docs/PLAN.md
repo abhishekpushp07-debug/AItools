@@ -143,3 +143,4 @@ tests/cdp.js drives headless Chrome over CDP: sets files on the real file input,
 - dev40-41: halftone-generator, sprite-sheet-generator (517 tools); oracle-tested chromium/mobile/firefox.
 - dev42-43: meme-generator, macos-window-frame, windows-window-frame (520 tools); oracle-tested chromium/mobile/firefox.
 - dev44-45 (batch): phone-mockup, laptop-mockup, browser-mockup (canvas frames, pure layout fn + probe-pixel UI tests, 1404 checks) + yaml-formatter (block YAML parse/format/to-JSON, PyYAML oracle 113 valid + 26 error cases, 789 checks x3 engines) + a/yaml-json.html alias. Index 520 -> 524.
+- dev46: photo-to-sketch (pencil sketch: integer luma + invert + separable box blur + color dodge). Brute-force Python oracle, 4 full-image exact cases + 40 probe px UI x2 fixtures x3 engines. Fixed real sliding-window blur bug. Index 524 -> 525.
