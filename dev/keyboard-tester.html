@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Keyboard Tester | AItools</title>
+<meta name="description" content="Press keys to see their key, code, keyCode, location and modifiers, with a short history.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/keyboard-tester.html"><meta property="og:title" content="Keyboard Tester | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/keyboard-tester.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Keyboard Tester","description":"Press keys to see their key, code, keyCode, location and modifiers, with a short history.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/keyboard-tester.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Keyboard Tester</h1>
+<p class="mu">Press keys to see their key, code, keyCode, location and modifiers, with a short history. Runs in your browser; nothing is uploaded.</p>
+<div id="zone" tabindex="0" class="card" role="button" aria-label="Key test area">Click here, then press any key.</div>
+<div class="row">
+<div class="card"><b>key</b><div id="key" class="mu">-</div></div>
+<div class="card"><b>code</b><div id="code" class="mu">-</div></div>
+<div class="card"><b>keyCode / which</b><div id="which" class="mu">-</div></div>
+<div class="card"><b>location</b><div id="loc" class="mu">-</div></div>
+<div class="card"><b>modifiers</b><div id="mods" class="mu">-</div></div>
+</div>
+<h3>History</h3><p id="hist" class="mu">None yet</p>
+<div class="row"><button id="clr" type="button">Clear history</button></div>
+<footer class="mu"><p>Related: <a href="../util/user-agent-parser.html">User Agent Parser</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+const LOCN=["Standard","Left","Right","Numpad"];
+function describe(e){
+ const which=e.which||e.keyCode||0;
+ const loc=LOCN[e.location]||"Unknown ("+e.location+")";
+ const mods=[];if(e.ctrlKey)mods.push("Ctrl");if(e.altKey)mods.push("Alt");if(e.shiftKey)mods.push("Shift");if(e.metaKey)mods.push("Meta");
+ return {key:String(e.key),code:String(e.code),which:which,loc:loc,mods:mods.join("+")||"None"}}
+window.__kb={describe};
+const hist=[];
+function show(d){
+ $("key").textContent=d.key;$("code").textContent=d.code;$("which").textContent=String(d.which);
+ $("loc").textContent=d.loc;$("mods").textContent=d.mods;
+ hist.unshift(d.code+" ("+d.key+")");if(hist.length>10)hist.pop();
+ $("hist").textContent=hist.join(", ")||"None yet"}
+$("zone").addEventListener("keydown",e=>{e.preventDefault();show(describe(e))});
+$("zone").addEventListener("click",()=>$("zone").focus());
+$("clr").addEventListener("click",()=>{hist.length=0;$("hist").textContent="None yet"});
+})();</script></body></html>
