@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meme Generator | AItools</title>
+<meta name="description" content="Put top and bottom captions on any picture in the classic white outlined meme style.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/meme-generator.html"><meta property="og:title" content="Meme Generator | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/meme-generator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Meme Generator","description":"Put top and bottom captions on any picture in the classic white outlined meme style.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/meme-generator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Meme Generator</h1>
+<p class="mu">Put top and bottom captions on any picture in the classic white outlined meme style. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><input id="f" type="file" accept="image/*" aria-label="Choose an image"><label>Top text <input id="top" type="text" value="" maxlength="200"></label><label>Bottom text <input id="bot" type="text" value="" maxlength="200"></label><button id="dl" type="button">Download PNG</button><span id="st" class="mu" role="status" aria-live="polite"></span></div><canvas id="out" style="max-width:100%;height:auto;margin-top:12px"></canvas>
+<footer class="mu"><p>Related: <a href="image-watermark.html">Image Watermark</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+function wrapText(t,max){const ws=String(t).toUpperCase().split(/[ \t\r\n]+/).filter(x=>x!=="");const out=[];let cur="";
+ for(let wd of ws){const cp=Array.from(wd);while(cp.length>max){if(cur!==""){out.push(cur);cur=""}out.push(cp.splice(0,max).join(""))}wd=cp.join("");if(wd==="")continue;
+  if(cur===""){cur=wd}else if(Array.from(cur).length+1+cp.length<=max){cur+=" "+wd}else{out.push(cur);cur=wd}}
+ if(cur!=="")out.push(cur);return out}
+function layout(w,h,top,bottom){w=Math.floor(w);h=Math.floor(h);if(!(w>=16&&h>=16&&w<=8192&&h<=8192))throw new Error("Image must be 16 to 8192 px on each side");
+ const font=Math.max(12,Math.floor(w/10)),max=Math.max(1,Math.floor(w*10/(font*6))),lh=Math.floor(font*11/10);const t=wrapText(top,max),b=wrapText(bottom,max);
+ return{font:font,max:max,top:t.map((s,i)=>({s:s,y:font+8+i*lh})),bottom:b.map((s,i)=>({s:s,y:h-8-(b.length-1-i)*lh}))}}
+window.__meme={layout,wrapText};
+let img=null;function draw(){if(!img)return;try{const c=$("out");const L=layout(img.width,img.height,$("top").value,$("bot").value);c.width=img.width;c.height=img.height;const x=c.getContext("2d");x.drawImage(img,0,0);
+ x.font="bold "+L.font+"px Impact,'Arial Black',sans-serif";x.textAlign="center";x.textBaseline="alphabetic";x.lineJoin="round";x.lineWidth=Math.max(2,Math.floor(L.font/8));x.strokeStyle="#000000";x.fillStyle="#ffffff";
+ for(const l of L.top.concat(L.bottom)){x.strokeText(l.s,c.width/2,l.y);x.fillText(l.s,c.width/2,l.y)}$("st").textContent=c.width+" x "+c.height+" px"}catch(e){$("st").textContent="Error: "+e.message}}
+$("f").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{img=im;draw();URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);$("st").textContent="Error: That file is not an image the browser can open"};im.src=u});
+$("top").addEventListener("input",draw);$("bot").addEventListener("input",draw);
+$("dl").addEventListener("click",()=>{$("out").toBlob(b=>{if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="meme.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
+})();</script></body></html>
