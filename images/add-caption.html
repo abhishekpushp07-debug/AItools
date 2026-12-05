@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Add Caption to Image | AItools</title>
+<meta name="description" content="Add a caption strip below your image, with your text, colors and size.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/add-caption.html"><meta property="og:title" content="Add Caption to Image | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/add-caption.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Add Caption to Image","description":"Add a caption strip below your image, with your text, colors and size.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/add-caption.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Add Caption to Image</h1>
+<p class="mu">Add a caption strip below your image, with your text, colors and size. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><input id="f" type="file" accept="image/*" aria-label="Choose an image"></div>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label style="flex:1;min-width:260px">Caption<br><textarea class="f" name="text" rows="2" spellcheck="false">A quiet morning by the lake.</textarea></label></div>
+<div class="row"><label>Text size <select class="f" name="size"><option>14</option><option selected>18</option><option>24</option><option>32</option></select></label><label>Bar color <select class="f" name="bar"><option value="white" selected>White</option><option value="black">Black</option></select></label><label>Text color <select class="f" name="fg"><option value="auto" selected>Auto</option><option value="black">Black</option><option value="white">White</option></select></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<div class="card" id="vw" style="display:none;overflow:auto;max-height:70vh"><canvas id="cv" style="max-width:100%"></canvas></div>
+<p id="dlrow" style="display:none"><a id="dl" download="captioned.png">Download PNG</a></p>
+<footer class="mu"><p>Related: <a href="meme-generator.html">Meme Generator</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="cap";const OUT=[["width","Image width"],["height","Image height"],["bar","Caption height"],["lines","Caption lines"]];const $=id=>document.getElementById(id);
+const E=m=>({error:m});const PAD=12;
+function wraplines(text,cw,maxw){const out=[];
+ String(text).split("\n").forEach(par=>{const words=par.split(/(\s+)/).filter(x=>x!=="");let cur="";
+  words.forEach(w=>{if((cur+w).length*cw<=maxw||cur===""){cur+=w}else{if(cur.trim()!=="")out.push(cur.trimEnd());cur=w.replace(/^\s+/,"")}});
+  if(cur.trim()!==""||par==="")out.push(cur.trimEnd())});
+ while(out.length&&!out[0].trim())out.shift();while(out.length&&!out[out.length-1].trim())out.pop();
+ return out}
+function cap(v){const w=Number(v.width),h=Number(v.height);if(!(w>0&&h>0))throw new Error("Choose an image first");
+ const text=String(v.text);if(!text.trim())throw new Error("Write a caption first");
+ const size=Number(v.size);if(![14,18,24,32].includes(size))throw new Error("Pick a text size");
+ const cw=Math.ceil(size*0.55),lh=Math.round(size*1.3);
+ const lines=wraplines(text,cw,w-2*PAD);if(lines.length>10)throw new Error("Caption fits at most 10 lines");
+ const bar=PAD*2+lines.length*lh;
+ return{width:w,height:h+bar,bar:bar,lines:lines.length,cw:cw,lh:lh}}
+function compute(kind,v){if(kind!=="cap")return E("Unknown kind");try{return cap(v)}catch(e){return E(e.message)}}
+function vals(){const v={width:im?im.naturalWidth:0,height:im?im.naturalHeight:0};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+let im=null;
+function render(){const o=$("res");if(!im)return;const r=compute("cap",vals());
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;$("vw").style.display="none";$("dlrow").style.display="none";return}
+ $("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+r[k]+"</dd>").join("");
+ const v=vals();const size=Number(v.size);
+ const barC=String(v.bar)==="black"?"#000000":"#ffffff";
+ const fg=String(v.fg);const fgC=fg==="auto"?(barC==="#000000"?"#ffffff":"#000000"):(fg==="black"?"#000000":"#ffffff");
+ const cv=$("cv");cv.width=r.width;cv.height=r.height;const g=cv.getContext("2d");
+ g.drawImage(im,0,0);g.fillStyle=barC;g.fillRect(0,im.naturalHeight,r.width,r.bar);
+ g.fillStyle=fgC;g.font=size+"px system-ui,sans-serif";g.textBaseline="top";g.textAlign="center";
+ const lines=wraplines(String(v.text),r.cw,r.width-2*PAD);
+ lines.forEach((s,i)=>g.fillText(s,r.width/2,im.naturalHeight+PAD+i*r.lh));
+ g.textAlign="left";$("vw").style.display="";$("dlrow").style.display="";$("dl").href=cv.toDataURL("image/png")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",render);e.addEventListener("change",render)});
+$("f").addEventListener("change",()=>{const file=$("f").files[0];if(!file)return;const el=new Image();
+ el.onload=()=>{im=el;render()};el.onerror=()=>{im=null;$("vw").style.display="none";$("st").textContent="That file is not an image, or it could not be decoded"};
+ el.src=URL.createObjectURL(file)})})();</script></body></html>
