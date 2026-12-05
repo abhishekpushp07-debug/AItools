@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video Compress | AItools</title>
+<meta name="description" content="Make a video file smaller by lowering its size and bitrate, in your browser.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/media/video-compress.html"><meta property="og:title" content="Video Compress | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/media/video-compress.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Video Compress","description":"Make a video file smaller by lowering its size and bitrate, in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/media/video-compress.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Video Compress</h1>
+<p class="mu">Pick a picture size and a target bitrate. Lower numbers make a smaller file with less detail. Runs in your browser in real time, so a 10 second clip takes about 10 seconds. Nothing is uploaded. The result is a WebM file.</p>
+<div class="row"><label>Video file <input type="file" id="f" accept="video/*,.mp4,.webm,.mov,.ogv,.m4v"></label></div>
+<div class="row"><label>Picture size % <input type="number" id="p" value="50" min="10" max="100"></label> <label>Bitrate (kbps) <input type="number" id="b" value="150" min="30" max="20000"></label></div>
+<div class="row"><button id="go" type="button">Start</button> <progress id="pg" max="1" value="0"></progress></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<video id="pv" controls playsinline style="display:none;max-width:100%"></video>
+<dl id="res"></dl>
+<p id="dlp" style="display:none"><a id="dl">Download result</a></p>
+<footer class="mu"><p>Related: <a href="video-resize.html">Video Resize</a> &middot; <a href="video-converter.html">Video Converter</a> &middot; <a href="../index.html">All tools</a></p></footer></main>
+<script>(function(){"use strict";
+function even(n){return n-(n%2)}
+function dims(sw,sh,w,h,keep){
+ if(!(Number.isInteger(sw)&&Number.isInteger(sh)&&sw>=1&&sh>=1))throw new Error("The video has no picture");
+ if(!Number.isInteger(w)||w<16||w>4096)throw new Error("Width must be a whole number from 16 to 4096");
+ if(keep){const hh=even(Math.floor(sh*w/sw+0.5));if(hh<2)throw new Error("Height is too small");return{w:even(w),h:hh}}
+ if(!Number.isInteger(h)||h<16||h>4096)throw new Error("Height must be a whole number from 16 to 4096");
+ return{w:even(w),h:even(h)}}
+function range(dur,s,e){
+ if(!(isFinite(dur)&&dur>0))throw new Error("The video has no duration");
+ if(!(isFinite(s)&&isFinite(e)))throw new Error("Enter a start and an end time");
+ if(s<0)throw new Error("Start cannot be negative");
+ if(e>dur+0.001)throw new Error("End is after the end of the video");
+ if(e<=s)throw new Error("End must be after start");
+ return Math.floor((e-s)*1000+0.5)/1000}
+const $=id=>document.getElementById(id);
+function once(el,ev){return new Promise((ok,no)=>{const f=()=>{el.removeEventListener(ev,f);el.removeEventListener("error",er);ok()};const er=()=>{el.removeEventListener(ev,f);el.removeEventListener("error",er);no(new Error("This file could not be read as a video"))};el.addEventListener(ev,f);el.addEventListener("error",er)})}
+async function load(file){
+ const v=document.createElement("video");v.preload="auto";v.playsInline=true;v.src=URL.createObjectURL(file);
+ await once(v,"loadedmetadata");return v}
+async function encode(v,o){
+ // o: start,end,w,h,audio("none"|"mix"|"only"),video(bool)
+ const AC=window.AudioContext||window.webkitAudioContext;let stream,actx=null,dst=null;
+ if(o.video){const cv=document.createElement("canvas");cv.width=o.w;cv.height=o.h;o.cv=cv;stream=cv.captureStream(30)}else stream=new MediaStream();
+ if(o.audio!=="none"&&v.mozCaptureStream){v.muted=false;(v.captureStream||v.mozCaptureStream).call(v).getAudioTracks().forEach(t=>stream.addTrack(t))}
+ else if(o.audio!=="none"&&AC){actx=new AC();const src=actx.createMediaElementSource(v);dst=actx.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));if(actx.state==="suspended")await actx.resume()}
+ else v.muted=true;
+ const hasA=stream.getAudioTracks().length>0;
+ const T=o.mimes?o.mimes:o.video?(hasA?["video/webm;codecs=vp8,opus","video/webm"]:["video/webm;codecs=vp8","video/webm"]):["audio/webm;codecs=opus","audio/webm"];
+ const mime=T.find(t=>MediaRecorder.isTypeSupported(t))||"";
+ const ro={};if(mime)ro.mimeType=mime;if(o.vbps){ro.videoBitsPerSecond=o.vbps;ro.audioBitsPerSecond=Math.min(128000,Math.max(24000,Math.floor(o.vbps*0.2)))}const rec=new MediaRecorder(stream,ro);const chunks=[];
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const done=new Promise(ok=>{rec.onstop=ok});
+ if(o.start>0){const sk=once(v,"seeked");v.currentTime=o.start;await sk}else v.currentTime=0;
+ const g=o.video?o.cv.getContext("2d"):null;
+ v.playbackRate=o.rate||1;rec.start(250);await v.play();
+ await new Promise(ok=>{const tick=()=>{if(g){if(o.draw)o.draw(g,v,o.cv);else g.drawImage(v,0,0,o.cv.width,o.cv.height)}if(o.onp)o.onp(Math.min(1,(v.currentTime-o.start)/(o.end-o.start)));
+  if(v.currentTime>=o.end||v.ended){ok();return}requestAnimationFrame(tick)};tick()});
+ v.pause();rec.stop();await done;stream.getTracks().forEach(t=>t.stop());if(actx)actx.close();
+ return{blob:new Blob(chunks,{type:rec.mimeType||mime||(o.video?"video/webm":"audio/webm")}),type:rec.mimeType||mime}}
+function cropRect(sw,sh,x,y,w,h){
+ if(![sw,sh,x,y,w,h].every(Number.isInteger))throw new Error("Crop values must be whole numbers");
+ if(x<0||y<0)throw new Error("Left and top cannot be negative");
+ if(w<16||h<16)throw new Error("Crop width and height must be at least 16");
+ if(x+w>sw||y+h>sh)throw new Error("The crop area is outside the video");
+ return{x,y,w:even(w),h:even(h)}}
+function rotDims(sw,sh,d){
+ if(![90,180,270].includes(d))throw new Error("Rotation must be 90, 180 or 270 degrees");
+ return(d===180)?{w:even(sw),h:even(sh)}:{w:even(sh),h:even(sw)}}
+function rate(r){if(!(isFinite(r)&&r>=0.25&&r<=4))throw new Error("Speed must be from 0.25 to 4");return r}
+function compressPlan(sw,sh,pct,kbps){
+ if(!Number.isInteger(pct)||pct<10||pct>100)throw new Error("Size must be a whole number from 10 to 100 percent");
+ if(!Number.isInteger(kbps)||kbps<30||kbps>20000)throw new Error("Bitrate must be a whole number from 30 to 20000 kbps");
+ const w=even(Math.floor(sw*pct/100+0.5)),h=even(Math.floor(sh*pct/100+0.5));
+ if(w<16||h<16)throw new Error("The video would be too small, use a larger size");
+ return{w,h,bps:kbps*1000}}
+function gifPlan(vd,sw,sh,start,dur,fps,w){
+ if(!(isFinite(vd)&&vd>0))throw new Error("The video has no duration");
+ if(!Number.isInteger(fps)||fps<1||fps>15)throw new Error("Frames per second must be a whole number from 1 to 15");
+ if(!Number.isInteger(w)||w<16||w>480)throw new Error("Width must be a whole number from 16 to 480");
+ if(!(isFinite(start)&&start>=0))throw new Error("Start cannot be negative");
+ if(!(isFinite(dur)&&dur>=0.2&&dur<=10))throw new Error("Length must be from 0.2 to 10 seconds");
+ const n=Math.floor(dur*fps+1e-9);if(n<1)throw new Error("Length is too short for this frame rate");
+ const times=[];for(let i=0;i<n;i++)times.push(Math.floor((start+i/fps)*1000+0.5)/1000);
+ if(times[n-1]>=vd)throw new Error("The range goes past the end of the video");
+ return{n,w,h:Math.max(1,Math.floor(sh*w/sw+0.5)),dcs:Math.floor(100/fps+0.5),times}}
+// 216-entry RGB cube palette (6 levels/channel), padded to 256
+const PAL=[];for(let r=0;r<6;r++)for(let g=0;g<6;g++)for(let b=0;b<6;b++)PAL.push(r*51,g*51,b*51);
+while(PAL.length<768)PAL.push(0,0,0);
+function qidx(r,g,b){const q=x=>{const v=Math.floor(x*6/256);return v>5?5:v};return 36*q(r)+6*q(g)+q(b)}
+function lzw(indices,minCode){const out=[];let cur=0,nb=0;
+ const emit=c=>{cur|=c<<nb;nb+=minCode?0:0;};
+ const bits=[];let acc=0,acn=0;const put=(c,w)=>{acc|=c<<acn;acn+=w;while(acn>=8){bits.push(acc&255);acc>>=8;acn-=8}};
+ const clear=1<<minCode,eoi=clear+1;let next=eoi+1,width=minCode+1;let dict=new Map();
+ const flush=()=>{put(clear,width);dict=new Map();next=eoi+1;width=minCode+1};
+ put(clear,width);let prev=indices[0];
+ for(let i=1;i<indices.length;i++){const k=indices[i];const key=prev*256+k;
+  if(dict.has(key)){prev=dict.get(key)}
+  else{put(prev,width);dict.set(key,next++);if(next===(1<<width)+1&&width<12)width++;if(next===4096)flush();prev=k}}
+ put(prev,width);put(eoi,width);if(acn>0)bits.push(acc&255);return bits}
+function encodeGif(frames,w,h,dcs,loop){const bytes=[71,73,70,56,57,97];
+ const push=(...a)=>bytes.push(...a);
+ push(w&255,w>>8,h&255,h>>8,0xF7,0,0);
+ push(...PAL);
+ if(loop){push(0x21,0xFF,11);push(...[78,69,84,83,67,65,80,69,50,46,48]);push(3,1,0,0,0)}
+ frames.forEach(px=>{push(0x21,0xF9,4,0,dcs&255,dcs>>8,0,0);
+  push(0x2C,0,0,0,0,w&255,w>>8,h&255,h>>8,0);
+  const idx=new Uint8Array(w*h);
+  for(let i=0,p=0;i<idx.length;i++,p+=4){idx[i]=px[p+3]<128?0:qidx(px[p],px[p+1],px[p+2])}
+  push(8);const data=lzw(idx,8);
+  for(let i=0;i<data.length;i+=255){const n=Math.min(255,data.length-i);push(n);for(let j=0;j<n;j++)push(data[i+j])}
+  push(0)});
+ push(0x3B);return bytes}
+function fmtB(n){return n+" bytes"}
+async function run(opts){
+ const f=$("f").files[0];if(!f){$("st").textContent="Choose a video file first";return}
+ $("go").disabled=true;$("dlp").style.display="none";$("pv").style.display="none";$("res").innerHTML="";
+ let v;try{$("st").textContent="Reading the video...";v=await load(f)}catch(e){$("st").textContent=e.message;$("go").disabled=false;return}
+ let plan;try{plan=opts.plan(v)}catch(e){$("st").textContent=e.message;$("go").disabled=false;return}
+ try{$("st").textContent="Processing in real time, keep this tab open...";
+  const r=await encode(v,Object.assign({onp:p=>{$("pg").value=p}},plan.enc));
+  if(!r.blob.size)throw new Error("The browser produced an empty file");
+  const url=URL.createObjectURL(r.blob);const pv=$("pv");pv.src=url;pv.style.display="";
+  $("dl").href=url;$("dl").download=opts.name(f.name,r.type);$("dlp").style.display="";
+  $("res").innerHTML=plan.info.concat([["Size",fmtB(r.blob.size)],["Format",r.type||"webm"]]).map(([l,x],i)=>"<dt>"+l+"</dt><dd data-k=\""+i+"\">"+x+"</dd>").join("");
+  $("st").textContent="Done"}
+ catch(e){$("st").textContent=e&&e.message?e.message:"Processing failed"}
+ $("go").disabled=false}
+function base(n){return n.replace(/\.[^.]*$/,"")||"video"}
+window.__vt={compressPlan,gifPlan,encodeGif,qidx,formats:()=>FORMATS.filter(f=>MediaRecorder.isTypeSupported(f[1])).map(f=>f[0])};const FORMATS=[["webm-vp8","video/webm;codecs=vp8,opus"],["webm-vp9","video/webm;codecs=vp9,opus"],["mp4","video/mp4"]];$("go").addEventListener("click",()=>run({name:n=>base(n)+"-compressed.webm",plan:v=>{const c=compressPlan(v.videoWidth,v.videoHeight,parseInt($("p").value,10),parseInt($("b").value,10));return{enc:{start:0,end:v.duration,w:c.w,h:c.h,audio:"mix",video:true,vbps:c.bps},info:[["Picture",c.w+" x "+c.h],["Target bitrate",c.bps/1000+" kbps"]]}}}));})();</script></body></html>

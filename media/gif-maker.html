@@ -43,7 +43,7 @@ function lzw(indices,minCode){const out=[];let cur=0,nb=0;
  put(clear,width);let prev=indices[0];
  for(let i=1;i<indices.length;i++){const k=indices[i];const key=prev*256+k;
   if(dict.has(key)){prev=dict.get(key)}
-  else{put(prev,width);dict.set(key,next++);if(next===(1<<width)&&width<12)width++;if(next===4096)flush();prev=k}}
+  else{put(prev,width);dict.set(key,next++);if(next===(1<<width)+1&&width<12)width++;if(next===4096)flush();prev=k}}
  put(prev,width);put(eoi,width);if(acn>0)bits.push(acc&255);return bits}
 function encodeGif(frames,w,h,dcs,loop){const bytes=[71,73,70,56,57,97];
  const push=(...a)=>bytes.push(...a);
