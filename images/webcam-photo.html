@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Webcam Photo | AItools</title>
+<meta name="description" content="Take a photo with your webcam and download it as a PNG.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/webcam-photo.html"><meta property="og:title" content="Webcam Photo | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/webcam-photo.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Webcam Photo","description":"Take a photo with your webcam and download it as a PNG.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/webcam-photo.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Webcam Photo</h1>
+<p class="mu">Take a photo with your camera and download a PNG. The photo stays in your browser; nothing is uploaded.</p>
+<div class="row"><button id="start" type="button">Start camera</button> <button id="snap" type="button" disabled>Take photo</button> <button id="stop" type="button" disabled>Stop camera</button> <label><input type="checkbox" id="mir"> Mirror</label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<video id="vd" autoplay muted playsinline style="display:none;max-width:100%"></video>
+<canvas id="cv" style="display:none;max-width:100%;height:auto"></canvas>
+<dl id="res"></dl>
+<p id="dlp" style="display:none"><a id="dl" download="webcam-photo.png">Download PNG</a></p>
+<footer class="mu"><p>Related: <a href="image-crop.html">Image Crop</a> &middot; <a href="../index.html">All tools</a></p></footer></main>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);
+function errMsg(n){if(n==="NotAllowedError"||n==="SecurityError")return"Camera access was denied";
+ if(n==="NotFoundError"||n==="OverconstrainedError")return"No camera was found";
+ if(n==="NotReadableError"||n==="AbortError")return"The camera is in use by another app";return"Could not start the camera"}
+function flip(w,h,px){if(!(Number.isInteger(w)&&Number.isInteger(h)&&w>=1&&h>=1))throw new Error("Image is empty");
+ if(!px||px.length!==w*h*4)throw new Error("Image data does not match its size");
+ const o=new Uint8ClampedArray(px.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(y*w+x)*4,b=(y*w+(w-1-x))*4;o[b]=px[a];o[b+1]=px[a+1];o[b+2]=px[a+2];o[b+3]=px[a+3]}return o}
+window.__wc={err:errMsg,flip:(w,h,px)=>{try{return{out:Array.from(flip(w,h,px))}}catch(e){return{error:e.message}}}};
+let stream=null,url=null;
+function setBtn(on){$("start").disabled=on;$("snap").disabled=!on;$("stop").disabled=!on}
+function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("vd").srcObject=null;$("vd").style.display="none";setBtn(false)}
+$("start").addEventListener("click",async()=>{
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("st").textContent="This browser cannot use a camera";return}
+ $("st").textContent="Waiting for the camera...";
+ try{stream=await navigator.mediaDevices.getUserMedia({video:true})}catch(e){$("st").textContent=errMsg(e&&e.name);return}
+ const v=$("vd");v.srcObject=stream;v.style.display="";try{await v.play()}catch(e){}
+ setBtn(true);$("st").textContent="Camera on"});
+$("stop").addEventListener("click",()=>{stop();$("st").textContent="Camera off"});
+$("snap").addEventListener("click",()=>{const v=$("vd");if(!v.videoWidth){$("st").textContent="The camera is not ready yet";return}
+ const cv=$("cv");cv.width=v.videoWidth;cv.height=v.videoHeight;const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(v,0,0);
+ if($("mir").checked){const im=g.getImageData(0,0,cv.width,cv.height);g.putImageData(new ImageData(flip(cv.width,cv.height,im.data),cv.width,cv.height),0,0)}
+ cv.style.display="";$("res").innerHTML="<dt>Size</dt><dd data-k=\"0\">"+cv.width+" x "+cv.height+"</dd>";
+ cv.toBlob(b=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$("dl").href=url;$("dlp").style.display="";$("st").textContent="Photo ready"},"image/png")});
+window.addEventListener("pagehide",stop);
+})();</script></body></html>
