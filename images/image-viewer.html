@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Viewer | AItools</title>
+<meta name="description" content="Open an image to view it at different zoom levels and see its size, dimensions and format.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/images/image-viewer.html"><meta property="og:title" content="Image Viewer | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/images/image-viewer.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Image Viewer","description":"Open an image to view it at different zoom levels and see its size, dimensions and format.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/images/image-viewer.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Image Viewer</h1>
+<p class="mu">Open an image to view it and see its size, dimensions and format. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><input id="f" type="file" accept="image/*" aria-label="Choose an image"><label>Zoom <select id="z"><option value="fit" selected>Fit to width</option><option value="25">25%</option><option value="50">50%</option><option value="100">100%</option><option value="200">200%</option><option value="400">400%</option></select></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<div class="card" id="vw" style="display:none;overflow:auto;max-height:70vh"><img id="im" alt="Selected image preview"></div>
+<footer class="mu"><p>Related: <a href="image-metadata.html">Image Metadata</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="meta";const OUT=[["name","File"],["dims","Dimensions"],["size","Size"],["type","Format"]];const $=id=>document.getElementById(id);
+const E=m=>({error:m});
+function human(n){if(n<1024)return n+" B";const U=["KB","MB","GB","TB"];let v=n,i=-1;do{v/=1024;i++}while(v>=1024&&i<3);
+ const sc=Math.pow(1024,i+1);const c=Math.floor((n*200+sc)/(2*sc));return (c/100).toFixed(2)+" "+U[i]}
+function compute(kind,v){if(kind!=="meta")return E("Unknown kind");
+ const nm=String(v.name);if(!nm)throw new Error("Choose an image file");
+ const w=Number(v.width),h=Number(v.height);if(!(w>0&&h>0))throw new Error("Could not read image dimensions");
+ const sz=Number(v.size);if(!(sz>=0))throw new Error("Could not read file size");
+ const t=String(v.type||"");return{name:nm,dims:w+" \u00d7 "+h,size:human(sz),type:t?t.split("/")[1].toUpperCase():"Unknown"}}
+function fmtres(r){const o=$("res");if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+String(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")}
+window.__calc={compute:(k,v)=>{try{return compute(k,v)}catch(e){return E(e.message)}},kind:KIND,vals:()=>({})};
+let cur=null;
+function zoom(){const z=$("z").value,im=$("im");if(!cur)return;
+ if(z==="fit"){im.style.maxWidth="100%";im.style.width="";im.style.imageRendering=""}
+ else{im.style.maxWidth="none";im.style.width=(cur.w*Number(z)/100)+"px";im.style.imageRendering=Number(z)>100?"pixelated":""}}
+$("z").addEventListener("change",zoom);
+$("f").addEventListener("change",()=>{const file=$("f").files[0];if(!file)return;
+ const im=$("im");const url=URL.createObjectURL(file);
+ im.onload=()=>{cur={w:im.naturalWidth,h:im.naturalHeight};$("vw").style.display="";zoom();
+  fmtres(compute("meta",{name:file.name,size:file.size,type:file.type,width:im.naturalWidth,height:im.naturalHeight}))};
+ im.onerror=()=>{cur=null;$("vw").style.display="none";fmtres(E("That file is not an image, or it could not be decoded"))};
+ im.src=url})})();</script></body></html>
