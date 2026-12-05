@@ -20,7 +20,7 @@ th{color:var(--mu);font-weight:600}td.path{word-break:break-all;font-family:ui-m
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ZIP Test - Integrity Check", "description": "Verify every checkable entry in a ZIP archive: each one is fully decompressed in memory and its CRC-32 and exact byte count...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/zip/zip-test.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <!--/seo-head-->
-</head><body><main>
+<script src="../lib/pagei18n.js" defer></script></head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>ZIP Test - Integrity Check</h1>
 <p class="mu">Verify every checkable entry in a ZIP archive: each one is fully decompressed in memory and its CRC-32 and exact byte count are compared against its own header. <b>Nothing is exported</b> - bytes are discarded the instant their checksum is verified, so this page never produces a file. The coverage line says exactly what was checked: folders and symlinks carry no payload and are listed separately, encrypted entries cannot be verified and are excluded from coverage (shown, never decrypted), and unreadable entries are split into precise causes - CRC mismatch, truncated data, size mismatch, or an unsupported compression method - instead of one generic failure.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose a ZIP file">Drop a .zip here or click to choose<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden></div>

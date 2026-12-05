@@ -19,7 +19,7 @@ th{color:var(--mu);font-weight:600}
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ZIP Split - Ordered Part Sets", "description": "Split a ZIP into an ordered set of interoperable parts. Split semantics (documented): the archive is cut into raw byte ranges,...", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (modern web browser)", "url": "https://abhishekpushp07-debug.github.io/AItools/zip/zip-split-create.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <!--/seo-head-->
-</head><body><main>
+<script src="../lib/pagei18n.js" defer></script></head><body><main>
 <p><a href="../">&larr; All tools</a></p><h1>ZIP Split</h1>
 <p class="mu">Split a ZIP into an ordered set of interoperable parts. <b>Split semantics (documented):</b> the archive is cut into raw byte ranges, exactly like 7-Zip's <code>.001/.002</code> split volumes - parts are named <code>name.zip.001</code>, <code>.002</code>, ... in order, every part except the last is exactly the chosen size, and the original is recovered by concatenating the parts in order (7-Zip opens <code>.001</code> directly; <code>cat name.zip.* &gt; name.zip</code> works too). This is NOT zip "spanning" (multi-disk records) - any reader that handles the joined file handles the set. A missing or reordered part is detected by the reader as a damaged archive, and our own ZIP tools say exactly that. Your file never leaves your device.</p>
 <div id="drop" tabindex="0" role="button" aria-label="Choose a ZIP file">Drop a .zip here or click to choose<input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden></div>
