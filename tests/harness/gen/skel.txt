@@ -11,5 +11,4 @@ def inp(n,l,d,typ='text',opts=None):
     if typ=='select':
         return '<label>%s <select class="f" name="%s">%s</select></label>'%(l,n,''.join('<option value="%s"%s>%s</option>'%(v,' selected' if v==d else '',t) for v,t in opts))
     if typ=='area':return '<label>%s<br><textarea class="f" name="%s" rows="4" spellcheck="false">%s</textarea></label>'%(l,n,html.escape(d))
-    im=' inputmode="decimal"' if d.lstrip('-').replace('.','',1).isdigit() else ''
-    return '<label>%s <input class="f" name="%s" value="%s"%s autocomplete="off"></label>'%(l,n,html.escape(d),im)
+    return '<label>%s <input class="f" name="%s" value="%s" inputmode="decimal" autocomplete="off"></label>'%(l,n,html.escape(d))
