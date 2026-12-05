@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folder Inspector | AItools</title>
+<meta name="description" content="Pick a folder to see file count, total size, the breakdown by extension and the largest files.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/files/folder-inspector.html"><meta property="og:title" content="Folder Inspector | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/files/folder-inspector.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Folder Inspector","description":"Pick a folder to see file count, total size, the breakdown by extension and the largest files.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/files/folder-inspector.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Folder Inspector</h1>
+<p class="mu">Pick a folder to see how many files it holds, their total size, the breakdown by extension and the largest files. Runs in your browser; nothing is uploaded.</p>
+<div class="row"><input id="f" type="file" webkitdirectory multiple aria-label="Choose a folder"></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<footer class="mu"><p>Related: <a href="file-size-analyzer.html">File Size Analyzer</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="stats";const OUT=[["count","Files"],["total","Total size"],["exts","By extension"],["largest","Largest files"]];const $=id=>document.getElementById(id);
+const E=m=>({error:m});
+function human(n){if(n<1024)return n+" B";const U=["KB","MB","GB","TB"];let v=n,i=-1;do{v/=1024;i++}while(v>=1024&&i<3);
+ const sc=Math.pow(1024,i+1);const c=Math.floor((n*200+sc)/(2*sc));return (c/100).toFixed(2)+" "+U[i]}
+function stats(v){const files=v.files;if(!files||!files.length)throw new Error("Choose a folder");if(files.length>10000)throw new Error("Up to 10000 files");
+ let tot=0;const exts={};
+ files.forEach(f=>{const p=String(f.path),s=Number(f.size);tot+=s;
+  const base=p.split("/").pop();const dot=base.lastIndexOf(".");const e=dot>0?base.slice(dot+1).toLowerCase():"(none)";
+  if(!(e in exts))exts[e]={n:0,s:0};exts[e].n++;exts[e].s+=s});
+ const order=Object.keys(exts).sort((a,b)=>exts[b].n-exts[a].n||exts[b].s-exts[a].s||(a<b?-1:1));
+ const top=files.slice().sort((a,b)=>Number(b.size)-Number(a.size)||(String(a.path)<String(b.path)?-1:1)).slice(0,5);
+ return{count:files.length,total:human(tot),exts:order.map(e=>e+": "+exts[e].n+" ("+human(exts[e].s)+")").join("\n"),largest:top.map(f=>String(f.path)+" ("+human(Number(f.size))+")").join("\n")}}
+function compute(kind,v){if(kind!=="stats")return E("Unknown kind");try{return stats(v)}catch(e){return E(e.message)}}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals:()=>({})};
+$("f").addEventListener("change",()=>{const files=Array.from($("f").files).map(f=>({path:f.webkitRelativePath||f.name,size:f.size}));
+ const r=compute("stats",{files:files});const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;return}$("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\" style=\"white-space:pre-line\">"+String(r[k]).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</dd>").join("")})})();</script></body></html>

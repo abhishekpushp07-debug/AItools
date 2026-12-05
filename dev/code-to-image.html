@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code to Image | AItools</title>
+<meta name="description" content="Turn a code snippet into a PNG image with a dark or light theme, for slides, docs or social posts.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/dev/code-to-image.html"><meta property="og:title" content="Code to Image | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/dev/code-to-image.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Code to Image","description":"Turn a code snippet into a PNG image with a dark or light theme, for slides, docs or social posts.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/dev/code-to-image.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Code to Image</h1>
+<p class="mu">Turn a code snippet into a PNG image, for slides, docs or social posts. Runs in your browser; nothing is uploaded.</p>
+<div class="row" style="flex-wrap:wrap;gap:12px"><label style="flex:1;min-width:260px">Code<br><textarea class="f" name="code" rows="8" spellcheck="false">function greet(name) {
+  return "Hello, " + name;
+}</textarea></label></div>
+<div class="row"><label>Font size <select class="f" name="size"><option>12</option><option selected>14</option><option>16</option><option>18</option><option>24</option></select></label><label>Theme <select class="f" name="theme"><option value="dark" selected>Dark</option><option value="light">Light</option></select></label><label>Line numbers <select class="f" name="ln"><option value="no" selected>No</option><option value="yes">Yes</option></select></label></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<dl id="res"></dl>
+<div class="card" id="vw" style="display:none;overflow:auto"><canvas id="cv"></canvas></div>
+<p id="dlrow" style="display:none"><a id="dl" download="code.png">Download PNG</a></p>
+<footer class="mu"><p>Related: <a href="../data/json-formatter.html">JSON Formatter</a> &middot; <a href="../index.html">All tools</a></p></footer>
+</main>
+<script>(function(){"use strict";const KIND="layout";const OUT=[["lines","Lines"],["maxchars","Longest line"],["width","Image width"],["height","Image height"]];const $=id=>document.getElementById(id);
+const E=m=>({error:m});
+const THEMES={dark:{bg:"#1e2430",fg:"#e8eaf0",ln:"#8b91a1"},light:{bg:"#f5f5f5",fg:"#1a1a1a",ln:"#999999"}};
+const PAD=16;
+function layout(v){const code=String(v.code);if(!code.trim())throw new Error("Paste some code first");
+ const lines=code.replace(/\n+$/,"").split("\n");if(lines.length>5000)throw new Error("Up to 5000 lines");
+ const size=Number(v.size);if(![12,14,16,18,24].includes(size))throw new Error("Pick a font size");
+ const ln=String(v.ln)==="yes";
+ const cw=Math.ceil(size*0.6),lh=Math.round(size*1.5);
+ const maxc=Math.max.apply(null,lines.map(l=>l.length));
+ const gutter=ln?String(lines.length).length+2:0;
+ return{lines:lines.length,maxchars:maxc,width:PAD*2+(gutter+maxc)*cw,height:PAD*2+lines.length*lh,cw:cw,lh:lh,gutter:gutter}}
+function compute(kind,v){if(kind!=="layout")return E("Unknown kind");try{return layout(v)}catch(e){return E(e.message)}}
+const fmt=x=>typeof x==="number"?String(x):String(x);
+function vals(){const v={};document.querySelectorAll(".f").forEach(e=>{v[e.name]=e.value});return v}
+window.__calc={compute:(k,v)=>compute(k,v),kind:KIND,vals};
+function render(){const r=compute("layout",vals());const o=$("res");
+ if(r.error){o.innerHTML="";$("st").textContent=r.error;$("vw").style.display="none";$("dlrow").style.display="none";return}
+ $("st").textContent="";
+ o.innerHTML=OUT.map(([k,l])=>"<dt>"+l+"</dt><dd data-k=\""+k+"\">"+r[k]+"</dd>").join("");
+ const code=String(vals().code).replace(/\n+$/,"").split("\n"),t=THEMES[String(vals().theme)]||THEMES.dark,size=Number(vals().size),ln=String(vals().ln)==="yes";
+ const cv=$("cv");cv.width=r.width;cv.height=r.height;const g=cv.getContext("2d");
+ g.fillStyle=t.bg;g.fillRect(0,0,r.width,r.height);g.font=size+"px ui-monospace,Menlo,Consolas,monospace";g.textBaseline="top";
+ code.forEach((s,i)=>{const y=PAD+i*r.lh;
+  if(ln){g.fillStyle=t.ln;g.fillText(String(i+1).padStart(String(code.length).length," "),PAD,y)}
+  g.fillStyle=t.fg;g.fillText(s,PAD+r.gutter*r.cw,y)});
+ $("vw").style.display="";$("dlrow").style.display="";
+ $("dl").href=cv.toDataURL("image/png")}
+document.querySelectorAll(".f").forEach(e=>{e.addEventListener("input",render);e.addEventListener("change",render)});render()})();</script></body></html>
