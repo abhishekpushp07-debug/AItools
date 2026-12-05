@@ -1,0 +1,140 @@
+Passphrase Generator | पासफ़्रेज़ जनरेटर | Generador de frases de contraseña | Générateur de phrases secrètes | Passphrase-Generator | Gerador de frases secretas | مولّد عبارات المرور
+CSS Box Shadow Generator | CSS बॉक्स शैडो जनरेटर | Generador de sombra de caja CSS | Générateur d'ombre de boîte CSS | CSS-Box-Shadow-Generator | Gerador de sombra de caixa CSS | مولّد ظل الصندوق في CSS
+Text Shadow Generator | टेक्स्ट शैडो जनरेटर | Generador de sombra de texto | Générateur d'ombre de texte | Textschatten-Generator | Gerador de sombra de texto | مولّد ظل النص
+Border Radius Generator | बॉर्डर रेडियस जनरेटर | Generador de radio de borde | Générateur de rayon de bordure | Border-Radius-Generator | Gerador de raio de borda | مولّد نصف قطر الحدود
+CSS Gradient Generator | CSS ग्रेडिएंट जनरेटर | Generador de degradados CSS | Générateur de dégradés CSS | CSS-Verlaufsgenerator | Gerador de gradientes CSS | مولّد تدرجات CSS
+Glassmorphism Generator | ग्लासमॉर्फिज़्म जनरेटर | Generador de glassmorphism | Générateur de glassmorphism | Glassmorphism-Generator | Gerador de glassmorphism | مولّد تأثير الزجاج (Glassmorphism)
+Neumorphism Generator | न्यूमॉर्फिज़्म जनरेटर | Generador de neumorfismo | Générateur de neumorphisme | Neumorphism-Generator | Gerador de neumorfismo | مولّد التصميم النيومورفي
+Neo-Brutalism Generator | नियो-ब्रूटलिज़्म जनरेटर | Generador de neobrutalismo | Générateur de néo-brutalisme | Neo-Brutalism-Generator | Gerador de neobrutalismo | مولّد الوحشية الجديدة (Neo-Brutalism)
+CSS Button Generator | CSS बटन जनरेटर | Generador de botones CSS | Générateur de boutons CSS | CSS-Button-Generator | Gerador de botões CSS | مولّد أزرار CSS
+File Type Detector | फ़ाइल प्रकार डिटेक्टर | Detector de tipo de archivo | Détecteur de type de fichier | Dateityp-Erkennung | Detector de tipo de arquivo | كاشف نوع الملف
+File Inspector | फ़ाइल इंस्पेक्टर | Inspector de archivos | Inspecteur de fichiers | Datei-Inspektor | Inspetor de arquivos | فاحص الملفات
+File Compare | फ़ाइल तुलना | Comparar archivos | Comparer des fichiers | Dateien vergleichen | Comparar arquivos | مقارنة الملفات
+Duplicate File Finder | डुप्लिकेट फ़ाइल खोजक | Buscador de archivos duplicados | Détecteur de fichiers en double | Duplikat-Dateisuche | Localizador de arquivos duplicados | باحث الملفات المكررة
+File Size Analyzer | फ़ाइल आकार विश्लेषक | Analizador de tamaño de archivos | Analyseur de taille de fichiers | Dateigrößen-Analyse | Analisador de tamanho de arquivos | محلل أحجام الملفات
+Ratio Calculator | अनुपात कैलकुलेटर | Calculadora de razones | Calculateur de ratios | Verhältnisrechner | Calculadora de razão | حاسبة النسب
+Proportion Calculator | समानुपात कैलकुलेटर | Calculadora de proporciones | Calculateur de proportions | Proportionsrechner | Calculadora de proporção | حاسبة التناسب
+Time Calculator | समय कैलकुलेटर | Calculadora de tiempo | Calculateur de temps | Zeitrechner | Calculadora de tempo | حاسبة الوقت
+Duration Calculator | अवधि कैलकुलेटर | Calculadora de duración | Calculateur de durée | Dauerrechner | Calculadora de duração | حاسبة المدة
+Resolution Calculator | रिज़ॉल्यूशन कैलकुलेटर | Calculadora de resolución | Calculateur de résolution | Auflösungsrechner | Calculadora de resolução | حاسبة الدقة
+SIP Calculator | SIP कैलकुलेटर | Calculadora de SIP | Calculateur de SIP | SIP-Rechner | Calculadora de SIP | حاسبة SIP
+Inflation Calculator | मुद्रास्फीति कैलकुलेटर | Calculadora de inflación | Calculateur d'inflation | Inflationsrechner | Calculadora de inflação | حاسبة التضخم
+Savings Goal Calculator | बचत लक्ष्य कैलकुलेटर | Calculadora de meta de ahorro | Calculateur d'objectif d'épargne | Sparziel-Rechner | Calculadora de meta de economia | حاسبة هدف الادخار
+Unit Price Calculator | इकाई मूल्य कैलकुलेटर | Calculadora de precio unitario | Calculateur de prix unitaire | Stückpreisrechner | Calculadora de preço unitário | حاسبة سعر الوحدة
+Weighted Average Calculator | भारित औसत कैलकुलेटर | Calculadora de promedio ponderado | Calculateur de moyenne pondérée | Rechner für gewichteten Durchschnitt | Calculadora de média ponderada | حاسبة المتوسط المرجّح
+Exponent Calculator | घातांक कैलकुलेटर | Calculadora de exponentes | Calculateur d'exposants | Potenzrechner | Calculadora de expoentes | حاسبة الأسس
+Logarithm Calculator | लघुगणक कैलकुलेटर | Calculadora de logaritmos | Calculateur de logarithmes | Logarithmusrechner | Calculadora de logaritmos | حاسبة اللوغاريتمات
+Modulo Calculator | मॉड्यूलो कैलकुलेटर | Calculadora de módulo | Calculateur de modulo | Modulo-Rechner | Calculadora de módulo | حاسبة باقي القسمة
+Quadratic Equation Solver | द्विघात समीकरण हल करें | Solucionador de ecuaciones cuadráticas | Résolveur d'équations du second degré | Löser für quadratische Gleichungen | Resolvedor de equações quadráticas | حلّال المعادلات التربيعية
+Fraction Calculator | भिन्न कैलकुलेटर | Calculadora de fracciones | Calculateur de fractions | Bruchrechner | Calculadora de frações | حاسبة الكسور
+Split Bill Calculator | बिल बांटने वाला कैलकुलेटर | Calculadora para dividir la cuenta | Calculateur de partage d'addition | Rechnungsteiler | Calculadora para dividir a conta | حاسبة تقسيم الفاتورة
+Mortgage / EMI Calculator | मॉर्गेज / EMI कैलकुलेटर | Calculadora de hipoteca / EMI | Calculateur de prêt immobilier / EMI | Hypotheken- / EMI-Rechner | Calculadora de financiamento / EMI | حاسبة الرهن العقاري / EMI
+Pace Calculator | पेस कैलकुलेटर | Calculadora de ritmo | Calculateur d'allure | Pace-Rechner | Calculadora de ritmo | حاسبة وتيرة الجري
+Calorie Calculator | कैलोरी कैलकुलेटर | Calculadora de calorías | Calculateur de calories | Kalorienrechner | Calculadora de calorias | حاسبة السعرات الحرارية
+Fuel Cost Calculator | ईंधन लागत कैलकुलेटर | Calculadora de costo de combustible | Calculateur de coût du carburant | Spritkostenrechner | Calculadora de custo de combustível | حاسبة تكلفة الوقود
+Electricity Cost Calculator | बिजली लागत कैलकुलेटर | Calculadora de costo de electricidad | Calculateur de coût d'électricité | Stromkostenrechner | Calculadora de custo de eletricidade | حاسبة تكلفة الكهرباء
+Salary Calculator | वेतन कैलकुलेटर | Calculadora de salario | Calculateur de salaire | Gehaltsrechner | Calculadora de salário | حاسبة الراتب
+ROI Calculator | ROI कैलकुलेटर | Calculadora de ROI | Calculateur de ROI | ROI-Rechner | Calculadora de ROI | حاسبة العائد على الاستثمار (ROI)
+Freelance Rate Calculator | फ़्रीलांस दर कैलकुलेटर | Calculadora de tarifa freelance | Calculateur de tarif freelance | Freelance-Stundensatz-Rechner | Calculadora de valor para freelancer | حاسبة أجر العمل الحر
+Fancy Text Generator | फ़ैंसी टेक्स्ट जनरेटर | Generador de texto elegante | Générateur de texte fantaisie | Generator für verzierten Text | Gerador de texto estilizado | مولّد النصوص المزخرفة
+Bold Text Generator | बोल्ड टेक्स्ट जनरेटर | Generador de texto en negrita | Générateur de texte en gras | Fettschrift-Generator | Gerador de texto em negrito | مولّد النص الغامق
+Italic Text Generator | इटैलिक टेक्स्ट जनरेटर | Generador de texto en cursiva | Générateur de texte en italique | Kursivschrift-Generator | Gerador de texto em itálico | مولّد النص المائل
+Cursive Text Generator | कर्सिव टेक्स्ट जनरेटर | Generador de texto manuscrito | Générateur de texte cursif | Schreibschrift-Generator | Gerador de texto cursivo | مولّد النص بخط اليد
+Bubble Text Generator | बबल टेक्स्ट जनरेटर | Generador de texto en burbujas | Générateur de texte en bulles | Blasentext-Generator | Gerador de texto em bolhas | مولّد النص الفقاعي
+Small Caps Text Generator | स्मॉल कैप्स टेक्स्ट जनरेटर | Generador de texto en versalitas | Générateur de texte en petites capitales | Kapitälchen-Generator | Gerador de texto em versalete | مولّد النص بالأحرف الكبيرة الصغيرة
+Upside Down Text Generator | उल्टा टेक्स्ट जनरेटर | Generador de texto al revés | Générateur de texte à l'envers | Generator für kopfstehenden Text | Gerador de texto de cabeça para baixo | مولّد النص المقلوب
+Strikethrough Text Generator | स्ट्राइकथ्रू टेक्स्ट जनरेटर | Generador de texto tachado | Générateur de texte barré | Durchgestrichener-Text-Generator | Gerador de texto riscado | مولّد النص المشطوب
+Fancy Text to Plain Text | फ़ैंसी टेक्स्ट से सादा टेक्स्ट | Texto elegante a texto simple | Texte fantaisie vers texte simple | Verzierter Text zu einfachem Text | Texto estilizado para texto simples | من النص المزخرف إلى نص عادي
+Character Counter | कैरेक्टर काउंटर | Contador de caracteres | Compteur de caractères | Zeichenzähler | Contador de caracteres | عدّاد الأحرف
+Sentence Counter | वाक्य काउंटर | Contador de oraciones | Compteur de phrases | Satzzähler | Contador de frases | عدّاد الجمل
+Paragraph Counter | अनुच्छेद काउंटर | Contador de párrafos | Compteur de paragraphes | Absatzzähler | Contador de parágrafos | عدّاد الفقرات
+Line Counter | पंक्ति काउंटर | Contador de líneas | Compteur de lignes | Zeilenzähler | Contador de linhas | عدّاد الأسطر
+Reading Time Calculator | पढ़ने का समय कैलकुलेटर | Calculadora de tiempo de lectura | Calculateur de temps de lecture | Lesezeit-Rechner | Calculadora de tempo de leitura | حاسبة وقت القراءة
+Text Analyzer | टेक्स्ट विश्लेषक | Analizador de texto | Analyseur de texte | Textanalyse | Analisador de texto | محلل النصوص
+Strip HTML Tags | HTML टैग हटाएं | Quitar etiquetas HTML | Supprimer les balises HTML | HTML-Tags entfernen | Remover tags HTML | إزالة وسوم HTML
+Smart Quotes Converter | स्मार्ट कोट्स कन्वर्टर | Convertidor de comillas tipográficas | Convertisseur de guillemets typographiques | Umwandler für typografische Anführungszeichen | Conversor de aspas tipográficas | محول علامات الاقتباس الذكية
+Duplicate Word Finder | डुप्लिकेट शब्द खोजक | Buscador de palabras duplicadas | Détecteur de mots en double | Suche nach doppelten Wörtern | Localizador de palavras duplicadas | باحث الكلمات المكررة
+Repeated Phrase Finder | दोहराए गए वाक्यांश खोजक | Buscador de frases repetidas | Détecteur d'expressions répétées | Suche nach wiederholten Phrasen | Localizador de frases repetidas | باحث العبارات المتكررة
+Phone Number Extractor | फ़ोन नंबर निकालें | Extractor de números de teléfono | Extracteur de numéros de téléphone | Telefonnummern-Extraktor | Extrator de números de telefone | مستخرج أرقام الهواتف
+Line and Space Cleaner | पंक्ति और स्पेस क्लीनर | Limpiador de líneas y espacios | Nettoyeur de lignes et d'espaces | Zeilen- und Leerzeichen-Bereiniger | Limpador de linhas e espaços | منظّف الأسطر والمسافات
+Find and Replace | खोजें और बदलें | Buscar y reemplazar | Rechercher et remplacer | Suchen und Ersetzen | Localizar e substituir | بحث واستبدال
+Text Redactor | टेक्स्ट रीडैक्टर | Censurador de texto | Masquage de texte | Text-Schwärzer | Censurador de texto | مُخفي أجزاء النص
+Hex Viewer | हेक्स व्यूअर | Visor hexadecimal | Visionneuse hexadécimale | Hex-Betrachter | Visualizador hexadecimal | عارض سداسي عشري
+URL Parser | URL पार्सर | Analizador de URL | Analyseur d'URL | URL-Parser | Analisador de URL | محلل الروابط
+Contrast Checker | कंट्रास्ट चेकर | Verificador de contraste | Vérificateur de contraste | Kontrastprüfer | Verificador de contraste | فاحص التباين
+Golden Ratio Calculator | गोल्डन रेशियो कैलकुलेटर | Calculadora de proporción áurea | Calculateur du nombre d'or | Goldener-Schnitt-Rechner | Calculadora da proporção áurea | حاسبة النسبة الذهبية
+CIDR Splitter | CIDR स्प्लिटर | Divisor de CIDR | Diviseur de CIDR | CIDR-Splitter | Divisor de CIDR | مقسّم CIDR
+Scientific Calculator | वैज्ञानिक कैलकुलेटर | Calculadora científica | Calculatrice scientifique | Wissenschaftlicher Taschenrechner | Calculadora científica | الحاسبة العلمية
+Time Zone Converter | टाइम ज़ोन कन्वर्टर | Convertidor de zonas horarias | Convertisseur de fuseaux horaires | Zeitzonen-Umrechner | Conversor de fusos horários | محول المناطق الزمنية
+ISO 8601 Formatter | ISO 8601 फ़ॉर्मेटर | Formateador ISO 8601 | Formateur ISO 8601 | ISO-8601-Formatierer | Formatador ISO 8601 | منسّق ISO 8601
+Relative Time Calculator | सापेक्ष समय कैलकुलेटर | Calculadora de tiempo relativo | Calculateur de temps relatif | Rechner für relative Zeit | Calculadora de tempo relativo | حاسبة الوقت النسبي
+JSON Path Tester | JSON पाथ टेस्टर | Probador de JSON Path | Testeur de JSON Path | JSON-Path-Tester | Testador de JSON Path | مختبر JSON Path
+JSON to TypeScript | JSON से TypeScript | JSON a TypeScript | JSON vers TypeScript | JSON zu TypeScript | JSON para TypeScript | JSON إلى TypeScript
+JSON to SQL | JSON से SQL | JSON a SQL | JSON vers SQL | JSON zu SQL | JSON para SQL | JSON إلى SQL
+CSV Cleaner | CSV क्लीनर | Limpiador de CSV | Nettoyeur de CSV | CSV-Bereiniger | Limpador de CSV | منظّف CSV
+JSON Diff | JSON डिफ़ | Diferencias de JSON | Différences JSON | JSON-Vergleich | Diferenças de JSON | مقارنة JSON
+Audio Volume Changer | ऑडियो वॉल्यूम बदलें | Cambiar volumen de audio | Modifier le volume audio | Audiolautstärke ändern | Alterar volume do áudio | تغيير مستوى صوت الملف الصوتي
+Audio Fade In and Out | ऑडियो फ़ेड इन और आउट | Fundido de entrada y salida de audio | Fondu d'entrée et de sortie audio | Audio-Ein- und Ausblenden | Fade in e out de áudio | تلاشي الصوت عند البداية والنهاية
+Reverse Audio | ऑडियो उलटें | Invertir audio | Inverser l'audio | Audio umkehren | Inverter áudio | عكس الصوت
+Stereo to Mono Converter | स्टीरियो से मोनो कन्वर्टर | Convertidor de estéreo a mono | Convertisseur stéréo en mono | Stereo-zu-Mono-Umwandler | Conversor de estéreo para mono | محول ستيريو إلى مونو
+Normalize Audio | ऑडियो नॉर्मलाइज़ करें | Normalizar audio | Normaliser l'audio | Audio normalisieren | Normalizar áudio | معايرة مستوى الصوت
+Audio Speed Changer | ऑडियो गति बदलें | Cambiar velocidad de audio | Modifier la vitesse audio | Audiogeschwindigkeit ändern | Alterar velocidade do áudio | تغيير سرعة الصوت
+Remove Silence from Audio | ऑडियो से मौन हटाएं | Eliminar silencios del audio | Supprimer les silences de l'audio | Stille aus Audio entfernen | Remover silêncio do áudio | إزالة الصمت من الصوت
+Audio Joiner | ऑडियो जोड़ें | Unir audios | Assembler des audios | Audiodateien verbinden | Unir áudios | دمج الملفات الصوتية
+Audio Inspector | ऑडियो इंस्पेक्टर | Inspector de audio | Inspecteur audio | Audio-Inspektor | Inspetor de áudio | فاحص الصوت
+Unix Timestamp Converter | Unix टाइमस्टैम्प कन्वर्टर | Convertidor de marca de tiempo Unix | Convertisseur d'horodatage Unix | Unix-Zeitstempel-Umwandler | Conversor de timestamp Unix | محول الطابع الزمني Unix
+Amount in Words | राशि शब्दों में | Importe en letras | Montant en lettres | Betrag in Worten | Valor por extenso | المبلغ بالكلمات
+Semver Bump Calculator | Semver बंप कैलकुलेटर | Calculadora de incremento de Semver | Calculateur d'incrément Semver | Semver-Bump-Rechner | Calculadora de incremento de Semver | حاسبة ترقية إصدار Semver
+Git Branch Name Generator | Git ब्रांच नाम जनरेटर | Generador de nombres de rama Git | Générateur de noms de branche Git | Git-Branchnamen-Generator | Gerador de nomes de branch Git | مولّد أسماء فروع Git
+Conventional Commit Builder | कन्वेंशनल कमिट बिल्डर | Constructor de commits convencionales | Constructeur de commits conventionnels | Conventional-Commit-Builder | Construtor de commits convencionais | منشئ رسائل Conventional Commit
+UTM Link Builder | UTM लिंक बिल्डर | Constructor de enlaces UTM | Constructeur de liens UTM | UTM-Link-Builder | Construtor de links UTM | منشئ روابط UTM
+URL Tracking Cleaner | URL ट्रैकिंग क्लीनर | Limpiador de rastreo en URL | Nettoyeur de suivi d'URL | URL-Tracking-Bereiniger | Limpador de rastreamento em URL | منظّف تتبع الروابط
+IPv6 Calculator | IPv6 कैलकुलेटर | Calculadora IPv6 | Calculateur IPv6 | IPv6-Rechner | Calculadora IPv6 | حاسبة IPv6
+Unicode Inspector | यूनिकोड इंस्पेक्टर | Inspector de Unicode | Inspecteur Unicode | Unicode-Inspektor | Inspetor de Unicode | فاحص Unicode
+Whitespace Visualizer | व्हाइटस्पेस विज़ुअलाइज़र | Visualizador de espacios en blanco | Visualiseur d'espaces | Leerzeichen-Visualisierer | Visualizador de espaços em branco | عارض المسافات البيضاء
+SQL Minifier | SQL मिनिफ़ायर | Minificador de SQL | Minificateur SQL | SQL-Minifier | Minificador de SQL | مصغّر SQL
+GitHub URL Parser | GitHub URL पार्सर | Analizador de URL de GitHub | Analyseur d'URL GitHub | GitHub-URL-Parser | Analisador de URL do GitHub | محلل روابط GitHub
+CSV Validator | CSV वैलिडेटर | Validador de CSV | Validateur CSV | CSV-Validator | Validador de CSV | مدقّق CSV
+CSV Sort and Filter | CSV सॉर्ट और फ़िल्टर | Ordenar y filtrar CSV | Trier et filtrer un CSV | CSV sortieren und filtern | Ordenar e filtrar CSV | فرز CSV وتصفيته
+CSV Split Column | CSV कॉलम विभाजित करें | Dividir columna de CSV | Scinder une colonne CSV | CSV-Spalte teilen | Dividir coluna de CSV | تقسيم عمود في CSV
+CSV Merge Columns | CSV कॉलम मिलाएं | Combinar columnas de CSV | Fusionner des colonnes CSV | CSV-Spalten zusammenführen | Mesclar colunas de CSV | دمج أعمدة CSV
+CSV Missing Values Report | CSV लापता मान रिपोर्ट | Informe de valores faltantes en CSV | Rapport des valeurs manquantes d'un CSV | CSV-Bericht zu fehlenden Werten | Relatório de valores ausentes em CSV | تقرير القيم المفقودة في CSV
+Video Inspector | वीडियो इंस्पेक्टर | Inspector de video | Inspecteur vidéo | Video-Inspektor | Inspetor de vídeo | فاحص الفيديو
+Video Frames at Chosen Times | चुने हुए समय पर वीडियो फ़्रेम | Fotogramas de video en tiempos elegidos | Images d'une vidéo à des instants choisis | Videobilder zu gewählten Zeitpunkten | Quadros de vídeo em tempos escolhidos | لقطات من الفيديو في أوقات محددة
+Video Thumbnail Sheet | वीडियो थंबनेल शीट | Hoja de miniaturas de video | Planche de vignettes vidéo | Video-Vorschaubilderübersicht | Folha de miniaturas de vídeo | ورقة صور مصغّرة للفيديو
+Invoice Generator | इनवॉइस जनरेटर | Generador de facturas | Générateur de factures | Rechnungsgenerator | Gerador de faturas | مولّد الفواتير
+Receipt Generator | रसीद जनरेटर | Generador de recibos | Générateur de reçus | Quittungsgenerator | Gerador de recibos | مولّد الإيصالات
+Quote Generator | कोटेशन जनरेटर | Generador de presupuestos | Générateur de devis | Angebotsgenerator | Gerador de orçamentos | مولّد عروض الأسعار
+Purchase Order Generator | परचेज़ ऑर्डर जनरेटर | Generador de órdenes de compra | Générateur de bons de commande | Bestellungsgenerator | Gerador de pedidos de compra | مولّد أوامر الشراء
+Proforma Invoice Generator | प्रोफ़ॉर्मा इनवॉइस जनरेटर | Generador de facturas proforma | Générateur de factures proforma | Proforma-Rechnungsgenerator | Gerador de faturas proforma | مولّد الفواتير المبدئية
+Bill Generator | बिल जनरेटर | Generador de cuentas | Générateur de notes | Rechnungsbeleg-Generator | Gerador de contas | مولّد الفواتير المستحقة
+Random Number Generator | रैंडम नंबर जनरेटर | Generador de números aleatorios | Générateur de nombres aléatoires | Zufallszahlengenerator | Gerador de números aleatórios | مولّد أرقام عشوائية
+Random String Generator | रैंडम स्ट्रिंग जनरेटर | Generador de cadenas aleatorias | Générateur de chaînes aléatoires | Zufallstext-Generator | Gerador de strings aleatórias | مولّد نصوص عشوائية
+Random Picker | रैंडम पिकर | Selector aleatorio | Sélecteur aléatoire | Zufallsauswahl | Seletor aleatório | منتقي عشوائي
+Dice Roller | पासा रोलर | Lanzador de dados | Lanceur de dés | Würfel | Rolador de dados | رمي النرد
+Random Color Generator | रैंडम रंग जनरेटर | Generador de colores aleatorios | Générateur de couleurs aléatoires | Zufallsfarben-Generator | Gerador de cores aleatórias | مولّد ألوان عشوائية
+Tone Generator | टोन जनरेटर | Generador de tonos | Générateur de tonalités | Tongenerator | Gerador de tons | مولّد النغمات
+Binaural Beats Generator | बाइनॉरल बीट्स जनरेटर | Generador de ritmos binaurales | Générateur de battements binauraux | Binaurale-Beats-Generator | Gerador de batidas binaurais | مولّد النبضات الثنائية
+DTMF Tone Generator | DTMF टोन जनरेटर | Generador de tonos DTMF | Générateur de tonalités DTMF | DTMF-Tongenerator | Gerador de tons DTMF | مولّد نغمات DTMF
+Frequency Sweep Generator | फ़्रीक्वेंसी स्वीप जनरेटर | Generador de barrido de frecuencia | Générateur de balayage de fréquence | Frequenz-Sweep-Generator | Gerador de varredura de frequência | مولّد مسح التردد
+Metronome Click Track | मेट्रोनोम क्लिक ट्रैक | Pista de clic de metrónomo | Piste de clic de métronome | Metronom-Klickspur | Faixa de clique de metrônomo | مسار نقرات المترونوم
+Hash Generator | हैश जनरेटर | Generador de hash | Générateur de hash | Hash-Generator | Gerador de hash | مولّد الهاش
+JWT Generator | JWT जनरेटर | Generador de JWT | Générateur de JWT | JWT-Generator | Gerador de JWT | مولّد JWT
+JWT Inspector | JWT इंस्पेक्टर | Inspector de JWT | Inspecteur JWT | JWT-Inspektor | Inspetor de JWT | فاحص JWT
+TOTP Generator | TOTP जनरेटर | Generador de TOTP | Générateur de TOTP | TOTP-Generator | Gerador de TOTP | مولّد TOTP
+ASCII Table | ASCII तालिका | Tabla ASCII | Table ASCII | ASCII-Tabelle | Tabela ASCII | جدول ASCII
+Markdown Table of Contents | Markdown विषय-सूची | Tabla de contenidos de Markdown | Table des matières Markdown | Markdown-Inhaltsverzeichnis | Sumário de Markdown | فهرس محتويات Markdown
+Markdown Link Extractor | Markdown लिंक निकालें | Extractor de enlaces de Markdown | Extracteur de liens Markdown | Markdown-Link-Extraktor | Extrator de links de Markdown | مستخرج روابط Markdown
+Cron Helper | Cron सहायक | Asistente de Cron | Assistant Cron | Cron-Hilfe | Assistente de Cron | مساعد Cron
+SQL INSERT Generator | SQL INSERT जनरेटर | Generador de SQL INSERT | Générateur de SQL INSERT | SQL-INSERT-Generator | Gerador de SQL INSERT | مولّد SQL INSERT
+JSON Schema Generator | JSON स्कीमा जनरेटर | Generador de esquemas JSON | Générateur de schémas JSON | JSON-Schema-Generator | Gerador de esquemas JSON | مولّد مخططات JSON
+XML Validator | XML वैलिडेटर | Validador de XML | Validateur XML | XML-Validator | Validador de XML | مدقّق XML
+Countdown Timer | काउंटडाउन टाइमर | Temporizador de cuenta regresiva | Compte à rebours | Countdown-Timer | Temporizador de contagem regressiva | مؤقت العد التنازلي
+World Clock | विश्व घड़ी | Reloj mundial | Horloge mondiale | Weltuhr | Relógio mundial | الساعة العالمية
+Stopwatch | स्टॉपवॉच | Cronómetro | Chronomètre | Stoppuhr | Cronômetro | ساعة إيقاف
+Timer | टाइमर | Temporizador | Minuteur | Timer | Temporizador | مؤقت
+Pomodoro Timer | पोमोडोरो टाइमर | Temporizador Pomodoro | Minuteur Pomodoro | Pomodoro-Timer | Temporizador Pomodoro | مؤقت بومودورو
+HTTP Status Codes | HTTP स्टेटस कोड | Códigos de estado HTTP | Codes d'état HTTP | HTTP-Statuscodes | Códigos de status HTTP | رموز حالة HTTP
+XML Formatter | XML फ़ॉर्मेटर | Formateador de XML | Formateur XML | XML-Formatierer | Formatador de XML | منسّق XML
+CSS Formatter | CSS फ़ॉर्मेटर | Formateador de CSS | Formateur CSS | CSS-Formatierer | Formatador de CSS | منسّق CSS
+Regex Library | Regex लाइब्रेरी | Biblioteca de regex | Bibliothèque de regex | Regex-Bibliothek | Biblioteca de regex | مكتبة Regex

@@ -1,0 +1,140 @@
+camelCase Converter | camelCase कन्वर्टर | Convertidor a camelCase | Convertisseur camelCase | camelCase-Umwandler | Conversor para camelCase | محول camelCase
+PascalCase Converter | PascalCase कन्वर्टर | Convertidor a PascalCase | Convertisseur PascalCase | PascalCase-Umwandler | Conversor para PascalCase | محول PascalCase
+snake_case Converter | snake_case कन्वर्टर | Convertidor a snake_case | Convertisseur snake_case | snake_case-Umwandler | Conversor para snake_case | محول snake_case
+kebab-case Converter | kebab-case कन्वर्टर | Convertidor a kebab-case | Convertisseur kebab-case | kebab-case-Umwandler | Conversor para kebab-case | محول kebab-case
+CONSTANT_CASE Converter | CONSTANT_CASE कन्वर्टर | Convertidor a CONSTANT_CASE | Convertisseur CONSTANT_CASE | CONSTANT_CASE-Umwandler | Conversor para CONSTANT_CASE | محول CONSTANT_CASE
+dot.case Converter | dot.case कन्वर्टर | Convertidor a dot.case | Convertisseur dot.case | dot.case-Umwandler | Conversor para dot.case | محول dot.case
+path/case Converter | path/case कन्वर्टर | Convertidor a path/case | Convertisseur path/case | path/case-Umwandler | Conversor para path/case | محول path/case
+Lowercase Converter | छोटे अक्षरों में बदलें | Convertidor a minúsculas | Convertisseur en minuscules | In Kleinbuchstaben umwandeln | Conversor para minúsculas | محول إلى أحرف صغيرة
+Uppercase Converter | बड़े अक्षरों में बदलें | Convertidor a mayúsculas | Convertisseur en majuscules | In Großbuchstaben umwandeln | Conversor para maiúsculas | محول إلى أحرف كبيرة
+Title Case Converter | टाइटल केस कन्वर्टर | Convertidor a formato de título | Convertisseur en casse de titre | In Titelschreibweise umwandeln | Conversor para formato de título | محول إلى حالة العناوين
+Sentence Case Converter | सेंटेंस केस कन्वर्टर | Convertidor a formato de oración | Convertisseur en casse de phrase | In Satzschreibweise umwandeln | Conversor para formato de frase | محول إلى حالة الجمل
+Reverse Lines | पंक्तियों को उलटें | Invertir líneas | Inverser les lignes | Zeilen umkehren | Inverter linhas | عكس ترتيب الأسطر
+Remove Empty Lines | खाली पंक्तियां हटाएं | Eliminar líneas vacías | Supprimer les lignes vides | Leere Zeilen entfernen | Remover linhas vazias | حذف الأسطر الفارغة
+Shuffle Lines | पंक्तियों को मिलाएं | Mezclar líneas | Mélanger les lignes | Zeilen mischen | Embaralhar linhas | خلط الأسطر
+Add Line Numbers | पंक्ति संख्या जोड़ें | Añadir números de línea | Ajouter des numéros de ligne | Zeilennummern hinzufügen | Adicionar números de linha | إضافة أرقام الأسطر
+Trim Whitespace | खाली स्थान ट्रिम करें | Recortar espacios en blanco | Supprimer les espaces en trop | Leerzeichen kürzen | Remover espaços em branco | قص المسافات الفارغة
+Remove Extra Spaces | अतिरिक्त स्पेस हटाएं | Eliminar espacios extra | Supprimer les espaces superflus | Überflüssige Leerzeichen entfernen | Remover espaços extras | حذف المسافات الزائدة
+Extract URLs | URL निकालें | Extraer URL | Extraire les URL | URLs extrahieren | Extrair URLs | استخراج الروابط
+Extract Emails | ईमेल निकालें | Extraer correos electrónicos | Extraire les e-mails | E-Mail-Adressen extrahieren | Extrair e-mails | استخراج عناوين البريد الإلكتروني
+Extract Hashtags | हैशटैग निकालें | Extraer hashtags | Extraire les hashtags | Hashtags extrahieren | Extrair hashtags | استخراج الهاشتاغات
+Extract Mentions | मेंशन निकालें | Extraer menciones | Extraire les mentions | Erwähnungen extrahieren | Extrair menções | استخراج الإشارات
+Extract Numbers | संख्याएं निकालें | Extraer números | Extraire les nombres | Zahlen extrahieren | Extrair números | استخراج الأرقام
+HTML Entity Encoder | HTML एंटिटी एनकोडर | Codificador de entidades HTML | Encodeur d'entités HTML | HTML-Entity-Kodierer | Codificador de entidades HTML | مشفّر كيانات HTML
+HTML Entity Decoder | HTML एंटिटी डिकोडर | Decodificador de entidades HTML | Décodeur d'entités HTML | HTML-Entity-Dekodierer | Decodificador de entidades HTML | مفكّك كيانات HTML
+Text to Hex | टेक्स्ट से हेक्स | Texto a hexadecimal | Texte vers hexadécimal | Text zu Hex | Texto para hexadecimal | نص إلى سداسي عشري
+Hex to Text | हेक्स से टेक्स्ट | Hexadecimal a texto | Hexadécimal vers texte | Hex zu Text | Hexadecimal para texto | سداسي عشري إلى نص
+Text to Binary Converter | टेक्स्ट से बाइनरी कन्वर्टर | Convertidor de texto a binario | Convertisseur de texte en binaire | Text-zu-Binär-Umwandler | Conversor de texto para binário | محول النص إلى ثنائي
+ASCII Converter | ASCII कन्वर्टर | Convertidor ASCII | Convertisseur ASCII | ASCII-Umwandler | Conversor ASCII | محول ASCII
+Octal Converter | ऑक्टल कन्वर्टर | Convertidor octal | Convertisseur octal | Oktal-Umwandler | Conversor octal | محول ثماني
+Base32 Encoder | Base32 एनकोडर | Codificador Base32 | Encodeur Base32 | Base32-Kodierer | Codificador Base32 | مشفّر Base32
+ROT13 Cipher | ROT13 सिफर | Cifrado ROT13 | Chiffre ROT13 | ROT13-Chiffre | Cifra ROT13 | تشفير ROT13
+Morse Code Translator | मोर्स कोड अनुवादक | Traductor de código Morse | Traducteur de code Morse | Morsecode-Übersetzer | Tradutor de código Morse | مترجم شيفرة مورس
+Unicode Escape Converter | यूनिकोड एस्केप कन्वर्टर | Convertidor de escapes Unicode | Convertisseur d'échappements Unicode | Unicode-Escape-Umwandler | Conversor de escapes Unicode | محول رموز Unicode المهرّبة
+Code Point Converter | कोड पॉइंट कन्वर्टर | Convertidor de puntos de código | Convertisseur de points de code | Codepoint-Umwandler | Conversor de pontos de código | محول نقاط الرموز
+Length Converter | लंबाई कन्वर्टर | Convertidor de longitud | Convertisseur de longueur | Längenumrechner | Conversor de comprimento | محول الطول
+Weight Converter | वज़न कन्वर्टर | Convertidor de peso | Convertisseur de poids | Gewichtsumrechner | Conversor de peso | محول الوزن
+Temperature Converter | तापमान कन्वर्टर | Convertidor de temperatura | Convertisseur de température | Temperaturumrechner | Conversor de temperatura | محول درجة الحرارة
+Speed Converter | गति कन्वर्टर | Convertidor de velocidad | Convertisseur de vitesse | Geschwindigkeitsumrechner | Conversor de velocidade | محول السرعة
+Area Converter | क्षेत्रफल कन्वर्टर | Convertidor de área | Convertisseur de surface | Flächenumrechner | Conversor de área | محول المساحة
+Volume Converter | आयतन कन्वर्टर | Convertidor de volumen | Convertisseur de volume | Volumenumrechner | Conversor de volume | محول الحجم
+Bytes Converter | बाइट कन्वर्टर | Convertidor de bytes | Convertisseur d'octets | Byte-Umrechner | Conversor de bytes | محول البايت
+Percentage Calculator | प्रतिशत कैलकुलेटर | Calculadora de porcentajes | Calculateur de pourcentages | Prozentrechner | Calculadora de porcentagem | حاسبة النسبة المئوية
+Percentage Change Calculator | प्रतिशत परिवर्तन कैलकुलेटर | Calculadora de variación porcentual | Calculateur de variation en pourcentage | Prozentänderungsrechner | Calculadora de variação percentual | حاسبة التغير النسبي المئوي
+GCD and LCM Calculator | GCD और LCM कैलकुलेटर | Calculadora de MCD y MCM | Calculateur de PGCD et PPCM | ggT- und kgV-Rechner | Calculadora de MDC e MMC | حاسبة القاسم المشترك الأكبر والمضاعف المشترك الأصغر
+Factorial Calculator | फैक्टोरियल कैलकुलेटर | Calculadora de factorial | Calculateur de factorielle | Fakultätsrechner | Calculadora de fatorial | حاسبة المضروب
+Prime Number Checker | अभाज्य संख्या जांचकर्ता | Verificador de números primos | Vérificateur de nombres premiers | Primzahlprüfer | Verificador de números primos | فاحص الأعداد الأولية
+Average Calculator | औसत कैलकुलेटर | Calculadora de promedio | Calculateur de moyenne | Durchschnittsrechner | Calculadora de média | حاسبة المتوسط
+Discount Calculator | छूट कैलकुलेटर | Calculadora de descuentos | Calculateur de remise | Rabattrechner | Calculadora de desconto | حاسبة الخصم
+Tip Calculator | टिप कैलकुलेटर | Calculadora de propinas | Calculateur de pourboire | Trinkgeldrechner | Calculadora de gorjeta | حاسبة الإكرامية
+Simple Interest Calculator | साधारण ब्याज कैलकुलेटर | Calculadora de interés simple | Calculateur d'intérêts simples | Rechner für einfache Zinsen | Calculadora de juros simples | حاسبة الفائدة البسيطة
+Compound Interest Calculator | चक्रवृद्धि ब्याज कैलकुलेटर | Calculadora de interés compuesto | Calculateur d'intérêts composés | Zinseszinsrechner | Calculadora de juros compostos | حاسبة الفائدة المركبة
+EMI Calculator | EMI कैलकुलेटर | Calculadora de cuotas (EMI) | Calculateur de mensualités (EMI) | EMI-Rechner | Calculadora de parcelas (EMI) | حاسبة القسط الشهري (EMI)
+Loan Calculator | लोन कैलकुलेटर | Calculadora de préstamos | Calculateur de prêt | Kreditrechner | Calculadora de empréstimos | حاسبة القروض
+CAGR Calculator | CAGR कैलकुलेटर | Calculadora de CAGR | Calculateur de TCAC | CAGR-Rechner | Calculadora de CAGR | حاسبة معدل النمو السنوي المركب (CAGR)
+Rule of 72 Calculator | 72 का नियम कैलकुलेटर | Calculadora de la regla del 72 | Calculateur de la règle de 72 | Rechner für die 72er-Regel | Calculadora da regra dos 72 | حاسبة قاعدة الـ72
+BMI Calculator | BMI कैलकुलेटर | Calculadora de IMC | Calculateur d'IMC | BMI-Rechner | Calculadora de IMC | حاسبة مؤشر كتلة الجسم
+Roman Numeral Converter | रोमन अंक कन्वर्टर | Convertidor de números romanos | Convertisseur de chiffres romains | Römische-Zahlen-Umwandler | Conversor de números romanos | محول الأرقام الرومانية
+Number to Words | संख्या से शब्द | Número a palabras | Nombre en lettres | Zahl in Worten | Número por extenso | رقم إلى كلمات
+chmod Calculator | chmod कैलकुलेटर | Calculadora de chmod | Calculateur chmod | chmod-Rechner | Calculadora de chmod | حاسبة chmod
+PX to REM Converter | PX से REM कन्वर्टर | Convertidor de PX a REM | Convertisseur PX en REM | PX-zu-REM-Umwandler | Conversor de PX para REM | محول PX إلى REM
+Semver Parser | Semver पार्सर | Analizador de Semver | Analyseur Semver | Semver-Parser | Analisador de Semver | محلل Semver
+Regex Escape | Regex एस्केप | Escape de regex | Échappement de regex | Regex-Escape | Escape de regex | تهريب Regex
+SQL IN Clause Generator | SQL IN क्लॉज़ जनरेटर | Generador de cláusulas SQL IN | Générateur de clauses SQL IN | SQL-IN-Klausel-Generator | Gerador de cláusulas SQL IN | مولّد عبارة SQL IN
+Query String Parser | क्वेरी स्ट्रिंग पार्सर | Analizador de cadenas de consulta | Analyseur de chaînes de requête | Query-String-Parser | Analisador de query string | محلل سلسلة الاستعلام
+Query String Builder | क्वेरी स्ट्रिंग बिल्डर | Constructor de cadenas de consulta | Constructeur de chaînes de requête | Query-String-Builder | Construtor de query string | منشئ سلسلة الاستعلام
+UTM and Tracking Cleaner | UTM और ट्रैकिंग क्लीनर | Limpiador de UTM y rastreo | Nettoyeur d'UTM et de suivi | UTM- und Tracking-Bereiniger | Limpador de UTM e rastreamento | منظّف UTM وروابط التتبع
+IPv4 Address Converter | IPv4 पता कन्वर्टर | Convertidor de direcciones IPv4 | Convertisseur d'adresses IPv4 | IPv4-Adressumwandler | Conversor de endereços IPv4 | محول عناوين IPv4
+IPv4 Subnet Calculator | IPv4 सबनेट कैलकुलेटर | Calculadora de subredes IPv4 | Calculateur de sous-réseaux IPv4 | IPv4-Subnetzrechner | Calculadora de sub-redes IPv4 | حاسبة الشبكات الفرعية IPv4
+IP Range to CIDR | IP रेंज से CIDR | Rango de IP a CIDR | Plage d'IP vers CIDR | IP-Bereich zu CIDR | Intervalo de IP para CIDR | نطاق IP إلى CIDR
+CSS Clamp Generator | CSS क्लैंप जनरेटर | Generador de clamp CSS | Générateur de clamp CSS | CSS-Clamp-Generator | Gerador de clamp CSS | مولّد clamp في CSS
+Add Days to Date | तारीख में दिन जोड़ें | Sumar días a una fecha | Ajouter des jours à une date | Tage zu Datum addieren | Somar dias a uma data | إضافة أيام إلى تاريخ
+Date Difference Calculator | तारीख अंतर कैलकुलेटर | Calculadora de diferencia entre fechas | Calculateur d'écart entre dates | Datumsdifferenz-Rechner | Calculadora de diferença entre datas | حاسبة الفرق بين تاريخين
+Week Number Calculator | सप्ताह संख्या कैलकुलेटर | Calculadora de número de semana | Calculateur de numéro de semaine | Kalenderwochen-Rechner | Calculadora de número da semana | حاسبة رقم الأسبوع
+Age Calculator | आयु कैलकुलेटर | Calculadora de edad | Calculateur d'âge | Altersrechner | Calculadora de idade | حاسبة العمر
+Working Days Calculator | कार्यदिवस कैलकुलेटर | Calculadora de días laborables | Calculateur de jours ouvrés | Arbeitstage-Rechner | Calculadora de dias úteis | حاسبة أيام العمل
+Grayscale Image | ग्रेस्केल इमेज | Imagen en escala de grises | Image en niveaux de gris | Bild in Graustufen | Imagem em escala de cinza | صورة بتدرج الرمادي
+Sepia Filter | सेपिया फ़िल्टर | Filtro sepia | Filtre sépia | Sepia-Filter | Filtro sépia | مرشح سيبيا
+Invert Image Colors | इमेज के रंग उलटें | Invertir colores de imagen | Inverser les couleurs d'une image | Bildfarben invertieren | Inverter cores da imagem | عكس ألوان الصورة
+Posterize Image | इमेज पोस्टराइज़ करें | Posterizar imagen | Postériser une image | Bild posterisieren | Posterizar imagem | تقليل تدرجات ألوان الصورة
+Threshold Image | इमेज थ्रेशोल्ड | Umbral de imagen | Seuillage d'image | Bild-Schwellenwert | Limiar de imagem | عتبة الصورة
+Solarize Image | इमेज सोलराइज़ करें | Solarizar imagen | Solariser une image | Bild solarisieren | Solarizar imagem | تأثير التعريض الشمسي للصورة
+Gamma Correction | गामा करेक्शन | Corrección gamma | Correction gamma | Gammakorrektur | Correção gama | تصحيح جاما
+Hue Shift | ह्यू शिफ्ट | Cambio de tono | Décalage de teinte | Farbtonverschiebung | Deslocamento de matiz | إزاحة تدرج اللون
+Duotone Generator | ड्यूओटोन जनरेटर | Generador de duotono | Générateur de duotone | Duotone-Generator | Gerador de duotone | مولّد الصور ثنائية اللون
+Pixelate Image | इमेज पिक्सेलेट करें | Pixelar imagen | Pixelliser une image | Bild verpixeln | Pixelar imagem | تحويل الصورة إلى بكسلات
+Blur Image | इमेज धुंधली करें | Desenfocar imagen | Flouter une image | Bild weichzeichnen | Desfocar imagem | تمويه الصورة
+Sharpen Image | इमेज शार्प करें | Enfocar imagen | Accentuer la netteté d'une image | Bild schärfen | Aumentar nitidez da imagem | زيادة حدة الصورة
+Emboss Image | इमेज एम्बॉस करें | Relieve de imagen | Image en relief | Bild prägen | Relevo de imagem | تأثير النقش البارز للصورة
+Edge Detection | एज डिटेक्शन | Detección de bordes | Détection des contours | Kantenerkennung | Detecção de bordas | اكتشاف الحواف
+JPG to PNG Converter | JPG से PNG कन्वर्टर | Convertidor de JPG a PNG | Convertisseur JPG en PNG | JPG-zu-PNG-Umwandler | Conversor de JPG para PNG | محول JPG إلى PNG
+PNG to JPG Converter | PNG से JPG कन्वर्टर | Convertidor de PNG a JPG | Convertisseur PNG en JPG | PNG-zu-JPG-Umwandler | Conversor de PNG para JPG | محول PNG إلى JPG
+JPG to WebP Converter | JPG से WebP कन्वर्टर | Convertidor de JPG a WebP | Convertisseur JPG en WebP | JPG-zu-WebP-Umwandler | Conversor de JPG para WebP | محول JPG إلى WebP
+PNG to WebP Converter | PNG से WebP कन्वर्टर | Convertidor de PNG a WebP | Convertisseur PNG en WebP | PNG-zu-WebP-Umwandler | Conversor de PNG para WebP | محول PNG إلى WebP
+WebP to JPG Converter | WebP से JPG कन्वर्टर | Convertidor de WebP a JPG | Convertisseur WebP en JPG | WebP-zu-JPG-Umwandler | Conversor de WebP para JPG | محول WebP إلى JPG
+WebP to PNG Converter | WebP से PNG कन्वर्टर | Convertidor de WebP a PNG | Convertisseur WebP en PNG | WebP-zu-PNG-Umwandler | Conversor de WebP para PNG | محول WebP إلى PNG
+AVIF to JPG Converter | AVIF से JPG कन्वर्टर | Convertidor de AVIF a JPG | Convertisseur AVIF en JPG | AVIF-zu-JPG-Umwandler | Conversor de AVIF para JPG | محول AVIF إلى JPG
+AVIF to PNG Converter | AVIF से PNG कन्वर्टर | Convertidor de AVIF a PNG | Convertisseur AVIF en PNG | AVIF-zu-PNG-Umwandler | Conversor de AVIF para PNG | محول AVIF إلى PNG
+BMP to PNG Converter | BMP से PNG कन्वर्टर | Convertidor de BMP a PNG | Convertisseur BMP en PNG | BMP-zu-PNG-Umwandler | Conversor de BMP para PNG | محول BMP إلى PNG
+GIF to PNG Converter | GIF से PNG कन्वर्टर | Convertidor de GIF a PNG | Convertisseur GIF en PNG | GIF-zu-PNG-Umwandler | Conversor de GIF para PNG | محول GIF إلى PNG
+Flip Image | इमेज पलटें | Voltear imagen | Retourner une image | Bild spiegeln | Espelhar imagem | قلب الصورة
+Circle Crop | गोल क्रॉप | Recorte circular | Recadrage circulaire | Kreisförmiger Zuschnitt | Recorte circular | اقتصاص دائري
+Rounded Corners | गोल कोने | Esquinas redondeadas | Coins arrondis | Abgerundete Ecken | Cantos arredondados | زوايا مستديرة
+Add Image Border | इमेज में बॉर्डर जोड़ें | Añadir borde a la imagen | Ajouter une bordure à l'image | Bildrahmen hinzufügen | Adicionar borda à imagem | إضافة إطار للصورة
+JSON Validator | JSON वैलिडेटर | Validador de JSON | Validateur JSON | JSON-Validator | Validador de JSON | مدقّق JSON
+JSON Key Sorter | JSON की सॉर्टर | Ordenador de claves JSON | Trieur de clés JSON | JSON-Schlüssel-Sortierer | Ordenador de chaves JSON | مرتّب مفاتيح JSON
+JSON Flattener | JSON फ्लैटनर | Aplanador de JSON | Aplatisseur JSON | JSON-Flattener | Achatador de JSON | مسطّح JSON
+JSON Unflattener | JSON अनफ्लैटनर | Desaplanador de JSON | Désaplatisseur JSON | JSON-Unflattener | Desachatador de JSON | معيد بناء JSON المتداخل
+JSON String Escape | JSON स्ट्रिंग एस्केप | Escape de cadenas JSON | Échappement de chaînes JSON | JSON-String-Escape | Escape de strings JSON | تهريب نص JSON
+JSON String Unescape | JSON स्ट्रिंग अनएस्केप | Unescape de cadenas JSON | Annulation d'échappement de chaînes JSON | JSON-String-Unescape | Unescape de strings JSON | إلغاء تهريب نص JSON
+TSV to CSV | TSV से CSV | TSV a CSV | TSV vers CSV | TSV zu CSV | TSV para CSV | TSV إلى CSV
+CSV to TSV | CSV से TSV | CSV a TSV | CSV vers TSV | CSV zu TSV | CSV para TSV | CSV إلى TSV
+CSV Delimiter Converter | CSV डिलिमिटर कन्वर्टर | Convertidor de delimitador CSV | Convertisseur de délimiteur CSV | CSV-Trennzeichen-Umwandler | Conversor de delimitador CSV | محول فاصل CSV
+CSV Duplicate Row Remover | CSV डुप्लिकेट पंक्ति हटाएं | Eliminador de filas duplicadas CSV | Suppresseur de lignes en double CSV | CSV-Duplikatzeilen-Entferner | Removedor de linhas duplicadas CSV | حذف الصفوف المكررة في CSV
+CSV to SQL Inserts | CSV से SQL इन्सर्ट | CSV a sentencias SQL INSERT | CSV vers instructions SQL INSERT | CSV zu SQL-INSERTs | CSV para instruções SQL INSERT | CSV إلى عبارات SQL INSERT
+Statistics Calculator | सांख्यिकी कैलकुलेटर | Calculadora de estadísticas | Calculateur de statistiques | Statistikrechner | Calculadora de estatísticas | حاسبة الإحصاء
+Standard Deviation Calculator | मानक विचलन कैलकुलेटर | Calculadora de desviación estándar | Calculateur d'écart type | Standardabweichungsrechner | Calculadora de desvio padrão | حاسبة الانحراف المعياري
+Percentile Calculator | पर्सेंटाइल कैलकुलेटर | Calculadora de percentiles | Calculateur de percentiles | Perzentilrechner | Calculadora de percentis | حاسبة المئينات
+Profit Margin Calculator | लाभ मार्जिन कैलकुलेटर | Calculadora de margen de beneficio | Calculateur de marge bénéficiaire | Gewinnmargenrechner | Calculadora de margem de lucro | حاسبة هامش الربح
+Markup Calculator | मार्कअप कैलकुलेटर | Calculadora de margen sobre costo | Calculateur de majoration | Aufschlagsrechner | Calculadora de markup | حاسبة نسبة الزيادة على التكلفة
+Break-Even Calculator | ब्रेक-ईवन कैलकुलेटर | Calculadora de punto de equilibrio | Calculateur de seuil de rentabilité | Break-even-Rechner | Calculadora de ponto de equilíbrio | حاسبة نقطة التعادل
+Commission Calculator | कमीशन कैलकुलेटर | Calculadora de comisiones | Calculateur de commission | Provisionsrechner | Calculadora de comissão | حاسبة العمولة
+ROAS Calculator | ROAS कैलकुलेटर | Calculadora de ROAS | Calculateur de ROAS | ROAS-Rechner | Calculadora de ROAS | حاسبة ROAS
+Conversion Rate Calculator | कन्वर्जन रेट कैलकुलेटर | Calculadora de tasa de conversión | Calculateur de taux de conversion | Conversionsraten-Rechner | Calculadora de taxa de conversão | حاسبة معدل التحويل
+CTR Calculator | CTR कैलकुलेटर | Calculadora de CTR | Calculateur de CTR | CTR-Rechner | Calculadora de CTR | حاسبة CTR
+CPM Calculator | CPM कैलकुलेटर | Calculadora de CPM | Calculateur de CPM | CPM-Rechner | Calculadora de CPM | حاسبة CPM
+CPC Calculator | CPC कैलकुलेटर | Calculadora de CPC | Calculateur de CPC | CPC-Rechner | Calculadora de CPC | حاسبة CPC
+Revenue Calculator | राजस्व कैलकुलेटर | Calculadora de ingresos | Calculateur de chiffre d'affaires | Umsatzrechner | Calculadora de receita | حاسبة الإيرادات
+VAT Calculator | VAT कैलकुलेटर | Calculadora de IVA | Calculateur de TVA | Mehrwertsteuerrechner | Calculadora de IVA | حاسبة ضريبة القيمة المضافة
+Hashtag Formatter | हैशटैग फ़ॉर्मेटर | Formateador de hashtags | Formateur de hashtags | Hashtag-Formatierer | Formatador de hashtags | منسّق الهاشتاغات
+Line Break Formatter | लाइन ब्रेक फ़ॉर्मेटर | Formateador de saltos de línea | Formateur de sauts de ligne | Zeilenumbruch-Formatierer | Formatador de quebras de linha | منسّق فواصل الأسطر
+Thread Splitter | थ्रेड स्प्लिटर | Divisor de hilos | Diviseur de threads | Thread-Splitter | Divisor de threads | مقسّم السلاسل
+Aspect Ratio Calculator | आस्पेक्ट रेशियो कैलकुलेटर | Calculadora de relación de aspecto | Calculateur de ratio d'aspect | Seitenverhältnis-Rechner | Calculadora de relação de aspecto | حاسبة نسبة العرض إلى الارتفاع
+Type Scale Calculator | टाइप स्केल कैलकुलेटर | Calculadora de escala tipográfica | Calculateur d'échelle typographique | Schriftskalen-Rechner | Calculadora de escala tipográfica | حاسبة مقياس الخطوط
+Responsive Font Calculator | रिस्पॉन्सिव फ़ॉन्ट कैलकुलेटर | Calculadora de fuentes adaptables | Calculateur de police adaptative | Rechner für responsive Schrift | Calculadora de fonte responsiva | حاسبة الخطوط المتجاوبة
+DPI / PPI Calculator | DPI / PPI कैलकुलेटर | Calculadora de DPI / PPI | Calculateur de DPI / PPI | DPI-/PPI-Rechner | Calculadora de DPI / PPI | حاسبة DPI / PPI
+Spacing Calculator | स्पेसिंग कैलकुलेटर | Calculadora de espaciado | Calculateur d'espacement | Abstandsrechner | Calculadora de espaçamento | حاسبة المسافات
+Social Character Counter | सोशल कैरेक्टर काउंटर | Contador de caracteres para redes sociales | Compteur de caractères pour réseaux sociaux | Zeichenzähler für soziale Medien | Contador de caracteres para redes sociais | عدّاد أحرف وسائل التواصل
+Random Hex Generator | रैंडम हेक्स जनरेटर | Generador de hexadecimal aleatorio | Générateur d'hexadécimal aléatoire | Zufalls-Hex-Generator | Gerador de hexadecimal aleatório | مولّد سداسي عشري عشوائي
+Random Base64 Generator | रैंडम Base64 जनरेटर | Generador de Base64 aleatorio | Générateur de Base64 aléatoire | Zufalls-Base64-Generator | Gerador de Base64 aleatório | مولّد Base64 عشوائي
+PIN Generator | PIN जनरेटर | Generador de PIN | Générateur de PIN | PIN-Generator | Gerador de PIN | مولّد PIN

@@ -1,0 +1,137 @@
+Regex Match Extractor | Regex मैच एक्सट्रैक्टर | Extractor de coincidencias de regex | Extracteur de correspondances regex | Regex-Treffer-Extraktor | Extrator de correspondências de regex | مستخرج تطابقات Regex
+Regex Splitter | Regex स्प्लिटर | Divisor con regex | Séparateur par regex | Regex-Splitter | Divisor com regex | مقسّم Regex
+WiFi QR Code | वाई-फ़ाई QR कोड | Código QR de WiFi | Code QR WiFi | WLAN-QR-Code | QR Code de Wi-Fi | رمز QR للواي فاي
+vCard QR Code | vCard QR कोड | Código QR de vCard | Code QR vCard | vCard-QR-Code | QR Code de vCard | رمز QR لبطاقة vCard
+EAN-13 Barcode Generator | EAN-13 बारकोड जनरेटर | Generador de código de barras EAN-13 | Générateur de code-barres EAN-13 | EAN-13-Barcode-Generator | Gerador de código de barras EAN-13 | مولّد باركود EAN-13
+UPC-A Barcode Generator | UPC-A बारकोड जनरेटर | Generador de código de barras UPC-A | Générateur de code-barres UPC-A | UPC-A-Barcode-Generator | Gerador de código de barras UPC-A | مولّد باركود UPC-A
+Barcode Generator | बारकोड जनरेटर | Generador de códigos de barras | Générateur de codes-barres | Barcode-Generator | Gerador de códigos de barras | مولّد الباركود
+Viewport Units Calculator | व्यूपोर्ट यूनिट कैलकुलेटर | Calculadora de unidades de viewport | Calculateur d'unités de viewport | Viewport-Einheiten-Rechner | Calculadora de unidades de viewport | حاسبة وحدات نافذة العرض
+Grid Column Calculator | ग्रिड कॉलम कैलकुलेटर | Calculadora de columnas de cuadrícula | Calculateur de colonnes de grille | Rechner für Rasterspalten | Calculadora de colunas de grade | حاسبة أعمدة الشبكة
+MIME Type Lookup | MIME प्रकार खोज | Búsqueda de tipo MIME | Recherche de type MIME | MIME-Typ-Suche | Consulta de tipo MIME | البحث عن نوع MIME
+Mock CSV Generator | मॉक CSV जनरेटर | Generador de CSV de prueba | Générateur de CSV factice | Test-CSV-Generator | Gerador de CSV de teste | مولّد CSV تجريبي
+Mock JSON Generator | मॉक JSON जनरेटर | Generador de JSON de prueba | Générateur de JSON factice | Test-JSON-Generator | Gerador de JSON de teste | مولّد JSON تجريبي
+Mock Data Generator | मॉक डेटा जनरेटर | Generador de datos de prueba | Générateur de données factices | Testdaten-Generator | Gerador de dados de teste | مولّد بيانات تجريبية
+RSA Key Pair Generator | RSA की-पेयर जनरेटर | Generador de pares de claves RSA | Générateur de paires de clés RSA | RSA-Schlüsselpaar-Generator | Gerador de pares de chaves RSA | مولّد أزواج مفاتيح RSA
+Key Pair Generator | की-पेयर जनरेटर | Generador de pares de claves | Générateur de paires de clés | Schlüsselpaar-Generator | Gerador de pares de chaves | مولّد أزواج المفاتيح
+SSH Key Generator | SSH की जनरेटर | Generador de claves SSH | Générateur de clés SSH | SSH-Schlüssel-Generator | Gerador de chaves SSH | مولّد مفاتيح SSH
+Encrypt Text | टेक्स्ट एन्क्रिप्ट करें | Cifrar texto | Chiffrer du texte | Text verschlüsseln | Criptografar texto | تشفير النص
+Decrypt Text | टेक्स्ट डिक्रिप्ट करें | Descifrar texto | Déchiffrer du texte | Text entschlüsseln | Descriptografar texto | فك تشفير النص
+Encrypt File | फ़ाइल एन्क्रिप्ट करें | Cifrar archivo | Chiffrer un fichier | Datei verschlüsseln | Criptografar arquivo | تشفير الملف
+Decrypt File | फ़ाइल डिक्रिप्ट करें | Descifrar archivo | Déchiffrer un fichier | Datei entschlüsseln | Descriptografar arquivo | فك تشفير الملف
+File Hash Calculator | फ़ाइल हैश कैलकुलेटर | Calculadora de hash de archivos | Calculateur de hash de fichier | Datei-Hash-Rechner | Calculadora de hash de arquivos | حاسبة هاش الملفات
+Color Blindness Simulator | रंग अंधता सिमुलेटर | Simulador de daltonismo | Simulateur de daltonisme | Farbenblindheits-Simulator | Simulador de daltonismo | محاكي عمى الألوان
+Vignette Effect | विग्नेट इफ़ेक्ट | Efecto viñeta | Effet vignette | Vignettierungseffekt | Efeito vinheta | تأثير التعتيم الحافي
+Film Grain | फ़िल्म ग्रेन | Grano de película | Grain de film | Filmkorn | Granulação de filme | حبيبات الفيلم
+Noise Texture Generator | नॉइज़ टेक्सचर जनरेटर | Generador de textura de ruido | Générateur de texture de bruit | Rauschtextur-Generator | Gerador de textura de ruído | مولّد نسيج الضوضاء
+Image to Base64 | इमेज से Base64 | Imagen a Base64 | Image vers Base64 | Bild zu Base64 | Imagem para Base64 | صورة إلى Base64
+Image to ICO Converter | इमेज से ICO कन्वर्टर | Convertidor de imagen a ICO | Convertisseur d'image en ICO | Bild-zu-ICO-Umwandler | Conversor de imagem para ICO | محول الصورة إلى ICO
+Placeholder Image Generator | प्लेसहोल्डर इमेज जनरेटर | Generador de imágenes de relleno | Générateur d'images de substitution | Platzhalterbild-Generator | Gerador de imagens de espaço reservado | مولّد صور نائبة
+.gitignore Generator | .gitignore जनरेटर | Generador de .gitignore | Générateur de .gitignore | .gitignore-Generator | Gerador de .gitignore | مولّد .gitignore
+Two's Complement Converter | टू'ज़ कॉम्प्लीमेंट कन्वर्टर | Convertidor de complemento a dos | Convertisseur de complément à deux | Zweierkomplement-Umwandler | Conversor de complemento de dois | محول المتمم الثنائي
+IEEE 754 Float Converter | IEEE 754 फ़्लोट कन्वर्टर | Convertidor de flotantes IEEE 754 | Convertisseur de flottants IEEE 754 | IEEE-754-Gleitkomma-Umwandler | Conversor de ponto flutuante IEEE 754 | محول الأعداد العشرية IEEE 754
+Luhn Check Digit Validator | लूह्न चेक डिजिट वैलिडेटर | Validador de dígito de control Luhn | Validateur de clé de contrôle Luhn | Luhn-Prüfziffer-Validator | Validador de dígito verificador Luhn | مدقّق رقم التحقق Luhn
+ISBN Validator and Converter | ISBN वैलिडेटर और कन्वर्टर | Validador y convertidor de ISBN | Validateur et convertisseur ISBN | ISBN-Validator und -Umwandler | Validador e conversor de ISBN | مدقّق ISBN ومحوّله
+IBAN Validator | IBAN वैलिडेटर | Validador de IBAN | Validateur IBAN | IBAN-Validator | Validador de IBAN | مدقّق IBAN
+CRC32 and Adler-32 Calculator | CRC32 और Adler-32 कैलकुलेटर | Calculadora de CRC32 y Adler-32 | Calculateur CRC32 et Adler-32 | CRC32- und Adler-32-Rechner | Calculadora de CRC32 e Adler-32 | حاسبة CRC32 وAdler-32
+Bitwise Calculator | बिटवाइज़ कैलकुलेटर | Calculadora bit a bit | Calculateur bit à bit | Bitweiser Rechner | Calculadora bit a bit | حاسبة العمليات على مستوى البت
+Leap Year Checker | लीप ईयर जांचकर्ता | Verificador de año bisiesto | Vérificateur d'année bissextile | Schaltjahr-Prüfer | Verificador de ano bissexto | فاحص السنة الكبيسة
+Collatz Sequence Calculator | कोलैट्ज़ अनुक्रम कैलकुलेटर | Calculadora de la secuencia de Collatz | Calculateur de suite de Collatz | Collatz-Folge-Rechner | Calculadora da sequência de Collatz | حاسبة متتالية كولاتز
+Ordinal Number Converter | क्रमसूचक संख्या कन्वर्टर | Convertidor de números ordinales | Convertisseur de nombres ordinaux | Ordnungszahlen-Umwandler | Conversor de números ordinais | محول الأعداد الترتيبية
+Fibonacci Number Calculator | फ़िबोनाची संख्या कैलकुलेटर | Calculadora de números de Fibonacci | Calculateur de nombres de Fibonacci | Fibonacci-Rechner | Calculadora de números de Fibonacci | حاسبة أعداد فيبوناتشي
+Gray Code Converter | ग्रे कोड कन्वर्टर | Convertidor de código Gray | Convertisseur de code de Gray | Gray-Code-Umwandler | Conversor de código Gray | محول شيفرة غراي
+BCD Converter | BCD कन्वर्टर | Convertidor BCD | Convertisseur BCD | BCD-Umwandler | Conversor BCD | محول BCD
+Combinations and Permutations Calculator | संयोजन और क्रमचय कैलकुलेटर | Calculadora de combinaciones y permutaciones | Calculateur de combinaisons et de permutations | Kombinationen- und Permutationen-Rechner | Calculadora de combinações e permutações | حاسبة التوافيق والتباديل
+Palindrome Checker | पैलिंड्रोम जांचकर्ता | Verificador de palíndromos | Vérificateur de palindromes | Palindrom-Prüfer | Verificador de palíndromos | فاحص الكلمات المتناظرة
+robots.txt Generator | robots.txt जनरेटर | Generador de robots.txt | Générateur de robots.txt | robots.txt-Generator | Gerador de robots.txt | مولّد robots.txt
+CSS Flexbox Generator | CSS फ़्लेक्सबॉक्स जनरेटर | Generador de Flexbox CSS | Générateur de Flexbox CSS | CSS-Flexbox-Generator | Gerador de Flexbox CSS | مولّد Flexbox في CSS
+CSS Triangle Generator | CSS ट्राएंगल जनरेटर | Generador de triángulos CSS | Générateur de triangles CSS | CSS-Dreieck-Generator | Gerador de triângulos CSS | مولّد مثلثات CSS
+.htaccess Redirect Generator | .htaccess रीडायरेक्ट जनरेटर | Generador de redirecciones .htaccess | Générateur de redirections .htaccess | .htaccess-Weiterleitungsgenerator | Gerador de redirecionamentos .htaccess | مولّد إعادة التوجيه في .htaccess
+Caesar Cipher | सीज़र सिफर | Cifrado César | Chiffre de César | Caesar-Chiffre | Cifra de César | شيفرة قيصر
+Vigenere Cipher | विज़नर सिफर | Cifrado de Vigenère | Chiffre de Vigenère | Vigenère-Chiffre | Cifra de Vigenère | شيفرة فيجنير
+Atbash Cipher | अतबश सिफर | Cifrado Atbash | Chiffre Atbash | Atbash-Chiffre | Cifra Atbash | شيفرة أتباش
+NATO Phonetic Alphabet Converter | नाटो फ़ोनेटिक अल्फ़ाबेट कन्वर्टर | Convertidor del alfabeto fonético de la OTAN | Convertisseur de l'alphabet phonétique OTAN | NATO-Buchstabiertafel-Umwandler | Conversor do alfabeto fonético da OTAN | محول الأبجدية الصوتية لحلف الناتو
+Anagram Checker | एनाग्राम जांचकर्ता | Verificador de anagramas | Vérificateur d'anagrammes | Anagramm-Prüfer | Verificador de anagramas | فاحص الكلمات المقلوبة (أنجرام)
+Add Line Numbers to Text | टेक्स्ट में पंक्ति संख्या जोड़ें | Añadir números de línea al texto | Ajouter des numéros de ligne au texte | Zeilennummern zum Text hinzufügen | Adicionar números de linha ao texto | إضافة أرقام الأسطر إلى النص
+Base85 Encoder and Decoder | Base85 एनकोडर और डिकोडर | Codificador y decodificador Base85 | Encodeur et décodeur Base85 | Base85-Kodierer und -Dekodierer | Codificador e decodificador Base85 | مشفّر ومفكّك Base85
+Base58 Encoder and Decoder | Base58 एनकोडर और डिकोडर | Codificador y decodificador Base58 | Encodeur et décodeur Base58 | Base58-Kodierer und -Dekodierer | Codificador e decodificador Base58 | مشفّر ومفكّك Base58
+Punycode Converter | प्यूनीकोड कन्वर्टर | Convertidor de Punycode | Convertisseur Punycode | Punycode-Umwandler | Conversor de Punycode | محول Punycode
+UUencode Encoder | UUencode एनकोडर | Codificador UUencode | Encodeur UUencode | UUencode-Kodierer | Codificador UUencode | مشفّر UUencode
+Password Entropy Calculator | पासवर्ड एंट्रॉपी कैलकुलेटर | Calculadora de entropía de contraseñas | Calculateur d'entropie de mot de passe | Passwort-Entropie-Rechner | Calculadora de entropia de senha | حاسبة إنتروبيا كلمات المرور
+Download Time Calculator | डाउनलोड समय कैलकुलेटर | Calculadora de tiempo de descarga | Calculateur de temps de téléchargement | Download-Zeit-Rechner | Calculadora de tempo de download | حاسبة وقت التنزيل
+Median and Mode Calculator | माध्यिका और बहुलक कैलकुलेटर | Calculadora de mediana y moda | Calculateur de médiane et de mode | Median- und Modus-Rechner | Calculadora de mediana e moda | حاسبة الوسيط والمنوال
+Resistor Color Code Calculator | रेसिस्टर कलर कोड कैलकुलेटर | Calculadora de código de colores de resistencias | Calculateur de code couleur de résistance | Widerstands-Farbcode-Rechner | Calculadora de código de cores de resistores | حاسبة ألوان المقاومات
+Video Bitrate Calculator | वीडियो बिटरेट कैलकुलेटर | Calculadora de bitrate de video | Calculateur de débit vidéo | Video-Bitraten-Rechner | Calculadora de bitrate de vídeo | حاسبة معدل بت الفيديو
+MPG to L/100km Converter | MPG से L/100km कन्वर्टर | Convertidor de MPG a L/100 km | Convertisseur MPG en L/100 km | MPG-zu-L/100km-Umwandler | Conversor de MPG para L/100 km | محول MPG إلى L/100km
+Image to ASCII Art | इमेज से ASCII आर्ट | Imagen a arte ASCII | Image vers art ASCII | Bild zu ASCII-Art | Imagem para arte ASCII | صورة إلى فن ASCII
+Pixel Art Maker | पिक्सेल आर्ट मेकर | Creador de pixel art | Créateur de pixel art | Pixel-Art-Editor | Criador de pixel art | منشئ فن البكسل
+Text Favicon Generator | टेक्स्ट फ़ेविकॉन जनरेटर | Generador de favicon de texto | Générateur de favicon à partir de texte | Text-Favicon-Generator | Gerador de favicon de texto | مولّد أيقونة موقع من نص
+EXIF Viewer | EXIF व्यूअर | Visor de EXIF | Visionneuse EXIF | EXIF-Betrachter | Visualizador de EXIF | عارض EXIF
+EXIF Remover | EXIF हटाएं | Eliminador de EXIF | Suppresseur d'EXIF | EXIF-Entferner | Removedor de EXIF | إزالة EXIF
+CSS Pattern Generator | CSS पैटर्न जनरेटर | Generador de patrones CSS | Générateur de motifs CSS | CSS-Muster-Generator | Gerador de padrões CSS | مولّد أنماط CSS
+CSS Blob Generator | CSS ब्लॉब जनरेटर | Generador de blobs CSS | Générateur de blobs CSS | CSS-Blob-Generator | Gerador de blobs CSS | مولّد أشكال Blob في CSS
+CSS Mesh Gradient Generator | CSS मेश ग्रेडिएंट जनरेटर | Generador de degradados de malla CSS | Générateur de dégradés en maillage CSS | CSS-Mesh-Verlaufsgenerator | Gerador de gradientes em malha CSS | مولّد تدرجات الشبكة في CSS
+cURL Command Generator | cURL कमांड जनरेटर | Generador de comandos cURL | Générateur de commandes cURL | cURL-Befehlsgenerator | Gerador de comandos cURL | مولّد أوامر cURL
+Fetch Code Generator | Fetch कोड जनरेटर | Generador de código Fetch | Générateur de code Fetch | Fetch-Code-Generator | Gerador de código Fetch | مولّد كود Fetch
+Axios Code Generator | Axios कोड जनरेटर | Generador de código Axios | Générateur de code Axios | Axios-Code-Generator | Gerador de código Axios | مولّد كود Axios
+HTTPie Command Generator | HTTPie कमांड जनरेटर | Generador de comandos HTTPie | Générateur de commandes HTTPie | HTTPie-Befehlsgenerator | Gerador de comandos HTTPie | مولّد أوامر HTTPie
+HTML Minifier | HTML मिनिफ़ायर | Minificador de HTML | Minificateur HTML | HTML-Minifier | Minificador de HTML | مصغّر HTML
+Markdown to HTML | Markdown से HTML | Markdown a HTML | Markdown vers HTML | Markdown zu HTML | Markdown para HTML | Markdown إلى HTML
+User Agent Parser | यूज़र एजेंट पार्सर | Analizador de User Agent | Analyseur de User Agent | User-Agent-Parser | Analisador de User Agent | محلل User Agent
+SQL Formatter | SQL फ़ॉर्मेटर | Formateador de SQL | Formateur SQL | SQL-Formatierer | Formatador de SQL | منسّق SQL
+HTML to Markdown | HTML से Markdown | HTML a Markdown | HTML vers Markdown | HTML zu Markdown | HTML para Markdown | HTML إلى Markdown
+HTML Formatter | HTML फ़ॉर्मेटर | Formateador de HTML | Formateur HTML | HTML-Formatierer | Formatador de HTML | منسّق HTML
+HTTP Headers Reference | HTTP हेडर संदर्भ | Referencia de cabeceras HTTP | Référence des en-têtes HTTP | HTTP-Header-Referenz | Referência de cabeçalhos HTTP | مرجع ترويسات HTTP
+Git Commands Cheat Sheet | Git कमांड चीट शीट | Guía rápida de comandos Git | Aide-mémoire des commandes Git | Git-Befehle-Spickzettel | Guia rápido de comandos Git | ورقة مرجعية لأوامر Git
+Halftone Generator | हाफ़टोन जनरेटर | Generador de semitonos | Générateur de demi-teintes | Halbton-Generator | Gerador de meio-tom | مولّد تأثير نصف التون
+Sprite Sheet Generator | स्प्राइट शीट जनरेटर | Generador de hojas de sprites | Générateur de planches de sprites | Sprite-Sheet-Generator | Gerador de sprite sheets | مولّد صفحات السبرايت
+Meme Generator | मीम जनरेटर | Generador de memes | Générateur de mèmes | Meme-Generator | Gerador de memes | مولّد الميمز
+macOS Window Frame | macOS विंडो फ़्रेम | Marco de ventana de macOS | Cadre de fenêtre macOS | macOS-Fensterrahmen | Moldura de janela do macOS | إطار نافذة macOS
+Windows Window Frame | Windows विंडो फ़्रेम | Marco de ventana de Windows | Cadre de fenêtre Windows | Windows-Fensterrahmen | Moldura de janela do Windows | إطار نافذة Windows
+Phone Mockup | फ़ोन मॉकअप | Maqueta de teléfono | Maquette de téléphone | Smartphone-Mockup | Mockup de celular | نموذج عرض الهاتف
+Laptop Mockup | लैपटॉप मॉकअप | Maqueta de portátil | Maquette d'ordinateur portable | Laptop-Mockup | Mockup de notebook | نموذج عرض الحاسوب المحمول
+Browser Mockup | ब्राउज़र मॉकअप | Maqueta de navegador | Maquette de navigateur | Browser-Mockup | Mockup de navegador | نموذج عرض المتصفح
+YAML Formatter | YAML फ़ॉर्मेटर | Formateador de YAML | Formateur YAML | YAML-Formatierer | Formatador de YAML | منسّق YAML
+Photo to Sketch | फ़ोटो से स्केच | Foto a boceto | Photo vers croquis | Foto zu Skizze | Foto para esboço | صورة إلى رسم تخطيطي
+Signature Extractor | सिग्नेचर एक्सट्रैक्टर | Extractor de firmas | Extracteur de signatures | Unterschrift-Extraktor | Extrator de assinaturas | مستخرج التوقيعات
+Keyboard Tester | कीबोर्ड टेस्टर | Probador de teclado | Testeur de clavier | Tastatur-Tester | Testador de teclado | مختبر لوحة المفاتيح
+Expense Report | खर्च रिपोर्ट | Informe de gastos | Note de frais | Spesenabrechnung | Relatório de despesas | تقرير المصروفات
+Packing Slip | पैकिंग स्लिप | Albarán de embalaje | Bordereau d'expédition | Lieferschein | Lista de embalagem | قسيمة التعبئة
+Browser Info | ब्राउज़र जानकारी | Información del navegador | Informations sur le navigateur | Browser-Informationen | Informações do navegador | معلومات المتصفح
+Random Name Generator | रैंडम नाम जनरेटर | Generador de nombres aleatorios | Générateur de noms aléatoires | Zufallsnamen-Generator | Gerador de nomes aleatórios | مولّد أسماء عشوائية
+Image Viewer | इमेज व्यूअर | Visor de imágenes | Visionneuse d'images | Bildbetrachter | Visualizador de imagens | عارض الصور
+Batch Rename Files | फ़ाइलों का बैच नाम बदलें | Renombrar archivos por lotes | Renommer des fichiers par lot | Dateien stapelweise umbenennen | Renomear arquivos em lote | إعادة تسمية الملفات دفعة واحدة
+Code to Image | कोड से इमेज | Código a imagen | Code vers image | Code zu Bild | Código para imagem | الكود إلى صورة
+Folder Inspector | फ़ोल्डर इंस्पेक्टर | Inspector de carpetas | Inspecteur de dossiers | Ordner-Inspektor | Inspetor de pastas | فاحص المجلدات
+Add Caption to Image | इमेज में कैप्शन जोड़ें | Añadir pie de foto a la imagen | Ajouter une légende à l'image | Bildunterschrift hinzufügen | Adicionar legenda à imagem | إضافة تعليق توضيحي للصورة
+Add Text to Image | इमेज में टेक्स्ट जोड़ें | Añadir texto a la imagen | Ajouter du texte à l'image | Text zum Bild hinzufügen | Adicionar texto à imagem | إضافة نص إلى الصورة
+GIF Maker | GIF मेकर | Creador de GIF | Créateur de GIF | GIF-Ersteller | Criador de GIF | منشئ GIF
+GIF Frames | GIF फ़्रेम | Fotogramas de GIF | Images d'un GIF | GIF-Einzelbilder | Quadros de GIF | إطارات GIF
+Audio Waveform | ऑडियो वेवफ़ॉर्म | Forma de onda de audio | Forme d'onde audio | Audio-Wellenform | Forma de onda de áudio | الشكل الموجي للصوت
+Audio Spectrogram | ऑडियो स्पेक्ट्रोग्राम | Espectrograma de audio | Spectrogramme audio | Audio-Spektrogramm | Espectrograma de áudio | مخطط طيف الصوت
+SVG Inspector | SVG इंस्पेक्टर | Inspector de SVG | Inspecteur SVG | SVG-Inspektor | Inspetor de SVG | فاحص SVG
+Font Inspector | फ़ॉन्ट इंस्पेक्टर | Inspector de fuentes | Inspecteur de polices | Schrift-Inspektor | Inspetor de fontes | فاحص الخطوط
+Audio Converter | ऑडियो कन्वर्टर | Convertidor de audio | Convertisseur audio | Audio-Umwandler | Conversor de áudio | محول الصوت
+Audio Pitch Shifter | ऑडियो पिच शिफ़्टर | Cambiador de tono de audio | Modificateur de hauteur audio | Audio-Tonhöhenverschieber | Alterador de tom de áudio | مغيّر درجة الصوت
+Font Pairing | फ़ॉन्ट पेयरिंग | Combinación de fuentes | Association de polices | Schriftkombination | Combinação de fontes | تنسيق أزواج الخطوط
+SVG Tools | SVG टूल्स | Herramientas SVG | Outils SVG | SVG-Werkzeuge | Ferramentas SVG | أدوات SVG
+HTML Playground | HTML प्लेग्राउंड | Área de pruebas HTML | Terrain de jeu HTML | HTML-Spielwiese | Playground de HTML | ساحة تجارب HTML
+CSS Playground | CSS प्लेग्राउंड | Área de pruebas CSS | Terrain de jeu CSS | CSS-Spielwiese | Playground de CSS | ساحة تجارب CSS
+JavaScript Playground | JavaScript प्लेग्राउंड | Área de pruebas JavaScript | Terrain de jeu JavaScript | JavaScript-Spielwiese | Playground de JavaScript | ساحة تجارب JavaScript
+Remove White Background | सफ़ेद बैकग्राउंड हटाएं | Quitar fondo blanco | Supprimer le fond blanc | Weißen Hintergrund entfernen | Remover fundo branco | إزالة الخلفية البيضاء
+Voice Recorder | वॉइस रिकॉर्डर | Grabadora de voz | Enregistreur vocal | Sprachrekorder | Gravador de voz | مسجّل الصوت
+Webcam Photo | वेबकैम फ़ोटो | Foto con webcam | Photo avec webcam | Webcam-Foto | Foto com webcam | صورة من كاميرا الويب
+Webcam Recorder | वेबकैम रिकॉर्डर | Grabadora de webcam | Enregistreur de webcam | Webcam-Rekorder | Gravador de webcam | مسجّل كاميرا الويب
+Screen Recorder | स्क्रीन रिकॉर्डर | Grabadora de pantalla | Enregistreur d'écran | Bildschirmrekorder | Gravador de tela | مسجّل الشاشة
+Screenshot Studio | स्क्रीनशॉट स्टूडियो | Estudio de capturas de pantalla | Studio de captures d'écran | Screenshot-Studio | Estúdio de capturas de tela | استوديو لقطات الشاشة
+Photo Editor | फ़ोटो एडिटर | Editor de fotos | Éditeur de photos | Fotoeditor | Editor de fotos | محرر الصور
+Video Trim | वीडियो ट्रिम | Recortar video | Couper une vidéo | Video kürzen | Cortar vídeo | قص الفيديو
+Video Resize | वीडियो का आकार बदलें | Cambiar tamaño de video | Redimensionner une vidéo | Videogröße ändern | Redimensionar vídeo | تغيير حجم الفيديو
+Mute Video | वीडियो म्यूट करें | Silenciar video | Couper le son d'une vidéo | Video stummschalten | Silenciar vídeo | كتم صوت الفيديو
+Extract Audio | ऑडियो निकालें | Extraer audio | Extraire l'audio | Audio extrahieren | Extrair áudio | استخراج الصوت
+Video Crop | वीडियो क्रॉप | Recortar encuadre de video | Recadrer une vidéo | Video zuschneiden | Recortar quadro do vídeo | اقتصاص الفيديو
+Video Rotate | वीडियो घुमाएं | Rotar video | Faire pivoter une vidéo | Video drehen | Girar vídeo | تدوير الفيديو
+Video Speed | वीडियो गति | Velocidad de video | Vitesse de la vidéo | Videogeschwindigkeit | Velocidade do vídeo | سرعة الفيديو
+Video Compress | वीडियो कंप्रेस करें | Comprimir video | Compresser une vidéo | Video komprimieren | Comprimir vídeo | ضغط الفيديو
+Video Converter | वीडियो कन्वर्टर | Convertidor de video | Convertisseur vidéo | Videoumwandler | Conversor de vídeo | محول الفيديو
+Video to GIF | वीडियो से GIF | Video a GIF | Vidéo vers GIF | Video zu GIF | Vídeo para GIF | فيديو إلى GIF
+HTTP Client | HTTP क्लाइंट | Cliente HTTP | Client HTTP | HTTP-Client | Cliente HTTP | عميل HTTP

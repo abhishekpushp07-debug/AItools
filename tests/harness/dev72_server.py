@@ -31,4 +31,9 @@ class H(BaseHTTPRequestHandler):
         return self.reply(200,out,'application/json',head=self.command=='HEAD')
     do_GET=do_POST=do_PUT=do_PATCH=do_DELETE=do_HEAD=handle_any
     def log_message(self,*a):pass
-ThreadingHTTPServer(('127.0.0.1',8099),H).serve_forever()
+import ssl
+port=int(sys.argv[1]) if len(sys.argv)>1 else 8099
+srv=ThreadingHTTPServer(('127.0.0.1',port),H)
+if len(sys.argv)>2:
+    c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);c.load_cert_chain(sys.argv[2],sys.argv[3]);srv.socket=c.wrap_socket(srv.socket,server_side=True)
+srv.serve_forever()
