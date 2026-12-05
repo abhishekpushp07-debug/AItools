@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video Rotate | AItools</title>
+<meta name="description" content="Rotate a video by 90, 180 or 270 degrees, in your browser.">
+<link rel="canonical" href="https://abhishekpushp07-debug.github.io/AItools/media/video-rotate.html"><meta property="og:title" content="Video Rotate | AItools"><meta property="og:url" content="https://abhishekpushp07-debug.github.io/AItools/media/video-rotate.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Video Rotate","description":"Rotate a video by 90, 180 or 270 degrees, in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://abhishekpushp07-debug.github.io/AItools/media/video-rotate.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ac:#7c5cff;--tx:#e8eaf0;--mu:#8b91a1}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:900px;margin:auto;padding:20px}a{color:var(--ac)}h1{margin:.2em 0}.mu{color:var(--mu)}
+button,input,select{font:inherit;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px 12px}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center}.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+input[type=number]{width:80px}
+table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-bottom:1px solid #2a2f3b;word-break:break-all;font:13px ui-monospace,Menlo,Consolas,monospace}td:first-child{color:var(--mu);white-space:nowrap;font-family:system-ui}input[type=text]{width:100%}select{max-width:100%}@media(max-width:560px){main{padding:12px}}textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);background:#232733;border:1px solid #2a2f3b;border-radius:8px;padding:8px}</style></head><body><main>
+<p><a href="../index.html">&larr; All tools</a></p>
+<h1>Video Rotate</h1>
+<p class="mu">Turn the video clockwise. Runs in your browser in real time, so a 10 second clip takes about 10 seconds. Nothing is uploaded. The result is a WebM file.</p>
+<div class="row"><label>Video file <input type="file" id="f" accept="video/*,.mp4,.webm,.mov,.ogv,.m4v"></label></div>
+<div class="row"><label>Rotate clockwise <select id="r"><option value="90">90 degrees</option><option value="180">180 degrees</option><option value="270">270 degrees</option></select></label></div>
+<div class="row"><button id="go" type="button">Start</button> <progress id="pg" max="1" value="0"></progress></div>
+<p id="st" class="mu" role="status" aria-live="polite"></p>
+<video id="pv" controls playsinline style="display:none;max-width:100%"></video>
+<dl id="res"></dl>
+<p id="dlp" style="display:none"><a id="dl">Download result</a></p>
+<footer class="mu"><p>Related: <a href="video-crop.html">Video Crop</a> &middot; <a href="video-resize.html">Video Resize</a> &middot; <a href="../index.html">All tools</a></p></footer></main>
+<script>(function(){"use strict";
+function even(n){return n-(n%2)}
+function dims(sw,sh,w,h,keep){
+ if(!(Number.isInteger(sw)&&Number.isInteger(sh)&&sw>=1&&sh>=1))throw new Error("The video has no picture");
+ if(!Number.isInteger(w)||w<16||w>4096)throw new Error("Width must be a whole number from 16 to 4096");
+ if(keep){const hh=even(Math.floor(sh*w/sw+0.5));if(hh<2)throw new Error("Height is too small");return{w:even(w),h:hh}}
+ if(!Number.isInteger(h)||h<16||h>4096)throw new Error("Height must be a whole number from 16 to 4096");
+ return{w:even(w),h:even(h)}}
+function range(dur,s,e){
+ if(!(isFinite(dur)&&dur>0))throw new Error("The video has no duration");
+ if(!(isFinite(s)&&isFinite(e)))throw new Error("Enter a start and an end time");
+ if(s<0)throw new Error("Start cannot be negative");
+ if(e>dur+0.001)throw new Error("End is after the end of the video");
+ if(e<=s)throw new Error("End must be after start");
+ return Math.floor((e-s)*1000+0.5)/1000}
+const $=id=>document.getElementById(id);
+function once(el,ev){return new Promise((ok,no)=>{const f=()=>{el.removeEventListener(ev,f);el.removeEventListener("error",er);ok()};const er=()=>{el.removeEventListener(ev,f);el.removeEventListener("error",er);no(new Error("This file could not be read as a video"))};el.addEventListener(ev,f);el.addEventListener("error",er)})}
+async function load(file){
+ const v=document.createElement("video");v.preload="auto";v.playsInline=true;v.src=URL.createObjectURL(file);
+ await once(v,"loadedmetadata");return v}
+async function encode(v,o){
+ // o: start,end,w,h,audio("none"|"mix"|"only"),video(bool)
+ const AC=window.AudioContext||window.webkitAudioContext;let stream,actx=null,dst=null;
+ if(o.video){const cv=document.createElement("canvas");cv.width=o.w;cv.height=o.h;o.cv=cv;stream=cv.captureStream(30)}else stream=new MediaStream();
+ if(o.audio!=="none"&&v.mozCaptureStream){v.muted=false;(v.captureStream||v.mozCaptureStream).call(v).getAudioTracks().forEach(t=>stream.addTrack(t))}
+ else if(o.audio!=="none"&&AC){actx=new AC();const src=actx.createMediaElementSource(v);dst=actx.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));if(actx.state==="suspended")await actx.resume()}
+ else v.muted=true;
+ const hasA=stream.getAudioTracks().length>0;
+ const T=o.video?(hasA?["video/webm;codecs=vp8,opus","video/webm"]:["video/webm;codecs=vp8","video/webm"]):["audio/webm;codecs=opus","audio/webm"];
+ const mime=T.find(t=>MediaRecorder.isTypeSupported(t))||"";
+ const rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);const chunks=[];
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const done=new Promise(ok=>{rec.onstop=ok});
+ if(o.start>0){const sk=once(v,"seeked");v.currentTime=o.start;await sk}else v.currentTime=0;
+ const g=o.video?o.cv.getContext("2d"):null;
+ v.playbackRate=o.rate||1;rec.start(250);await v.play();
+ await new Promise(ok=>{const tick=()=>{if(g){if(o.draw)o.draw(g,v,o.cv);else g.drawImage(v,0,0,o.cv.width,o.cv.height)}if(o.onp)o.onp(Math.min(1,(v.currentTime-o.start)/(o.end-o.start)));
+  if(v.currentTime>=o.end||v.ended){ok();return}requestAnimationFrame(tick)};tick()});
+ v.pause();rec.stop();await done;stream.getTracks().forEach(t=>t.stop());if(actx)actx.close();
+ return{blob:new Blob(chunks,{type:rec.mimeType||mime||(o.video?"video/webm":"audio/webm")}),type:rec.mimeType||mime}}
+function cropRect(sw,sh,x,y,w,h){
+ if(![sw,sh,x,y,w,h].every(Number.isInteger))throw new Error("Crop values must be whole numbers");
+ if(x<0||y<0)throw new Error("Left and top cannot be negative");
+ if(w<16||h<16)throw new Error("Crop width and height must be at least 16");
+ if(x+w>sw||y+h>sh)throw new Error("The crop area is outside the video");
+ return{x,y,w:even(w),h:even(h)}}
+function rotDims(sw,sh,d){
+ if(![90,180,270].includes(d))throw new Error("Rotation must be 90, 180 or 270 degrees");
+ return(d===180)?{w:even(sw),h:even(sh)}:{w:even(sh),h:even(sw)}}
+function rate(r){if(!(isFinite(r)&&r>=0.25&&r<=4))throw new Error("Speed must be from 0.25 to 4");return r}
+function fmtB(n){return n+" bytes"}
+async function run(opts){
+ const f=$("f").files[0];if(!f){$("st").textContent="Choose a video file first";return}
+ $("go").disabled=true;$("dlp").style.display="none";$("pv").style.display="none";$("res").innerHTML="";
+ let v;try{$("st").textContent="Reading the video...";v=await load(f)}catch(e){$("st").textContent=e.message;$("go").disabled=false;return}
+ let plan;try{plan=opts.plan(v)}catch(e){$("st").textContent=e.message;$("go").disabled=false;return}
+ try{$("st").textContent="Processing in real time, keep this tab open...";
+  const r=await encode(v,Object.assign({onp:p=>{$("pg").value=p}},plan.enc));
+  if(!r.blob.size)throw new Error("The browser produced an empty file");
+  const url=URL.createObjectURL(r.blob);const pv=$("pv");pv.src=url;pv.style.display="";
+  $("dl").href=url;$("dl").download=opts.name(f.name);$("dlp").style.display="";
+  $("res").innerHTML=plan.info.concat([["Size",fmtB(r.blob.size)],["Format",r.type||"webm"]]).map(([l,x],i)=>"<dt>"+l+"</dt><dd data-k=\""+i+"\">"+x+"</dd>").join("");
+  $("st").textContent="Done"}
+ catch(e){$("st").textContent=e&&e.message?e.message:"Processing failed"}
+ $("go").disabled=false}
+function base(n){return n.replace(/\.[^.]*$/,"")||"video"}
+$("go").addEventListener("click",()=>run({name:n=>base(n)+"-rotated.webm",plan:v=>{const d=parseInt($("r").value,10);const o=rotDims(v.videoWidth,v.videoHeight,d);const sw=v.videoWidth,sh=v.videoHeight;return{enc:{start:0,end:v.duration,w:o.w,h:o.h,audio:"mix",video:true,draw:(g,vv,cv)=>{g.save();g.translate(cv.width/2,cv.height/2);g.rotate(d*Math.PI/180);g.drawImage(vv,-sw/2,-sh/2,sw,sh);g.restore()}},info:[["Picture",o.w+" x "+o.h]]}}}));window.__vt={cropRect,rotDims,rate};})();</script></body></html>
